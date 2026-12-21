@@ -1,0 +1,24 @@
+/* Layout rules on top of the generated token theme (src/css/tokens.css). Colours come only from tokens. */
+h1, h2, .hero__title { font-family: var(--ifm-heading-font-family); letter-spacing: -0.01em; font-variant-numeric: lining-nums; }
+h3, h4 { font-family: var(--ifm-font-family-base); font-weight: 600; }
+
+.navbar--dark { --ifm-navbar-link-color: #fff; --ifm-navbar-link-hover-color: var(--krateo-nav-accent); background-color: var(--krateo-nav); }
+.footer--dark { --ifm-footer-background-color: var(--krateo-nav); }
+.navbar__title { font-family: var(--ifm-heading-font-family); }
+
+:focus-visible { outline: 2px solid var(--krateo-focus); outline-offset: 2px; }
+
+.markdown table { display: table; width: 100%; font-size: 0.93rem; }
+.theme-doc-markdown img[src$='architecture.svg'] { width: 100%; background: var(--ifm-background-surface-color); border: 1px solid var(--ifm-color-emphasis-200); border-radius: var(--ifm-card-border-radius); }
+
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; margin: 2rem 0; }
+.cap-card {
+  display: block; padding: 1.1rem 1.2rem; border-radius: var(--ifm-card-border-radius);
+  background: var(--ifm-background-surface-color); border: 1px solid var(--ifm-color-emphasis-200);
+  color: var(--ifm-font-color-base);
+}
+.cap-card:hover { border-color: var(--ifm-color-primary); text-decoration: none; color: var(--ifm-font-color-base); }
+.cap-card h3 { margin: 0 0 0.35rem; font-size: 1.05rem; }
+.cap-card p { margin: 0; color: var(--ifm-font-color-secondary); font-size: 0.92rem; }
+.hero--krateo { background: var(--krateo-nav); color: #fff; padding: 4rem 0 3rem; }
+.hero--krateo .hero__subtitle { color: #fff; opacity: 0.85; max-width: 46rem; }

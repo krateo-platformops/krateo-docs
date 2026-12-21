@@ -1,0 +1,9 @@
+{
+  "label": "Cost management",
+  "position": 7,
+  "link": {
+    "type": "doc",
+    "id": "cost/index"
+  },
+  "collapsed": true
+}

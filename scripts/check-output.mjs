@@ -1,0 +1,41 @@
+// Checks on the built site that Docusaurus does not do itself. Run after "npm run build".
+import fs from 'node:fs';
+import path from 'node:path';
+import { ROOT, privateTerms, readJson, summary } from './lib/util.mjs';
+
+const BUILD = path.join(ROOT, 'build');
+const problems = [];
+const files = fs.readdirSync(BUILD, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => path.join(f.parentPath, f.name));
+const rel = (f) => path.relative(BUILD, f);
+const has = (p) => fs.existsSync(path.join(BUILD, p));
+
+for (const p of ['index.html', '404.html', 'llms.txt', 'next/get-started/index.html', 'components/index.html']) if (!has(p)) problems.push(`missing ${p}`);
+// Docusaurus writes no sitemap for the preview, which is noindex.
+if ((process.env.SITE_URL ?? '').includes('docs.krateo.io') && !has('sitemap.xml')) problems.push('missing sitemap.xml');
+
+// Every component has a page and a Markdown copy.
+const { results } = readJson('generated/components-report.json');
+for (const r of results) {
+  const base = `components/${r.capability}/${r.id}`;
+  if (!has(`${base}/index.html`)) problems.push(`missing ${base}/index.html`);
+  if (!has(`${base}.md`)) problems.push(`missing ${base}.md`);
+}
+
+// Nothing private, in any text file, whatever produced it. The term itself is not printed: CI logs are public.
+const terms = privateTerms();
+let scanned = 0;
+for (const f of files) {
+  if (!/\.(html|md|txt|js|css|json|xml|svg|map)$/.test(f)) continue;
+  scanned++;
+  const text = fs.readFileSync(f, 'utf8').toLowerCase();
+  if (terms.some((t) => text.includes(t))) problems.push(`private term in ${rel(f)}`);
+  // MDX parsed as plain Markdown shows its imports as text.
+  if (f.endsWith('.html') && /<p>import \w+ from /i.test(text)) problems.push(`MDX shown as text in ${rel(f)}`);
+  // The portal reserves signal yellow for "an agent is executing".
+  if (f.endsWith('.css') && text.includes('#e8ff00')) problems.push(`agent signal colour in ${rel(f)}`);
+  if (f.endsWith('.css') && /fonts\.(googleapis|gstatic)\.com/.test(text)) problems.push(`third-party font in ${rel(f)}`);
+}
+
+summary(`### Built site\n${files.length} files, ${scanned} scanned. ${problems.length ? `\n\n- ${problems.join('\n- ')}` : 'No problems found.'}`);
+console.log(problems.length ? problems.join('\n') : `built site OK: ${files.length} files, ${scanned} scanned for private terms`);
+process.exit(problems.length ? 1 : 0);

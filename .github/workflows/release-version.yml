@@ -1,0 +1,47 @@
+name: Freeze a docs version
+
+# Snapshots the current docs and component pages as a version, on a branch for review.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Name of the version, such as 4.0.0
+        required: true
+      make-default:
+        description: Show this version by default
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency: release-version
+
+jobs:
+  freeze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      PRIVATE_TERMS: ${{ secrets.PRIVATE_TERMS }}
+      REQUIRE_PRIVATE_TERMS: "1"
+      COMPONENTS_STRICT: "1"
+      VERSION: ${{ inputs.version }}
+      MAKE_DEFAULT: ${{ inputs.make-default }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run site:prepare
+      - name: Freeze the version
+        run: node scripts/freeze-version.mjs "$VERSION"
+      - name: Check that it builds
+        run: npm run build && npm run check:output
+      - name: Push a branch
+        run: |
+          scripts/push-branch.sh "version-$VERSION" "docs: freeze version $VERSION"

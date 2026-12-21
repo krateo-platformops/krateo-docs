@@ -1,0 +1,18 @@
+---
+title: Alerts and incidents
+description: Alerts are grouped into incidents with a status history, so operators see one record per problem.
+sidebar_position: 3
+type: explanation
+status: draft
+capability: '5.2'
+---
+
+:::info[Draft]
+This page is an outline. It isn't written yet.
+:::
+
+Alerts are grouped into incidents with a status history, so operators see one record per problem. Maintenance policies silence alerts during planned work.
+
+## Components
+
+alert-provider, incident-provider (with their -crds charts), alerts-page, incidents-page.

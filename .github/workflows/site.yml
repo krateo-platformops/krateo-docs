@@ -1,0 +1,112 @@
+name: Site
+
+# Pull requests: build and check. main: build, check and deploy to GitHub Pages.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  tools:
+    name: Contract tools
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci --prefix tools/okf --no-audit --no-fund
+      - run: npm test --prefix tools/okf
+      # Run the actions the way component repos do, against the example bundle.
+      - uses: ./.github/actions/okf-render
+        with:
+          docs: tools/okf/test/fixture/docs
+      - uses: ./.github/actions/okf-check
+        with:
+          docs: tools/okf/test/fixture/docs
+          mode: enforce
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      PRIVATE_TERMS: ${{ secrets.PRIVATE_TERMS }}
+      # A deploy without the private-term list stops here. Pull requests publish nothing, so they only warn.
+      REQUIRE_PRIVATE_TERMS: ${{ github.ref == 'refs/heads/main' && '1' || '0' }}
+      COMPONENTS_STRICT: "1"
+      SITE_URL: ${{ vars.SITE_URL }}
+      BASE_URL: ${{ vars.BASE_URL }}
+      ALGOLIA_APP_ID: ${{ vars.ALGOLIA_APP_ID }}
+      ALGOLIA_SEARCH_KEY: ${{ vars.ALGOLIA_SEARCH_KEY }}
+      ALGOLIA_INDEX: ${{ vars.ALGOLIA_INDEX }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # last-updated dates come from git history
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Pins, theme tokens and component pages
+        run: npm run site:prepare
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Check the built site
+        run: npm run check:output
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: build
+
+  prose:
+    name: Prose (advisory)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Vale
+        env:
+          VALE_VERSION: 3.32.0
+          VALE_SHA256: 2ef171fe912ba94b3d0c41460920140484704c78d5fcb21207b7279938124252
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSLo vale.tar.gz "https://github.com/errata-ai/vale/releases/download/v${VALE_VERSION}/vale_${VALE_VERSION}_Linux_64-bit.tar.gz"
+          echo "${VALE_SHA256}  vale.tar.gz" | sha256sum -c -
+          tar xzf vale.tar.gz vale
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - run: vale sync
+      - run: vale docs README.md CONTRIBUTING.md
+
+  deploy:
+    name: Deploy
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [tools, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

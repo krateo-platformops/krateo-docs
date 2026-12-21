@@ -1,0 +1,224 @@
+# Capability map: Krateo as a cloud management platform. Checked against the pins of installer 0.3.931.
+# Drives the top-level sections, the capability pages and where component pages are filed.
+areas:
+- slug: self-service
+  title: Self-service and provisioning
+  summary: >-
+    A catalog of approved services that teams order from a portal or with kubectl, validated and kept
+    in their declared state.
+  subAreas:
+  - id: '1.1'
+    title: Blueprints and compositions
+    summary: >-
+      Users pick a blueprint in the portal, fill in a form and get a running composition. Platform teams
+      publish blueprints as Helm charts, and the platform keeps each composition in step with its chart.
+      A blueprint passes a checked contract and a sandbox test before it is rolled out to tenants.
+    components: >-
+      core-provider, frontend, snowplow, krateo-marketplace-catalog (the catalogue of blueprints shown
+      in the marketplace), blueprint-contract (checks that a blueprint declares what the platform needs),
+      blueprint-sandbox (runs a blueprint's test in a confined namespace), blueprint-rollout (moves a
+      blueprint through rollout stages, forward only after a passing test), blueprint-render-service (previews
+      a blueprint's chart with given values and shows the difference between two versions, without touching
+      a cluster; backs the portal's preview and upgrade-impact views), controller-render-service (previews
+      the CRDs a set of RestDefinitions would generate, for the portal's controller builder; runs the
+      oasgen-provider image), app-with-repo-blueprint, web-app-blueprint. Portal pages: compositions-page,
+      blueprints-page, blueprint-onboarding-page (publishing a new blueprint), marketplace-page, builders-page,
+      resources-page.
+    page: Self-service and blueprints
+    pageSlug: self-service-and-blueprints
+  - id: '1.2'
+    title: Source control provisioning
+    summary: >-
+      Repositories, custom properties and access tokens for a composition are created and rotated automatically.
+      Composition tags are written to GitHub repositories as custom properties.
+    components: >-
+      git-provider (the provider behind git-provider-token), git-provider-token, github-provider-kog with
+      github-provider-kog-config, github-property-definitions (opt-in, shipped in krateo-selfservice-blueprint
+      0.2.163: defines the organization's custom properties once, on the parent), app-with-repo-blueprint.
+    page: Repositories, tags and tokens for compositions
+    pageSlug: repositories-tags-and-tokens-for-compositions
+    note: 'Opt-in: writing tags to GitHub is off by default (self-service blueprint 0.2.163).'
+- slug: clouds
+  title: Clouds and services
+  summary: >-
+    Public cloud, private cloud, bare metal, DevOps and SaaS, each managed as Kubernetes resources through
+    generated providers.
+  subAreas:
+  - id: '2.1'
+    title: Provider catalogue
+    summary: >-
+      Any API described by an OpenAPI document becomes Kubernetes resources through a generated provider,
+      so a cloud or SaaS service can be offered as a blueprint without writing a controller.
+    components: >-
+      oasgen-provider, rest-dynamic-controller, core-provider, and the *-provider-kog and *-operator-kog
+      repos in krateo-blueprints, for example github-provider-kog, keycloak-provider-kog, azuredevops-provider-kog,
+      arubacloud-provider-kog. Cloud blueprints: gke-cluster, gcp-compute-instance, and the Google Config
+      Connector charts krateo-gcp-configconnector and krateo-gcp-configconnector-crds.
+    page: Connecting clouds and services
+    pageSlug: connecting-clouds-and-services
+  - id: '2.2'
+    title: Service desk integration
+    summary: >-
+      Tickets are raised from inside the portal with the context of the composition, and conversations
+      stay in step with the ticketing system.
+    components: >-
+      zendesk-kog and zendesk-organisations (charts of zendesk-provider-kog), service-desk-page, frontend.
+    page: Support and service desk
+    pageSlug: support-and-service-desk
+  - id: '2.3'
+    title: OpenStack as a service
+    summary: >-
+      OpenStack services are exposed as blueprints, so a tenant can request compute, networking, volumes
+      and bare metal from the same portal.
+    components: >-
+      openstack-capabilities (chart), krateo-openstack-blueprint, openstack-nova-provider-kog, openstack-neutron-operator-kog,
+      openstack-ironic-operator-kog, openstack-keystone-operator-kog, openstack-glance-operator-kog, openstack-cinder-provider-kog,
+      openstack-network-blueprint, openstack-volume-blueprint.
+    page: OpenStack as a service
+    pageSlug: openstack-as-a-service
+- slug: tenancy
+  title: Multi-cluster and tenancy
+  summary: One hub manages remote clusters; each tenant gets its own isolated Krateo.
+  subAreas:
+  - id: '3.1'
+    title: Tenants and isolation
+    summary: >-
+      Each customer is onboarded as a tenant with its own namespace, quota and view of the portal. Trial
+      tenants expire on schedule, and platform notices are shown to users in the portal.
+    components: >-
+      tenant-onboarding, tenant-access, tenant-capacity, tenant-placement, user-layouts (charts in krateo-selfservice-blueprint),
+      trial-reaper (trial tenants expire on schedule), announcements (platform notices in the portal),
+      frontend, snowplow.
+    page: Tenants and isolation
+    pageSlug: tenants-and-isolation
+  - id: '3.2'
+    title: Child platforms
+    summary: >-
+      A tenant can get a dedicated child platform for stronger separation. Child platforms follow the
+      parent's installer release.
+    components: >-
+      child-platform-profile (with child-platform-profile-crd) and selfservice-status on the parent, installer,
+      vcluster (upstream). Deployed inside each child platform, not pinned on the parent: child-platform-status,
+      child-parent-sso, child-sso-federation. Portal pages: clusters-page.
+    page: Child platforms
+    pageSlug: child-platforms
+- slug: security
+  title: Identity, security and governance
+  summary: >-
+    Sign-in, access requests, reviews, break-glass and audit, with Kubernetes RBAC as the single authority.
+  subAreas:
+  - id: '4.1'
+    title: Identity and single sign-on
+    summary: >-
+      Sign-in goes through one identity provider, with single sign-on across the portal and the services
+      a tenant uses. Access follows groups and roles, and sensitive actions can require a stronger sign-in.
+      Joiner, mover and leaver changes are applied automatically.
+    components: >-
+      authn (with authn-crds), identity-lifecycle (with identity-lifecycle-crds), frontend, and the Keycloak
+      charts keycloak-operator, keycloak, krateo-keycloak-realm, keycloak-config-kog and keycloak-provider-kog.
+      Portal pages: access-requests-page (people request access, admins approve).
+    page: Identity, single sign-on and roles
+    pageSlug: identity-single-sign-on-and-roles
+  - id: '4.2'
+    title: Privileged and break-glass access
+    summary: >-
+      Administrators receive elevated rights only for a limited time, on request and with a recorded reason.
+      Emergency access is available and expires by itself.
+    components: break-glass, authn, keycloak-provider-kog.
+    page: Time-bound and break-glass access
+    pageSlug: time-bound-and-break-glass-access
+  - id: '4.3'
+    title: Governance and access reviews
+    summary: >-
+      Platform owners decide what may be created and by whom, and Kubernetes admission policies enforce
+      it. Periodic access reviews let owners confirm or remove existing rights.
+    components: >-
+      access-review (with access-review-crds), tenant-admission, tenant-capacity, tenant-placement, blueprint-contract,
+      kyverno (upstream). Portal pages: reviews-page.
+    page: Governance, policy and access reviews
+    pageSlug: governance-policy-and-access-reviews
+  - id: '4.4'
+    title: Audit and compliance
+    summary: >-
+      Audit records come from the platform services and are kept in a write-once store that can be queried
+      and exported. Secrets come from an external secret manager.
+    components: krateo-audit-worm, audit-page, external-secrets (upstream).
+    page: Security, audit and compliance
+    pageSlug: security-audit-and-compliance
+- slug: operations
+  title: Operations and observability
+  summary: Logs, traces, metrics, SLOs and incidents for everything the platform runs.
+  subAreas:
+  - id: '5.1'
+    title: Observability and service levels
+    summary: >-
+      Metrics, logs and traces are collected centrally. Service-level objectives are measured from them
+      and shown in the portal, with maintenance windows excluded.
+    components: >-
+      krateo-observability, krateo-slo-rollup, krateo-portal-rollup, krateo-sse-proxy, otel-collector-deployment,
+      otel-collector-daemonset, otel-collector-gateway, otel-collector-tailsampling, otel-collector-export,
+      clickhouse-operator, mongodb-operator (upstream operators), provider-runtime, frontend (observability-page).
+    page: Observability and SLOs
+    pageSlug: observability-and-slos
+  - id: '5.2'
+    title: Alerts and incidents
+    summary: >-
+      Alerts are grouped into incidents with a status history, so operators see one record per problem.
+      Maintenance policies silence alerts during planned work.
+    components: alert-provider, incident-provider (with their -crds charts), alerts-page, incidents-page.
+    page: Alerts and incidents
+    pageSlug: alerts-and-incidents
+  - id: '5.3'
+    title: Backup and recovery
+    summary: >-
+      Database backups can be copied to a second location that refuses overwrites and deletes. A weekly
+      check restores the identity database backup into a throwaway cluster to prove it works.
+    components: >-
+      backup-copy (the write-once copier), cloudnative-pg and plugin-barman-cloud (upstream). restore-check
+      is a separate chart in krateo-selfservice-blueprint, not part of backup-copy and not pinned on the
+      installer.
+    page: Backup and disaster recovery
+    pageSlug: backup-and-disaster-recovery
+- slug: cost
+  title: Cost management
+  summary: Usage measured and rated against price lists, shown back per tenant, composition and tag.
+  subAreas:
+  - id: '6.1'
+    title: Usage, cost and showback
+    summary: >-
+      Krateo collects usage from the platform, rates it with a price list and shows cost per tenant and
+      per composition.
+    components: cmp-usage-collector, showback, krateo-llm-usage-writer, frontend (cost pages).
+    page: Usage, cost and showback
+    pageSlug: usage-cost-and-showback
+- slug: administration
+  title: Platform administration
+  summary: Install, configure, upgrade and size Krateo itself.
+  subAreas:
+  - id: '7.1'
+    title: Installation and upgrades
+    summary: >-
+      The installer deploys the whole platform from one custom resource that pins every component version.
+      Upgrades are rolled by changing pins.
+    components: installer, core-provider.
+    page: Installing and upgrading Krateo
+    pageSlug: installing-and-upgrading-krateo
+  - id: '7.2'
+    title: Portal configuration
+    summary: The portal, its pages and its REST actions are configured with custom resources, not code.
+    components: >-
+      frontend (with frontend-crds), snowplow (with snowplow-crds), core-provider, portal. Portal pages:
+      dashboard-page, search-page, settings-page, public-pages (the signed-out landing and request pages).
+    page: Configuring the portal
+    pageSlug: configuring-the-portal
+  - id: '7.3'
+    title: Networking, ingress and certificates
+    summary: >-
+      Traffic enters through a Gateway API gateway, certificates are issued and renewed automatically,
+      and DNS records are kept in step with the gateway. An internal certificate authority bundle is distributed
+      to workloads.
+    components: >-
+      gateway-api-crds, agentgateway, cert-manager, cert-manager-issuers, external-dns, trust-manager,
+      internal-ca-bundle.
+    page: Networking, ingress and certificates
+    pageSlug: networking-ingress-and-certificates

@@ -1,0 +1,9 @@
+{
+  "label": "Identity, security and governance",
+  "position": 5,
+  "link": {
+    "type": "doc",
+    "id": "security/index"
+  },
+  "collapsed": true
+}

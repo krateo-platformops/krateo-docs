@@ -1,0 +1,16 @@
+# What the site is built against. The release workflow changes installerVersion;
+# everything else follows from the installer's own pins at that tag.
+installerVersion: "0.3.931"
+installerRepo: krateo-platformops/installer
+pinsPath: chart/files/component-pins.yaml
+chartPath: chart/Chart.yaml
+
+# Default version shown at "/": "3.0.0" until the version-track decision is taken,
+# then "current" (the installer line).
+defaultVersion: "3.0.0"
+currentVersionLabel: "Installer line"
+
+# Public URL. The preview runs on GitHub Pages of this repo; docs.krateo.io is
+# switched over only at cutover (see README, "Cutover").
+url: "https://krateo-platformops.github.io"
+baseUrl: "/krateo-docs/"

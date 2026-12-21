@@ -1,0 +1,83 @@
+# Contributing
+
+## Which repo to edit
+
+- **A guide, tutorial or capability page:** edit `docs/` in this repo.
+- **A component page:** edit `docs/` in the component's repo. The change appears here when the installer pins a version that contains it.
+- **A new component:** add it to `data/components.yaml`.
+
+Every page in `docs/` has `title`, `description` and `type` (`tutorial`, `how-to`, `reference` or `explanation`) in its frontmatter. Remove `status: draft` and the draft notice when the page is written. Drafts are left out of `llms.txt`.
+
+## Component docs
+
+The site publishes these pages from a component's `docs/` folder:
+
+- `overview`, `quickstart`, `getting-started`, `usage`, `configuration`, `api`, `examples`, `architecture`, `troubleshooting` and `upgrading`;
+- anything in `how-to/`, `guides/`, `tutorials/`, `concepts/`, `reference/`, `providers/` or `runbooks/`;
+- any other page with `publish: true` in its frontmatter.
+
+To keep a page off the site, set `publish: false`. Change logs, release process notes and design records stay in the component repo unless you opt them in.
+
+A page that contains a private term is withheld, and the Site workflow's summary lists it. Links to it go to GitHub instead.
+
+[`tools/okf/test/fixture/docs`](tools/okf/test/fixture/docs) is a complete example of the files described below.
+
+## Features and tests
+
+`docs/features.yaml` lists what the component does and at which levels each feature is tested:
+
+```yaml
+component: core-provider
+features:
+  - id: chart-to-crd            # stable; tests refer to it
+    name: Generate a CRD from a chart
+    description: A CompositionDefinition turns a chart's values schema into a CRD.
+    capability: "1.1"           # optional; see data/capabilities.yaml
+    since: "2.0.0"              # optional
+    doc: usage.md               # optional; a page in docs/
+    levels: [unit, envtest]     # unit, envtest, kind or live
+```
+
+Tag each test with the feature it covers:
+
+| Test tool | How to tag |
+|---|---|
+| Go 1.25 or later | `t.Attr("okf-feature", "chart-to-crd")` |
+| Earlier Go | `t.Log("okf-feature: chart-to-crd")` |
+| Vitest, helm-unittest | `[feature:chart-to-crd]` in the test or suite name |
+| pytest | `record_property("okf-feature", "chart-to-crd")` |
+
+Then report the results. This writes `okf-test-report.json` and adds a table to the job summary:
+
+```yaml
+- run: go test -json ./... > unit.json
+- uses: krateo-platformops/krateo-docs/.github/actions/okf-test-report@main
+  if: ${{ !cancelled() }}
+  with:
+    go: unit=unit.json
+```
+
+For a tag, attach `okf-test-report.json` to the GitHub release. The component page then shows the results for that version.
+
+A feature counts as tested at a level only if a test ran there. Skipped tests don't count.
+
+## Architecture diagram
+
+Describe the component in `docs/architecture.yaml`: what it runs (`parts`), its Kubernetes `resources`, its `peers` and the `flows` between them. The diagram is always drawn from this file:
+
+```yaml
+- uses: krateo-platformops/krateo-docs/.github/actions/okf-render@main   # writes docs/architecture.svg
+```
+
+Commit the SVG. It carries a checksum of the model, so CI notices when it's out of date.
+
+## Check the bundle in CI
+
+```yaml
+- uses: krateo-platformops/krateo-docs/.github/actions/okf-check@main
+  with:
+    chart: chart        # compares the chart's images with architecture.yaml
+    mode: warn          # change to enforce once it passes
+```
+
+Both actions start in `warn` mode, so you can add them before the files are complete.

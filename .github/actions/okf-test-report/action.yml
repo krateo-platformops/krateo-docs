@@ -1,0 +1,40 @@
+name: OKF feature test report
+description: Join test results with docs/features.yaml, write okf-test-report.json and a job summary. Attach the file to the release so docs.krateo.io shows it.
+inputs:
+  docs:
+    description: Path to the docs folder
+    default: docs
+  go:
+    description: '"go test -json" results, one <level>=<file> per line. Levels: unit, envtest, kind, live.'
+    default: ""
+  junit:
+    description: JUnit XML results (Vitest, pytest, helm-unittest), one <level>=<file> per line
+    default: ""
+  out:
+    description: Report file to write
+    default: okf-test-report.json
+  mode:
+    description: '"warn" reports untested features, "enforce" fails the job'
+    default: warn
+runs:
+  using: composite
+  steps:
+    - name: Set up Node
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 22
+    - name: Write the report
+      shell: bash
+      env:
+        TOOLS: ${{ github.action_path }}/../../../tools/okf
+        DOCS: ${{ inputs.docs }}
+        GO: ${{ inputs.go }}
+        JUNIT: ${{ inputs.junit }}
+        OUT: ${{ inputs.out }}
+        MODE: ${{ inputs.mode }}
+      run: |
+        npm ci --prefix "$TOOLS" --no-audit --no-fund --silent
+        args=(--docs "$DOCS" --out "$OUT" --mode "$MODE")
+        while IFS= read -r l; do if [ -n "$l" ]; then args+=(--go "$l"); fi; done <<< "$GO"
+        while IFS= read -r l; do if [ -n "$l" ]; then args+=(--junit "$l"); fi; done <<< "$JUNIT"
+        node "$TOOLS/report.mjs" "${args[@]}"

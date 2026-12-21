@@ -1,0 +1,14 @@
+node_modules/
+build/
+.docusaurus/
+.cache-loader/
+# Written by `npm run site:prepare`; never committed (built from the installer pins)
+generated/
+src/css/tokens.css
+static/brand/
+.DS_Store
+*.log
+.env*
+data/private-terms.local.txt
+.vale/styles/*
+!.vale/styles/config/

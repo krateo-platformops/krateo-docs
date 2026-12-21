@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "docs/features.yaml",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["component", "features"],
+  "properties": {
+    "component": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "features": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "description", "levels"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "Stable id. Tests refer to it." },
+          "name": { "type": "string", "minLength": 3 },
+          "description": { "type": "string", "minLength": 10, "description": "One sentence: what the user can do." },
+          "capability": { "type": "string", "pattern": "^[1-7]\\.[0-9]+$", "description": "Sub-area id in data/capabilities.yaml" },
+          "since": { "type": "string", "description": "First version that has the feature. Quote it." },
+          "doc": { "type": "string", "description": "Page in docs/ that explains it, with an optional #anchor" },
+          "levels": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["unit", "envtest", "kind", "live"] } }
+        }
+      }
+    }
+  }
+}

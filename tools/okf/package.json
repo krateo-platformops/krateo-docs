@@ -1,0 +1,10 @@
+{
+  "name": "krateo-okf-tools",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Checks and reports for a component's docs/ bundle. Used by the okf-check and okf-test-report actions.",
+  "type": "module",
+  "scripts": { "test": "node --test" },
+  "dependencies": { "ajv": "^8.17.1", "fast-xml-parser": "^5.2.0", "js-yaml": "^4.1.0" },
+  "engines": { "node": ">=22.0" }
+}

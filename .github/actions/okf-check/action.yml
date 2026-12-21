@@ -1,0 +1,47 @@
+name: OKF docs check
+description: Check docs/ (frontmatter, features.yaml, architecture.yaml) and that the architecture model matches the rendered chart.
+inputs:
+  docs:
+    description: Path to the docs folder
+    default: docs
+  chart:
+    description: Path to the Helm chart. Its workload images are compared with architecture.yaml. Leave empty for a library.
+    default: ""
+  chart-args:
+    description: Extra arguments for "helm template", such as "-f ci/values.yaml --set a=b"
+    default: ""
+  mode:
+    description: '"warn" reports problems, "enforce" fails the job'
+    default: warn
+runs:
+  using: composite
+  steps:
+    - name: Install Helm
+      if: inputs.chart != ''
+      uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+    - name: Render the chart
+      if: inputs.chart != ''
+      shell: bash
+      env:
+        CHART: ${{ inputs.chart }}
+        CHART_ARGS: ${{ inputs.chart-args }}
+      run: |
+        read -r -a args <<< "$CHART_ARGS"
+        helm dependency build "$CHART"
+        helm template docs-check "$CHART" "${args[@]}" > "$RUNNER_TEMP/okf-rendered.yaml"
+    - name: Set up Node
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 22
+    - name: Check the docs bundle
+      shell: bash
+      env:
+        TOOLS: ${{ github.action_path }}/../../../tools/okf
+        DOCS: ${{ inputs.docs }}
+        CHART: ${{ inputs.chart }}
+        MODE: ${{ inputs.mode }}
+      run: |
+        npm ci --prefix "$TOOLS" --no-audit --no-fund --silent
+        args=(--docs "$DOCS" --mode "$MODE")
+        if [ -n "$CHART" ]; then args+=(--rendered "$RUNNER_TEMP/okf-rendered.yaml"); fi
+        node "$TOOLS/check.mjs" "${args[@]}"

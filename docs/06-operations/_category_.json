@@ -1,0 +1,9 @@
+{
+  "label": "Operations and observability",
+  "position": 6,
+  "link": {
+    "type": "doc",
+    "id": "operations/index"
+  },
+  "collapsed": true
+}

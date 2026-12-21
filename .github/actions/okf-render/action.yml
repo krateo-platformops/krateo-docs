@@ -1,0 +1,32 @@
+name: OKF architecture diagram
+description: Render docs/architecture.svg from docs/architecture.yaml with D2. Upload or commit the result in a later step.
+inputs:
+  docs:
+    description: Path to the docs folder
+    default: docs
+runs:
+  using: composite
+  steps:
+    - name: Install D2
+      shell: bash
+      env:
+        D2_VERSION: v0.12.0
+        D2_SHA256: 8daa31858e841345798c8b1ab54ef815f07b3f4318f39e764784d23178124001
+      run: |
+        cd "$RUNNER_TEMP"
+        curl -fsSLo d2.tar.gz "https://github.com/terrastruct/d2/releases/download/${D2_VERSION}/d2-${D2_VERSION}-linux-amd64.tar.gz"
+        echo "${D2_SHA256}  d2.tar.gz" | sha256sum -c -
+        tar xzf d2.tar.gz
+        echo "$RUNNER_TEMP/d2-${D2_VERSION}/bin" >> "$GITHUB_PATH"
+    - name: Set up Node
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 22
+    - name: Render
+      shell: bash
+      env:
+        TOOLS: ${{ github.action_path }}/../../../tools/okf
+        DOCS: ${{ inputs.docs }}
+      run: |
+        npm ci --prefix "$TOOLS" --no-audit --no-fund --silent
+        node "$TOOLS/check.mjs" --docs "$DOCS" --render --mode warn

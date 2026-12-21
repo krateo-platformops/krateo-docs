@@ -1,0 +1,9 @@
+{
+  "label": "Self-service and provisioning",
+  "position": 2,
+  "link": {
+    "type": "doc",
+    "id": "self-service/index"
+  },
+  "collapsed": true
+}

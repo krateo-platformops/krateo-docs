@@ -1,0 +1,222 @@
+# Component registry: every public component that gets a generated page.
+#
+#   id          page slug under /components/<capability>/
+#   repo        GitHub repo whose docs/ folder is the page source
+#   capability  slug from data/capabilities.yaml (where the page is filed)
+#   pin         installer component name whose pinned version selects the tag
+#               (special: "installer" = the installer version itself,
+#                "bootstrap:core-provider" = the installer chart's dependency)
+#   version     fixed version, for components the installer does not pin
+#   tagPattern  how a version maps to a git tag; tried in order (default "{v}", "v{v}")
+#   charts      installer component names shipped from this repo (shown on the page)
+#   alsoIn      other capability areas that list this component
+#
+# Owners: changing your docs/ needs no change here. Add an entry only for a new component.
+components:
+  # ---- Self-service and provisioning
+  - id: core-provider
+    title: core-provider
+    repo: krateo-platformops/core-provider
+    capability: self-service
+    pin: bootstrap:core-provider
+    charts: [core-provider]
+  - id: frontend
+    title: frontend
+    repo: krateo-platformops/frontend
+    capability: self-service
+    pin: frontend
+    charts: [frontend, frontend-crd]
+    alsoIn: [administration]
+  - id: snowplow
+    title: snowplow
+    repo: krateo-platformops/snowplow
+    capability: self-service
+    pin: snowplow
+    charts: [snowplow, snowplow-crd]
+    alsoIn: [administration]
+  - id: portal
+    title: Portal pages
+    repo: krateo-platformops/portal
+    capability: self-service
+    pin: portal
+    charts: [portal, marketplace-page, compositions-page, blueprints-page, blueprint-onboarding-page, builders-page, resources-page, dashboard-page, search-page, settings-page, clusters-page, reviews-page, access-requests-page, audit-page, alerts-page, incidents-page, observability-page, service-desk-page, public-pages]
+    alsoIn: [administration]
+
+  - id: blueprint-render-service
+    title: Blueprint render service
+    repo: krateo-platformops/helm-render-service
+    capability: self-service
+    pin: blueprint-render-service
+    charts: [blueprint-render-service]
+  - id: marketplace-catalog
+    title: Marketplace catalog
+    repo: krateo-blueprints/marketplace
+    capability: self-service
+    pin: krateo-marketplace-catalog
+    charts: [krateo-marketplace-catalog]
+
+  # ---- Clouds and services
+  - id: oasgen-provider
+    title: oasgen-provider
+    repo: krateo-platformops/oasgen-provider
+    capability: clouds
+    pin: oasgen-provider
+    charts: [oasgen-provider, oasgen-provider-crd, controller-render-service]
+  - id: provider-runtime
+    title: provider-runtime
+    repo: krateo-platformops/provider-runtime
+    capability: clouds
+    version: "1.34.0"
+  - id: github-provider
+    title: GitHub provider
+    repo: krateo-blueprints/github-provider-kog
+    capability: clouds
+    pin: github-provider-kog
+    charts: [github-provider-kog, github-provider-kog-config]
+    alsoIn: [self-service]
+  - id: git-provider
+    title: git-provider
+    repo: krateo-platformops/git-provider
+    capability: clouds
+    pin: git-provider
+    charts: [git-provider, git-provider-crd]
+    alsoIn: [self-service]
+  - id: zendesk
+    title: Zendesk provider
+    repo: krateo-blueprints/zendesk-provider-kog
+    capability: clouds
+    pin: zendesk-kog
+    charts: [zendesk-kog, zendesk-organisations]
+  - id: azuredevops-provider
+    title: Azure DevOps provider
+    repo: krateo-blueprints/azuredevops-provider-kog
+    capability: clouds
+    version: "0.29.0"
+  - id: arubacloud-provider
+    title: Aruba Cloud provider
+    repo: krateo-blueprints/arubacloud-provider-kog
+    capability: clouds
+    version: "0.6.0"
+  - id: openstack-blueprint
+    title: OpenStack blueprint
+    repo: krateo-blueprints/krateo-openstack-blueprint
+    capability: clouds
+    version: "0.3.77"
+    charts: [openstack-capabilities]
+  - id: openstack-nova
+    title: OpenStack Nova provider
+    repo: krateo-blueprints/openstack-nova-provider-kog
+    capability: clouds
+    version: "0.1.15"
+  - id: openstack-ironic
+    title: OpenStack Ironic provider
+    repo: krateo-blueprints/openstack-ironic-operator-kog
+    capability: clouds
+    version: "0.3.16"
+
+  # ---- Multi-cluster and tenancy
+  - id: selfservice-blueprint
+    title: Self-service blueprint
+    repo: krateo-blueprints/krateo-selfservice-blueprint
+    capability: tenancy
+    pin: tenant-onboarding
+    charts: [selfservice-status, child-platform-profile, child-platform-profile-crd, tenant-onboarding, tenant-access, tenant-capacity, tenant-placement, tenant-admission, trial-reaper, announcements, user-layouts, break-glass, backup-copy, blueprint-contract, blueprint-rollout, blueprint-sandbox, git-provider-token]
+    alsoIn: [self-service, security, operations]
+
+  # ---- Identity, security and governance
+  - id: authn
+    title: authn
+    repo: krateo-platformops/authn
+    capability: security
+    pin: authn
+    charts: [authn, authn-crd]
+  - id: keycloak-provider
+    title: Keycloak provider
+    repo: krateo-blueprints/keycloak-provider-kog
+    capability: security
+    pin: keycloak-config-kog
+    charts: [keycloak-config-kog]
+  - id: keycloak-realm
+    title: Krateo Keycloak realm
+    repo: krateo-blueprints/krateo-keycloak-realm
+    capability: security
+    pin: krateo-keycloak-realm
+    charts: [krateo-keycloak-realm]
+  - id: identity-lifecycle
+    title: identity-lifecycle
+    repo: krateo-platformops/identity-lifecycle
+    capability: security
+    pin: identity-lifecycle
+    charts: [identity-lifecycle, identity-lifecycle-crd]
+  - id: access-review
+    title: access-review
+    repo: krateo-platformops/access-review
+    capability: security
+    pin: access-review
+    charts: [access-review, access-review-crd]
+
+  # ---- Operations and observability
+  - id: observability
+    title: Observability
+    repo: krateo-platformops/observability
+    capability: operations
+    pin: krateo-observability
+    tagPattern: ["{pin}-{v}", "{v}"]
+    charts: [krateo-observability, otel-collector-deployment, otel-collector-daemonset, otel-collector-tailsampling, otel-collector-gateway, otel-collector-export, krateo-slo-rollup, krateo-portal-rollup, krateo-sse-proxy, krateo-audit-worm, clickhouse-operator, mongodb-operator]
+    alsoIn: [security]
+  - id: incident-provider
+    title: incident-provider
+    repo: krateo-platformops/incident-provider
+    capability: operations
+    pin: incident-provider
+    charts: [incident-provider, incident-provider-crd]
+  - id: alert-provider
+    title: alert-provider
+    repo: krateo-platformops/alert-provider
+    capability: operations
+    pin: alert-provider
+    charts: [alert-provider, alert-provider-crd]
+
+  # ---- Cost management
+  - id: showback
+    title: showback
+    repo: krateo-platformops/showback
+    capability: cost
+    pin: showback
+    charts: [showback]
+  - id: cmp-usage-collector
+    title: Usage collector
+    repo: krateo-platformops/cmp-usage-collector
+    capability: cost
+    pin: cmp-usage-collector
+    charts: [cmp-usage-collector, krateo-llm-usage-writer]
+
+  # ---- Platform administration
+  - id: installer
+    title: installer
+    repo: krateo-platformops/installer
+    capability: administration
+    pin: installer
+
+# Third-party projects the installer packages. Credited, and linked to their own docs.
+upstream:
+  - { name: cert-manager, url: "https://cert-manager.io/docs/", charts: [cert-manager, cert-manager-issuers], capability: administration }
+  - { name: trust-manager, url: "https://cert-manager.io/docs/trust/trust-manager/", charts: [trust-manager], capability: administration }
+  - { name: Gateway API, url: "https://gateway-api.sigs.k8s.io/", charts: [gateway-api-crds], capability: administration }
+  - { name: agentgateway, url: "https://agentgateway.dev/", charts: [agentgateway], capability: administration }
+  - { name: ExternalDNS, url: "https://kubernetes-sigs.github.io/external-dns/", charts: [external-dns], capability: administration }
+  - { name: CloudNativePG, url: "https://cloudnative-pg.io/documentation/", charts: [cloudnative-pg, plugin-barman-cloud], capability: operations }
+  - { name: External Secrets Operator, url: "https://external-secrets.io/", charts: [external-secrets], capability: security }
+  - { name: Kyverno, url: "https://kyverno.io/docs/", charts: [kyverno], capability: security }
+  - { name: Keycloak, url: "https://www.keycloak.org/documentation", charts: [keycloak, keycloak-operator], capability: security }
+  - { name: vcluster, url: "https://www.vcluster.com/docs", charts: [], capability: tenancy }
+
+# Registries whose charts belong on the public site. The coverage check only names pins from these
+# (or from the installer's default registry); pins from any other registry are counted, not named.
+publicRegistries:
+  - ghcr.io/krateo-blueprints/charts
+  - ghcr.io/cloudnative-pg/charts
+  - ghcr.io/external-secrets/charts
+
+# Pinned charts with no public docs page yet. Move an entry to `components` once its repo has docs.
+undocumented: [builder-gate, nightly-review, nightly-review-crd, portal-agents, gcp-configconnector, gcp-configconnector-crd, internal-ca-bundle]

@@ -1,0 +1,88 @@
+// Shared helpers for the site build scripts. No network access happens outside these helpers.
+import fs from 'node:fs';
+import path from 'node:path';
+import yaml from 'js-yaml';
+
+export const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
+export const GEN = path.join(ROOT, 'generated');
+
+export const readYaml = (p) => yaml.load(fs.readFileSync(path.join(ROOT, p), 'utf8'));
+export const readJson = (p) => JSON.parse(fs.readFileSync(path.isAbsolute(p) ? p : path.join(ROOT, p), 'utf8'));
+export const writeFile = (p, data) => {
+  const abs = path.isAbsolute(p) ? p : path.join(ROOT, p);
+  fs.mkdirSync(path.dirname(abs), { recursive: true });
+  fs.writeFileSync(abs, data);
+};
+
+export const site = () => {
+  const s = readYaml('data/site.yaml');
+  if (process.env.INSTALLER_VERSION) s.installerVersion = process.env.INSTALLER_VERSION;
+  return s;
+};
+
+const headers = (extra = {}) => {
+  const h = { 'User-Agent': 'krateo-docs-build', ...extra };
+  const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
+  if (token) h.Authorization = `Bearer ${token}`;
+  return h;
+};
+
+export async function fetchOk(url, opts = {}) {
+  for (let attempt = 1; ; attempt++) {
+    const res = await fetch(url, { ...opts, headers: headers(opts.headers) });
+    if (res.ok) return res;
+    if (res.status === 404) return null;
+    if ((res.status === 403 || res.status === 429) && res.headers.get('x-ratelimit-remaining') === '0') {
+      throw new Error(`GitHub API rate limit reached (${url}). Set GITHUB_TOKEN, e.g. GITHUB_TOKEN=$(gh auth token).`);
+    }
+    if (attempt >= 3) throw new Error(`${res.status} ${res.statusText} for ${url}`);
+    await new Promise((r) => setTimeout(r, 1000 * attempt));
+  }
+}
+
+/** Raw file from a public repo at a ref. Returns null on 404. */
+export async function rawFile(repo, ref, filePath) {
+  const res = await fetchOk(`https://raw.githubusercontent.com/${repo}/${encodeURIComponent(ref)}/${filePath}`);
+  return res ? Buffer.from(await res.arrayBuffer()) : null;
+}
+
+export const summary = (md) => {
+  if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md + '\n');
+};
+
+/** Every path in a repo at a ref (git tree, recursive). */
+export async function treePaths(repo, ref) {
+  const res = await fetchOk(`https://api.github.com/repos/${repo}/git/trees/${ref.split('/').map(encodeURIComponent).join('/')}?recursive=1`, {
+    headers: { Accept: 'application/vnd.github+json' },
+  });
+  if (!res) return null;
+  const j = await res.json();
+  if (j.truncated) console.warn(`warning: tree of ${repo}@${ref} is truncated`);
+  return j.tree.filter((e) => e.type === 'blob').map((e) => e.path);
+}
+
+/** Run fn over items, at most `limit` at a time, keeping order. */
+export async function mapLimit(items, limit, fn) {
+  const out = new Array(items.length);
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (next < items.length) { const i = next++; out[i] = await fn(items[i], i); }
+  }));
+  return out;
+}
+
+/**
+ * Terms that must never reach the public site. "agentiko" is always withheld; the rest are confidential,
+ * so they come from the PRIVATE_TERMS secret (one per line) or data/private-terms.local.txt (gitignored).
+ * With REQUIRE_PRIVATE_TERMS=1 (every deploy) a missing list stops the build instead of passing silently.
+ */
+export function privateTerms() {
+  const local = path.join(ROOT, 'data/private-terms.local.txt');
+  const own = `${process.env.PRIVATE_TERMS ?? ''}\n${fs.existsSync(local) ? fs.readFileSync(local, 'utf8') : ''}`
+    .split('\n').map((t) => t.trim().toLowerCase()).filter((t) => t && !t.startsWith('#'));
+  if (!own.length) {
+    if (process.env.REQUIRE_PRIVATE_TERMS === '1') throw new Error('PRIVATE_TERMS is not set. Add the repo secret before deploying.');
+    console.warn('warning: PRIVATE_TERMS is not set; only the built-in term is checked');
+  }
+  return ['agentiko', ...own];
+}

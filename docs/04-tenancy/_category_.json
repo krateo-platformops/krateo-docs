@@ -1,0 +1,9 @@
+{
+  "label": "Multi-cluster and tenancy",
+  "position": 4,
+  "link": {
+    "type": "doc",
+    "id": "tenancy/index"
+  },
+  "collapsed": true
+}

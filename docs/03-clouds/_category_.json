@@ -1,0 +1,9 @@
+{
+  "label": "Clouds and services",
+  "position": 3,
+  "link": {
+    "type": "doc",
+    "id": "clouds/index"
+  },
+  "collapsed": true
+}

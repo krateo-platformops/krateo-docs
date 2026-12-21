@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "docs/architecture.yaml",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["component", "title", "parts", "flows"],
+  "definitions": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" }
+  },
+  "properties": {
+    "component": { "$ref": "#/definitions/id" },
+    "title": { "type": "string" },
+    "parts": {
+      "type": "array", "minItems": 1, "description": "What this repo runs.",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "name", "runs"],
+        "properties": {
+          "id": { "$ref": "#/definitions/id" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "image": { "type": "string", "description": "Image repository, without tag or digest" },
+          "runs": { "enum": ["deployment", "statefulset", "daemonset", "job", "cronjob", "library", "cli"] },
+          "spawnedBy": { "$ref": "#/definitions/id", "description": "Part that creates this one at run time, so it is not in the chart" }
+        }
+      }
+    },
+    "resources": {
+      "type": "array", "description": "Kubernetes resources the component owns or watches.",
+      "items": { "type": "object", "additionalProperties": false, "required": ["id", "name"], "properties": { "id": { "$ref": "#/definitions/id" }, "name": { "type": "string" }, "description": { "type": "string" } } }
+    },
+    "peers": {
+      "type": "array", "description": "Other components or outside systems.",
+      "items": { "type": "object", "additionalProperties": false, "required": ["id", "name"], "properties": { "id": { "$ref": "#/definitions/id" }, "name": { "type": "string" }, "external": { "type": "boolean" } } }
+    },
+    "flows": {
+      "type": "array", "minItems": 1,
+      "items": { "type": "object", "additionalProperties": false, "required": ["from", "to", "label"], "properties": { "from": { "$ref": "#/definitions/id" }, "to": { "$ref": "#/definitions/id" }, "label": { "type": "string", "maxLength": 60 } } }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "label": "Platform administration",
+  "position": 8,
+  "link": {
+    "type": "doc",
+    "id": "administration/index"
+  },
+  "collapsed": true
+}

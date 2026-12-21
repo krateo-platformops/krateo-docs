@@ -1,0 +1,12 @@
+component: example
+title: example
+parts:
+  - { id: controller, name: Example controller, image: ghcr.io/acme/example, runs: deployment, description: Reconciles Example resources }
+  - { id: worker, name: Worker job, image: ghcr.io/acme/worker, runs: job, spawnedBy: controller }
+resources:
+  - { id: example-cr, name: Example }
+peers:
+  - { id: api-server, name: Kubernetes API, external: true }
+flows:
+  - { from: controller, to: example-cr, label: watches }
+  - { from: controller, to: api-server, label: "costs $0, updates status" }

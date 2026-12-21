@@ -1,0 +1,18 @@
+---
+title: Child platforms
+description: A tenant can get a dedicated child platform for stronger separation.
+sidebar_position: 3
+type: explanation
+status: draft
+capability: '3.2'
+---
+
+:::info[Draft]
+This page is an outline. It isn't written yet.
+:::
+
+A tenant can get a dedicated child platform for stronger separation. Child platforms follow the parent's installer release.
+
+## Components
+
+child-platform-profile (with child-platform-profile-crd) and selfservice-status on the parent, installer, vcluster (upstream). Deployed inside each child platform, not pinned on the parent: child-platform-status, child-parent-sso, child-sso-federation. Portal pages: clusters-page.

@@ -13,7 +13,7 @@
     "serve": "docusaurus serve",
     "clear": "docusaurus clear",
     "typecheck": "tsc --noEmit",
-    "test": "node --test \"plugins/**/*.test.mjs\"",
+    "test": "node --test \"{plugins,scripts}/**/*.test.mjs\"",
     "check:output": "node scripts/check-output.mjs",
     "docusaurus": "docusaurus"
   },

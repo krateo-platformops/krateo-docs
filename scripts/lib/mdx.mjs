@@ -3,7 +3,8 @@
 
 /** Text from a component repo, safe inside MDX: code spans are kept, everything else is escaped. */
 export const text = (s) => String(s ?? '').replace(/\s+/g, ' ').split(/(`[^`]*`)/).map((part, i) => (i % 2 ? part : part.replace(/[\\{}<>]/g, '\\$&'))).join('').trim();
-const cell = (s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
+// Exactly one backslash before each pipe, also when the text already had some: a cell can never end early.
+const cell = (s) => String(s ?? '').replace(/\\*\|/g, '\\|').replace(/\n/g, ' ');
 export const table = (head, rows) => [`| ${head.join(' | ')} |`, `|${head.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${r.map(cell).join(' | ')} |`)].join('\n');
 const attr = (v) => (typeof v === 'string' ? JSON.stringify(v).replace(/^"|"$/g, '').replace(/\\"/g, '&quot;').replace(/^(.*)$/, '"$1"') : `{${JSON.stringify(v)}}`);
 /** <Name a="b" c={[...]}> with Markdown children. */

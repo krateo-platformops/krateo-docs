@@ -5,6 +5,7 @@ sidebar_position: 4
 type: explanation
 status: draft
 capability: '2.3'
+audience: [eval, plat, sre, sec, fin]
 ---
 
 :::info[Draft]
@@ -15,4 +16,13 @@ OpenStack services are exposed as blueprints, so a tenant can request compute, n
 
 ## Components
 
-openstack-capabilities (chart), krateo-openstack-blueprint, openstack-nova-provider-kog, openstack-neutron-operator-kog, openstack-ironic-operator-kog, openstack-keystone-operator-kog, openstack-glance-operator-kog, openstack-cinder-provider-kog, openstack-network-blueprint, openstack-volume-blueprint.
+- [openstack-capabilities](/components/clouds/openstack-blueprint): chart
+- [krateo-openstack-blueprint](/components/clouds/openstack-blueprint)
+- [openstack-nova-provider-kog](/components/clouds/openstack-nova)
+- openstack-neutron-operator-kog
+- [openstack-ironic-operator-kog](/components/clouds/openstack-ironic)
+- openstack-keystone-operator-kog
+- openstack-glance-operator-kog
+- openstack-cinder-provider-kog
+- openstack-network-blueprint
+- openstack-volume-blueprint

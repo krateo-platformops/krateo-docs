@@ -4,6 +4,7 @@ description: 'Outline: A child Krateo per tenant, What a tenant can and cannot d
 sidebar_position: 5
 type: explanation
 status: draft
+audience: [plat, sec]
 ---
 
 :::info[Draft]

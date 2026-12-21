@@ -5,6 +5,7 @@ sidebar_position: 2
 type: explanation
 status: draft
 capability: '3.1'
+audience: [eval, plat, sre, sec, fin]
 ---
 
 :::info[Draft]
@@ -15,4 +16,12 @@ Each customer is onboarded as a tenant with its own namespace, quota and view of
 
 ## Components
 
-tenant-onboarding, tenant-access, tenant-capacity, tenant-placement, user-layouts (charts in krateo-selfservice-blueprint), trial-reaper (trial tenants expire on schedule), announcements (platform notices in the portal), frontend, snowplow.
+- [tenant-onboarding](/components/tenancy/selfservice-blueprint)
+- [tenant-access](/components/tenancy/selfservice-blueprint)
+- [tenant-capacity](/components/tenancy/selfservice-blueprint)
+- [tenant-placement](/components/tenancy/selfservice-blueprint)
+- [user-layouts](/components/tenancy/selfservice-blueprint): charts in krateo-selfservice-blueprint
+- [trial-reaper](/components/tenancy/selfservice-blueprint): trial tenants expire on schedule
+- announcements: platform notices in the portal
+- [frontend](/components/self-service/frontend)
+- [snowplow](/components/self-service/snowplow)

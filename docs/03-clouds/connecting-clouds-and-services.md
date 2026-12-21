@@ -5,6 +5,7 @@ sidebar_position: 2
 type: explanation
 status: draft
 capability: '2.1'
+audience: [eval, plat, sre, sec, fin]
 ---
 
 :::info[Draft]
@@ -15,4 +16,10 @@ Any API described by an OpenAPI document becomes Kubernetes resources through a 
 
 ## Components
 
-oasgen-provider, rest-dynamic-controller, core-provider, and the *-provider-kog and *-operator-kog repos in krateo-blueprints, for example github-provider-kog, keycloak-provider-kog, azuredevops-provider-kog, arubacloud-provider-kog. Cloud blueprints: gke-cluster, gcp-compute-instance, and the Google Config Connector charts krateo-gcp-configconnector and krateo-gcp-configconnector-crds.
+The generated-provider toolchain:
+
+- [oasgen-provider](/components/clouds/oasgen-provider): generates a kind and a controller from an OpenAPI document
+- rest-dynamic-controller: the controller it runs for each generated kind
+- [core-provider](/components/self-service/core-provider): turns blueprints that use those kinds into services
+
+Providers built with it are listed in the [component catalog](/components#clouds-and-services). Each one is a repo named `*-provider-kog` or `*-operator-kog`.

@@ -9,7 +9,9 @@ const files = fs.readdirSync(BUILD, { recursive: true, withFileTypes: true }).fi
 const rel = (f) => path.relative(BUILD, f);
 const has = (p) => fs.existsSync(path.join(BUILD, p));
 
-for (const p of ['index.html', '404.html', 'llms.txt', 'next/get-started/index.html', 'components/index.html']) if (!has(p)) problems.push(`missing ${p}`);
+for (const p of ['index.html', '404.html', 'llms.txt', 'next/get-started/index.html', 'components/index.html', 'components/reference/ready-reasons/index.html']) if (!has(p)) problems.push(`missing ${p}`);
+// Algolia replaces the local index when its keys are set.
+if (!process.env.ALGOLIA_APP_ID && !has('search/current.json')) problems.push('missing search/current.json');
 // Docusaurus writes no sitemap for the preview, which is noindex.
 if ((process.env.SITE_URL ?? '').includes('docs.krateo.io') && !has('sitemap.xml')) problems.push('missing sitemap.xml');
 

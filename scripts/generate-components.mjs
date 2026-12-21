@@ -6,13 +6,16 @@
 //   - copy the reader-facing pages of its docs/ folder at that tag, rewriting links that point
 //     outside docs/ to GitHub at the same tag;
 //   - write an index page from the template: at a glance, charts, architecture, features and tests.
-// Writes generated/components/ (the instance root), generated/components-sidebar.json and
-// generated/components-report.json. With COMPONENTS_STRICT=1, any component that cannot be
+// Then writes pages that span components: the catalog, Ready reasons, kinds, charts and feature tests.
+// Writes generated/components/ (the instance root), generated/components-sidebar.json,
+// generated/search-extra.json and generated/components-report.json. With COMPONENTS_STRICT=1, any component that cannot be
 // fetched fails the build; otherwise it gets a placeholder page and a warning.
 import fs from 'node:fs';
 import path from 'node:path';
 import yaml from 'js-yaml';
-import { ROOT, GEN, readYaml, readJson, writeFile, rawFile, treePaths, fetchOk, summary, mapLimit, privateTerms } from './lib/util.mjs';
+import { GEN, readYaml, readJson, writeFile, rawFile, treePaths, summary, mapLimit, privateTerms } from './lib/util.mjs';
+import { readExamples, readFeatures, readKinds, readReasons, readRequires } from './lib/component-data.mjs';
+import { cards, counts, table, text, wrap } from './lib/mdx.mjs';
 
 const OUT = path.join(GEN, 'components');
 const strict = process.env.COMPONENTS_STRICT === '1';
@@ -39,6 +42,7 @@ const privateHit = (text) => { const l = text.toLowerCase(); return PRIVATE_TERM
 const IMG = /\.(png|jpe?g|gif|svg|webp)$/i;
 
 fs.rmSync(OUT, { recursive: true, force: true });
+fs.mkdirSync(path.join(GEN, 'static'), { recursive: true }); // the search index goes here at build time
 
 const esc = (s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
 const stripPrefix = (seg) => seg.replace(/^\d+[-_.]/, '');
@@ -86,42 +90,63 @@ async function findTag(c, version) {
   return [null, null];
 }
 
-function chartsTable(c) {
+const CONTRACT = 'https://github.com/krateo-platformops/krateo-docs/blob/main/CONTRIBUTING.md';
+const STATUS = { True: 'ok', False: 'bad', Unknown: 'warn' };
+const badge = (cls, t) => `<span className="lv ${cls}">${t}</span>`;
+const needText = ([k, v]) => `${k} ${text(v)}`;
+const pathOf = (c) => `/components/${c.capability}/${c.id}`;
+
+function chartsSection(c) {
   if (!c.charts?.length) return '';
   const rows = c.charts.map((n) => {
     const p = pins.components[n] ?? pins.components[`bootstrap:${n}`];
-    return `| \`${n}\` | ${p ? p.version : 'not pinned'} | ${p?.feature ? `\`features.${p.feature}\`` : ''} |`;
+    return [`\`${n}\``, p ? p.version : 'not pinned', p?.feature ? `\`features.${p.feature}\`` : ''];
   });
-  return `\n## Charts in installer ${pins.installerVersion}\n\n| Chart | Version | Installer feature flag |\n|---|---|---|\n${rows.join('\n')}\n`;
+  return `\n## Charts in installer ${pins.installerVersion}\n\n${table(['Chart', 'Version', 'Installer feature flag'], rows)}\n`;
 }
 
-async function featuresSection(c, tag, files) {
-  const fy = files.has('docs/features.yaml') ? yaml.load((await rawFile(c.repo, tag, 'docs/features.yaml')).toString()) : null;
-  if (!fy) return `\n## Features and tests\n\nThis component has not published \`docs/features.yaml\` yet. Once it does, every feature is listed here with its test results at this version. See [the feature test contract](https://github.com/krateo-platformops/krateo-docs/blob/main/CONTRIBUTING.md#features-and-tests).\n`;
-  let report = null;
-  const res = await fetchOk(`https://github.com/${c.repo}/releases/download/${encodeURIComponent(tag)}/okf-test-report.json`);
-  if (res) { try { report = await res.json(); } catch { report = null; } }
-  // Results count only if they come from the commit that was released.
-  let stale = false;
-  if (report) {
-    const sha = await fetchOk(`https://api.github.com/repos/${c.repo}/commits/${encodeURIComponent(tag)}`, { headers: { Accept: 'application/vnd.github.sha' } });
-    if (!sha || (await sha.text()).trim() !== report.commit) { stale = true; report = null; }
-  }
-  const list = Array.isArray(fy) ? fy : fy.features ?? [];
-  const rows = list.map((f) => {
-    const r = report?.features?.[f.id];
-    const levels = [...new Set([...(f.levels ?? []), ...Object.keys(r?.levels ?? {})])];
-    const lv = levels.map((l) => {
-      const x = r?.levels?.[l];
-      if (report && !x) return `${l}: not run at this version`;
-      if (x && !(x.passed + x.failed)) return `${l}: skipped`;
-      return x ? `${l}: ${x.failed ? `**${x.failed} failed**, ` : ''}${x.passed} passed` : `${l}: no result`;
-    }).join('<br/>');
-    return `| **${esc(f.name ?? f.id)}**${f.since ? `<br/>since ${esc(f.since)}` : ''} | ${esc(f.description ?? '')} | ${lv || '**not tested**'} | ${f.doc ? `[${esc(f.doc)}](https://github.com/${c.repo}/blob/${tag}/docs/${f.doc})` : ''} |`;
-  });
-  const head = report ? `Results from \`okf-test-report.json\` attached to release ${tag}${report.run ? ` ([CI run](${report.run}))` : ''}.` : stale ? `The test report attached to release ${tag} comes from a different commit, so results are not shown.` : `No test report is attached to release ${tag} yet, so results are not shown.`;
-  return `\n## Features and tests\n\n${head}\n\n| Feature | What it does | Tests at ${tag} | Docs |\n|---|---|---|---|\n${rows.join('\n')}\n`;
+/** Test results of one feature, as badges. */
+function levels(f, report) {
+  const r = report?.features?.[f.id];
+  const all = [...new Set([...(f.levels ?? []), ...Object.keys(r?.levels ?? {})])];
+  if (!all.length) return badge('warn', 'not tested');
+  return all.map((l) => {
+    const x = r?.levels?.[l];
+    if (!x) return badge('muted', report ? `${l}: not run at this version` : `${l}: no result`);
+    if (!(x.passed + x.failed)) return badge('muted', `${l}: skipped`);
+    return x.failed ? badge('bad', `${l}: ${x.failed} failed, ${x.passed} passed`) : badge('ok', `${l}: ${x.passed} passed`);
+  }).join(' ');
 }
+
+function featuresSection(c, tag, f, files) {
+  if (!f) return `\n## What it does\n\nThis component has not published its feature list yet. Once it does, every feature is listed here with its test results at this version. See [the feature test contract](${CONTRACT}#features-and-tests).\n`;
+  const doc = (d) => { const [p] = d.split('#'); return files.has(`docs/${p}`) ? `[${p.replace(/\.md$/, '')}](https://github.com/${c.repo}/blob/${tag}/docs/${d})` : ''; };
+  const grouped = f.list.some((x) => x.group);
+  const head = !f.own
+    ? `The docs team collected this list from ${c.title}'s docs. ${c.title} will replace it with its own list, which adds the test results of each feature.`
+    : f.report ? `Results come from the test report attached to release ${tag}${f.report.run ? ` ([CI run](${f.report.run}))` : ''}.`
+      : f.stale ? `The test report attached to release ${tag} comes from a different commit, so results are not shown.`
+        : `No test report is attached to release ${tag} yet, so results are not shown.`;
+  const cols = ['Feature', 'What it does', ...(f.own ? ['Tests'] : []), 'Docs', ...(grouped ? ['Group'] : [])];
+  const rows = f.list.map((x) => [
+    `**${text(x.name ?? x.id)}**${x.since ? `<br/><small>since ${text(x.since)}</small>` : ''}`, text(x.description),
+    ...(f.own ? [levels(x, f.report)] : []), x.doc ? doc(x.doc) : '', ...(grouped ? [text(x.group ?? 'Other')] : []),
+  ]);
+  const filters = grouped ? [{ label: 'Group', col: cols.length - 1, values: counts(f.list.map((x) => x.group ?? 'Other')) }] : [];
+  return `\n## What it does\n\n${head}\n\n${wrap('FilterTable', { filters, noun: 'features', hideLast: grouped }, table(cols, rows))}\n`;
+}
+
+const reasonRows = (rs, lead) => rs.map((r) => [...lead(r), r.condition, `\`${r.reason}\``, badge(STATUS[r.status] ?? 'muted', r.status), `${text(r.action)}${r.clears ? `<br/><small>Clears: ${text(r.clears)}</small>` : ''}`]);
+// Buttons for the common conditions only; the text filter finds the rest.
+const conditionFilter = (rs) => ({ label: 'Condition', col: 1, values: counts(rs.map((r) => r.condition)).sort((a, b) => b[1] - a[1]).slice(0, 8) });
+function reasonsSection(rs) {
+  if (!rs.length) return '';
+  const objects = counts(rs.map((r) => r.object));
+  const filters = [...(objects.length > 1 ? [{ label: 'On a', col: 0, values: objects, initial: objects[0][0] }] : []), conditionFilter(rs)];
+  return `\n## Troubleshoot by Ready reason\n\nEvery condition reason below is generated from the code. Pick the object and the condition you are looking at, or type part of a reason or message.\n\n${wrap('FilterTable', { filters, noun: 'reasons' }, table(['Object', 'Condition', 'Reason', 'Status', 'What to do'], reasonRows(rs, (r) => [r.object])))}\n`;
+}
+
+const kindRows = (ks, lead) => ks.map((k) => [...lead(k), `\`${k.kind}\``, `\`${k.group}\``, k.versions.map((v) => `\`${v}\``).join(', '), k.scope]);
 
 const results = [];
 const byArea = Object.fromEntries(areas.map((a) => [a.slug, []]));
@@ -130,7 +155,7 @@ await mapLimit(reg.components, 8, async (c) => {
   const area = AREA[c.capability];
   if (!area) throw new Error(`${c.id}: unknown capability ${c.capability}`);
   const dir = path.join(OUT, c.capability, c.id);
-  const r = { id: c.id, repo: c.repo, capability: c.capability, status: 'ok', pages: 0, notes: [], withheld: [] };
+  const r = { c, kinds: [], reasons: [], requires: { all: {}, byChart: {} }, features: null, pagesMeta: [], id: c.id, repo: c.repo, capability: c.capability, status: 'ok', pages: 0, notes: [], withheld: [] };
   results.push(r);
   byArea[c.capability].push(c);
   const version = c.version ?? pins.components[c.pin]?.version;
@@ -209,49 +234,92 @@ await mapLimit(reg.components, 8, async (c) => {
       fs.mkdirSync(path.join(dir, outDir), { recursive: true });
       fs.writeFileSync(path.join(dir, pg.target), `---\n${yaml.dump(out, { lineWidth: 200 })}---\n\n${rewriteLinks(body, resolve)}`);
       r.pages++;
+      r.pagesMeta.push({ target: pg.target, pos, title: out.sidebar_label, text: out.description ?? '' });
     }
     for (const [a, b] of assetData) writeFile(path.join(dir, a.slice(5)), b);
 
-    // ---- architecture
-    let arch = `\n## Architecture\n\nThis component has not published an architecture model yet. Its CI renders \`docs/architecture.svg\` from \`docs/architecture.yaml\`; see [the architecture contract](https://github.com/krateo-platformops/krateo-docs/blob/main/CONTRIBUTING.md#architecture-diagram).\n`;
+    // ---- facts for the index page and the pages that span components
+    const all_ = await Promise.all([readKinds(c, tag, all), readRequires(c, tag, all), readReasons(c, tag), readFeatures(c, tag, files)]);
+    const checked = (name, v) => { if (!privateHit(JSON.stringify(v))) return true; r.withheld.push(`${name} (section)`); return false; };
+    if (checked('kinds', all_[0])) r.kinds = all_[0];
+    if (checked('requirements', all_[1])) r.requires = all_[1];
+    if (checked('Ready reasons', all_[2])) r.reasons = all_[2];
+    if (checked('features', all_[3])) r.features = all_[3];
+    const examples = readExamples(all).filter((e) => !privateHit(e));
+
+    let arch = `This component has not published its architecture yet. Its CI draws the diagram from a model of what it runs and what it talks to. See [the architecture contract](${CONTRACT}#architecture-diagram).`;
     if (files.has('docs/architecture.svg')) {
-      writeFile(path.join(dir, 'architecture.svg'), await rawFile(c.repo, tag, 'docs/architecture.svg'));
-      arch = `\n## Architecture\n\n![${esc(c.title)} architecture](./architecture.svg)\n\nRendered by ${c.repo} CI from \`docs/architecture.yaml\` at ${tag}.\n`;
+      const svg = await rawFile(c.repo, tag, 'docs/architecture.svg');
+      if (checked('architecture diagram', svg.toString('utf8'))) {
+        writeFile(path.join(dir, 'architecture.svg'), svg);
+        arch = `![${text(c.title)} architecture](./architecture.svg)\n\n<small>Drawn by the CI of ${c.repo} from \`docs/architecture.yaml\` at ${tag}.</small>`;
+      }
     }
 
     // ---- index page from the template
     const [ifm] = files.has('docs/index.md') ? splitFrontmatter((await rawFile(c.repo, tag, 'docs/index.md')).toString('utf8')) : [{}];
-    const about = kept.find((k) => k.target === 'overview.md')?.fm.description ?? ifm.description;
-    const desc = typeof about === 'string' && !privateHit(about) ? about : '';
-    const pinNote = c.pin ? `pinned by installer ${pins.installerVersion}` : 'installed separately; not pinned by the installer';
-    const listed = fs.existsSync(dir) ? r.pages : 0;
-    const index = `---\ntitle: ${JSON.stringify(c.title)}\n${desc ? `description: ${JSON.stringify(desc)}\n` : ''}sidebar_position: 1\ncustom_edit_url: null\nmdx: {format: md}\ncomponent: ${c.id}\n---\n\n${desc ? desc + '\n' : ''}
-| At a glance | |
-|---|---|
-| Version | **${version}** (${pinNote}) |
-| Repository | [${c.repo}](https://github.com/${c.repo}/tree/${tag}) |
-| Capability area | [${area.title}](../) |
-| Source of these pages | \`docs/\` at tag \`${tag}\` |
-${chartsTable(c)}${arch}${await featuresSection(c, tag, files)}
-## Pages
+    const about = c.summary ?? kept.find((k) => k.target === 'overview.md')?.fm.description ?? ifm.description;
+    r.summary = typeof about === 'string' && !privateHit(about) ? about : '';
+    const link = (id) => { const d = reg.components.find((x) => x.id === id); if (!d) throw new Error(`unknown component "${id}" in dependsOn`); return `[${d.title}](${pathOf(d)})`; };
+    const usedBy = reg.components.filter((x) => x.dependsOn?.includes(c.id)).map((x) => link(x.id));
+    const needs = Object.entries(r.requires.all);
+    const requires = needs.length > 4
+      ? [...needs.filter(([k]) => k === 'Kubernetes').map(needText), `[minimum versions of ${needs.length} components](/components/reference/compatibility)`].join(', ')
+      : needs.map(needText).join(', ');
+    const glance = [
+      ['Version', `**${version}**<br/><small>${c.pin ? `pinned by installer ${pins.installerVersion}` : 'installed separately, not pinned by the installer'}</small>`],
+      ['Repository', `[${c.repo}](https://github.com/${c.repo}/tree/${tag})`],
+      ...(requires ? [['Requires', requires]] : []),
+      ...(r.kinds.length ? [['Kinds', r.kinds.length > 4 ? `[${r.kinds.length} kinds](#kinds)` : r.kinds.map((k) => `\`${k.kind}\``).join(', ')]] : []),
+      ['Depends on', c.dependsOn?.length ? c.dependsOn.map(link).join(', ') : 'No other Krateo component listed'],
+      ...(usedBy.length ? [['Used by', usedBy.join(', ')]] : []),
+      ...(r.features ? [['Features', `[${r.features.list.length} listed](#what-it-does)`]] : []),
+    ];
+    const guides = r.pagesMeta.sort((x, y) => (x.pos < 0 ? 99 : x.pos) - (y.pos < 0 ? 99 : y.pos) || x.target.localeCompare(y.target));
+    const index = `---\n${yaml.dump({ title: c.title, ...(r.summary ? { description: r.summary } : {}), sidebar_position: 1, custom_edit_url: null, component: c.id, version, status: 'generated', type: 'component' }, { lineWidth: 200 })}---
 
-${listed ? 'The pages in this section are taken unchanged from the repo\'s `docs/` folder at this version. Edit them in the component repo, not here.' : 'This repo has no reader-facing pages in `docs/` yet.'}
+${text(r.summary)}
+
+## At a glance
+
+${wrap('Glance', {}, table(['Fact', 'Value'], glance))}
+
+## Architecture
+
+${arch}
+${featuresSection(c, tag, r.features, files)}
+## Guides
+
+${guides.length ? cards(guides.map((g) => ({ title: g.title, to: `./${g.target}`, text: g.text }))) : 'This repo has no reader-facing pages in `docs/` yet.'}
+${reasonsSection(r.reasons)}${r.kinds.length ? `\n## Kinds\n\n${table(['Kind', 'API group', 'Versions', 'Scope'], kindRows(r.kinds, () => []))}\n` : ''}${chartsSection(c)}${examples.length ? `\n## Examples\n\n${examples.map((e) => `- [\`${e}\`](https://github.com/${c.repo}/tree/${tag}/${e})`).join('\n')}\n` : ''}
+## Where this page comes from
+
+Everything here is read from [${c.repo}](https://github.com/${c.repo}/tree/${tag}) at tag \`${tag}\`. To change it, change the component's \`docs/\` folder, not this site.
 `;
     writeFile(path.join(dir, 'index.md'), index);
-    if (!listed) r.notes.push('no reader-facing pages in docs/');
+    if (!r.pages) r.notes.push('no reader-facing pages in docs/');
   } catch (e) {
     r.status = 'error'; r.notes.push(e.message);
-    writeFile(path.join(dir, 'index.md'), `---\ntitle: ${JSON.stringify(c.title)}\nsidebar_position: 1\nmdx: {format: md}\ncomponent: ${c.id}\n---\n\n:::warning[Not available]\nThe docs for this component could not be built: ${e.message.replace(/[<>{}]/g, '')}.\n:::\n\nRepository: [${c.repo}](https://github.com/${c.repo}).\n`);
+    writeFile(path.join(dir, 'index.md'), `---\ntitle: ${JSON.stringify(c.title)}\nsidebar_position: 1\ncomponent: ${c.id}\n---\n\n:::warning[Not available]\nThe docs for this component could not be built: ${e.message.replace(/[<>{}]/g, '')}.\n:::\n\nRepository: [${c.repo}](https://github.com/${c.repo}).\n`);
   }
 });
 
 // ---- capability index pages and catalog
+results.sort((a, b) => reg.components.indexOf(a.c) - reg.components.indexOf(b.c));
+const res = Object.fromEntries(results.map((r) => [r.id, r]));
+for (const a of areas) byArea[a.slug].sort((x, y) => reg.components.indexOf(x) - reg.components.indexOf(y));
 const upstream = reg.upstream ?? [];
+const card = (c, to) => ({ title: c.title, to, meta: res[c.id].version ?? 'not available', text: res[c.id].summary ?? '' });
+const page = (fm, body) => `---\n${yaml.dump({ custom_edit_url: null, ...fm }, { lineWidth: 200 })}---\n\n${body.trim()}\n`;
 for (const a of areas) {
   const cs = byArea[a.slug];
   const also = reg.components.filter((c) => c.alsoIn?.includes(a.slug));
   const up = upstream.filter((u) => u.capability === a.slug);
-  writeFile(path.join(OUT, a.slug, 'index.md'), `---\ntitle: ${JSON.stringify(a.title)}\nsidebar_position: ${areas.indexOf(a) + 1}\ncustom_edit_url: null\nmdx: {format: md}\n---\n\n${a.summary}\n\n| Component | Version | Repository |\n|---|---|---|\n${cs.map((c) => { const r = results.find((x) => x.id === c.id); return `| [${c.title}](./${c.id}/) | ${r.version ?? '—'} | [${c.repo}](https://github.com/${c.repo}) |`; }).join('\n')}\n${also.length ? `\nAlso used in this area: ${also.map((c) => `[${c.title}](../${c.capability}/${c.id}/)`).join(', ')}.\n` : ''}${up.length ? `\n### Third-party projects Krateo packages\n\n${up.map((u) => `- [${u.name}](${u.url})${u.charts.length ? ` (charts: ${u.charts.map((x) => `\`${x}\``).join(', ')})` : ''}`).join('\n')}\n` : ''}`);
+  writeFile(path.join(OUT, a.slug, 'index.md'), page({ title: a.title, sidebar_position: areas.indexOf(a) + 1, status: 'generated', type: 'components' }, `
+${text(a.summary)}
+
+${cards(cs.map((c) => card(c, `./${c.id}/index.md`)))}
+${also.length ? `\n## Also used in this area\n\n${cards(also.map((c) => card(c, `../${c.capability}/${c.id}/index.md`)))}\n` : ''}${up.length ? `\n## Third-party projects Krateo packages\n\n${up.map((u) => `- [${u.name}](${u.url})${u.charts.length ? ` (charts: ${u.charts.map((x) => `\`${x}\``).join(', ')})` : ''}`).join('\n')}\n` : ''}`));
 }
 
 // Coverage: every pinned component is documented, upstream, or listed as not documented yet.
@@ -262,7 +330,64 @@ const isPublic = (p) => !p.repo || (reg.publicRegistries ?? []).some((r) => p.re
 const missing = Object.entries(pins.components).filter(([n]) => !n.startsWith('bootstrap:') && n !== 'installer' && !documented.has(n) && !up.has(n) && !pending.has(n));
 const uncovered = missing.filter(([, p]) => isPublic(p)).map(([n]) => n);
 
-writeFile(path.join(OUT, 'index.md'), `---\ntitle: Components\nslug: /\nsidebar_position: 0\ncustom_edit_url: null\nmdx: {format: md}\n---\n\nEvery public component of Krateo PlatformOps, at the versions installer **${pins.installerVersion}** pins. Each page is generated from the component's own repo.\n\n${areas.map((a) => `## [${a.title}](./${a.slug}/)\n\n${byArea[a.slug].map((c) => `- [${c.title}](./${a.slug}/${c.id}/) ${results.find((x) => x.id === c.id).version ?? ''}`).join('\n')}`).join('\n\n')}\n`);
+const generated = `Generated from installer **${pins.installerVersion}** and each component's repo at the version it pins.`;
+writeFile(path.join(OUT, 'index.md'), page({ title: 'Component catalog', slug: '/', sidebar_position: 0, status: 'generated', type: 'reference', description: 'Every public component of Krateo PlatformOps, filed under the capability it serves.' }, `
+One page per component, generated from its repo and filed under the capability it serves. Versions are the ones installer **${pins.installerVersion}** pins.
+
+${areas.map((a) => `## ${a.title}\n\n${cards(byArea[a.slug].map((c) => card(c, `./${a.slug}/${c.id}/index.md`)))}`).join('\n\n')}`));
+
+// ---- pages that span components
+const to = (c) => `[${c.title}](../${c.capability}/${c.id}/index.md)`;
+const withReasons = results.filter((r) => r.reasons.length);
+const allReasons = withReasons.flatMap((r) => r.reasons.map((x) => ({ ...x, r })));
+writeFile(path.join(OUT, 'reference/ready-reasons.md'), page({ title: 'Ready reasons, all components', sidebar_label: 'Ready reasons', status: 'generated', type: 'reference', description: 'Look up the reason of a Kubernetes condition and find out what clears it.' }, `
+A Krateo resource that isn't ready says why in its conditions. Read them with \`kubectl describe\`, then look up the reason here.
+
+${wrap('FilterTable', { noun: 'reasons', filters: [{ label: 'On a', col: 0, values: counts(allReasons.map((x) => x.object)) }, conditionFilter(allReasons)] }, table(['Object', 'Condition', 'Reason', 'Status', 'What to do'], reasonRows(allReasons, (x) => [x.object])))}
+
+## Where they come from
+
+${generated}
+
+${withReasons.map((r) => `- ${to(r.c)} ${r.version}: ${r.reasons.length} reasons`).join('\n')}`));
+
+const withKinds = results.filter((r) => r.kinds.length);
+writeFile(path.join(OUT, 'reference/kinds.md'), page({ title: 'CRD reference', status: 'generated', type: 'reference', description: 'Every Kubernetes kind that a Krateo component defines, with its API group and versions.' }, `
+The kinds that Krateo components define. ${generated}
+
+${wrap('FilterTable', { noun: 'kinds', hideLast: true, filters: [{ label: 'Area', col: 5, values: counts(withKinds.flatMap((r) => r.kinds.map(() => AREA[r.capability].title))) }] }, table(['Component', 'Kind', 'API group', 'Versions', 'Scope', 'Area'], withKinds.flatMap((r) => kindRows(r.kinds, () => [to(r.c)]).map((row) => [...row, AREA[r.capability].title]))))}
+
+Two more families of kinds appear on your cluster:
+
+- **From blueprints:** core-provider generates one kind per blueprint, in the group \`composition.krateo.io\`.
+- **From REST APIs:** oasgen-provider generates the kinds of each cloud or SaaS provider. The provider's own page describes them.`));
+
+const chartRows = results.flatMap((r) => (r.c.charts ?? []).map((n) => {
+  const p = pins.components[n] ?? pins.components[`bootstrap:${n}`];
+  return p ? [`\`${n}\``, p.version, to(r.c), p.feature ? `\`features.${p.feature}\`` : '', Object.entries(r.requires.byChart[n] ?? {}).map(needText).join('<br/>'), AREA[r.capability].title] : null;
+})).filter(Boolean);
+writeFile(path.join(OUT, 'reference/compatibility.md'), page({ title: 'Compatibility matrix', status: 'generated', type: 'reference', description: 'The chart versions that one installer release pins together, and what each needs.' }, `
+Installer **${pins.installerVersion}** installs these versions together. Upgrade the installer, not a single component.
+
+${wrap('FilterTable', { noun: 'charts', hideLast: true, filters: [{ label: 'Area', col: 5, values: counts(chartRows.map((x) => x[5])) }] }, table(['Chart', 'Version', 'Component', 'Installer feature flag', 'Requires', 'Area'], chartRows))}
+
+"Requires" shows what a component's chart declares: the Kubernetes version, and the lowest version of another component it works with. Charts from third-party projects are listed in each area of the [component catalog](../index.md).`));
+
+const features = results.map((r) => {
+  const f = r.features, rep = f?.report;
+  if (!f) return [to(r.c), r.version ?? '', '', badge('muted', 'no feature list yet')];
+  if (!f.own) return [to(r.c), r.version, String(f.list.length), badge('muted', 'collected by the docs team, no results')];
+  if (!rep) return [to(r.c), r.version, String(f.list.length), badge('muted', f.stale ? 'report from another commit' : 'no test report')];
+  const ls = f.list.map((x) => Object.values(rep.features?.[x.id]?.levels ?? {}));
+  const failed = ls.filter((l) => l.some((x) => x.failed)).length, tested = ls.filter((l) => l.some((x) => x.passed + x.failed)).length;
+  return [to(r.c), r.version, String(f.list.length), [badge(tested === f.list.length ? 'ok' : 'warn', `${tested} of ${f.list.length} tested`), ...(failed ? [badge('bad', `${failed} with failures`)] : [])].join(' ')];
+});
+writeFile(path.join(OUT, 'reference/feature-tests.md'), page({ title: 'Feature test report', status: 'generated', type: 'reference', description: 'Which features of each component are tested, at the versions the installer pins.' }, `
+Each component lists its features and tags its tests with them. Its CI attaches the results to every release, and this page adds them up. ${generated}
+
+${table(['Component', 'Version', 'Features', 'Tests'], features)}
+
+Components are adopting this one by one. See [how a component reports its features](${CONTRACT}#features-and-tests).`));
 
 // ---- sidebar
 const ids = (cap, id) => {
@@ -273,15 +398,24 @@ const ids = (cap, id) => {
   const rank = (x) => { const n = path.basename(x); const i = ORDER.indexOf(n); return (x.split('/').length > 3 ? 100 : 0) + (i >= 0 ? i : 50); };
   return out.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
 };
-const sb = [{ type: 'doc', id: 'index', label: 'All components' }, ...areas.map((a) => ({
-  type: 'category', label: a.title, link: { type: 'doc', id: `${a.slug}/index` }, collapsed: true,
-  items: [
-    ...byArea[a.slug].map((c) => (!ids(a.slug, c.id).length ? { type: 'doc', label: c.title, id: `${a.slug}/${c.id}/index` } : { type: 'category', label: c.title, collapsed: true, link: { type: 'doc', id: `${a.slug}/${c.id}/index` }, items: ids(a.slug, c.id) })),
-    ...reg.components.filter((c) => c.alsoIn?.includes(a.slug)).map((c) => ({ type: 'link', label: `${c.title} ↗`, href: `/components/${c.capability}/${c.id}` })),
-  ],
-}))];
+// src/nav.ts merges this with the hand-written pages. `audience` drives the role picker.
+const audience = (c) => ['plat', 'sre', ...(c.capability === 'cost' ? ['fin'] : []), ...(['security', 'tenancy'].includes(c.capability) ? ['sec'] : []), ...(c.group === 'Build your own' ? ['auth'] : [])];
+const GROUPS = reg.groups ?? [];
+const sb = areas.map((a) => ({
+  area: a.slug, title: a.title,
+  components: [...byArea[a.slug]].sort((x, y) => GROUPS.indexOf(x.group) - GROUPS.indexOf(y.group)).map((c) => ({ id: c.id, title: c.title, group: c.group ?? 'Components', audience: audience(c), doc: `${a.slug}/${c.id}/index`, pages: ids(a.slug, c.id) })),
+  also: reg.components.filter((c) => c.alsoIn?.includes(a.slug)).map((c) => ({ title: c.title, href: pathOf(c), audience: audience(c) })),
+}));
+// Entries the page text doesn't hold as headings: found by the site search.
+const extra = results.flatMap((r) => [
+  ...(r.c.charts ?? []).map((n) => ({ t: n, k: 'Chart', s: `${r.c.title}${pins.components[n] ? ` · ${pins.components[n].version}` : ''}`, u: pathOf(r.c), h: 'charts' })),
+  ...r.kinds.map((k) => ({ t: k.kind, k: 'Kind', s: `${r.c.title} · ${k.group}`, u: pathOf(r.c), h: 'kinds' })),
+  ...r.reasons.map((x) => ({ t: x.reason, k: 'Ready reason', s: `${x.object} · ${x.condition}=${x.status}`, x: x.action, u: '/components/reference/ready-reasons', q: x.reason })),
+  ...(r.features?.list ?? []).map((f) => ({ t: f.name ?? f.id, k: 'Feature', s: r.c.title, x: f.description, u: pathOf(r.c), q: f.name ?? f.id, h: 'what-it-does' })),
+]);
+writeFile(path.join(GEN, 'search-extra.json'), JSON.stringify(extra));
 writeFile(path.join(GEN, 'components-sidebar.json'), JSON.stringify(sb, null, 2));
-writeFile(path.join(GEN, 'components-report.json'), JSON.stringify({ installerVersion: pins.installerVersion, results, uncovered }, null, 2));
+writeFile(path.join(GEN, 'components-report.json'), JSON.stringify({ installerVersion: pins.installerVersion, results: results.map(({ c, pagesMeta, requires, summary: _, ...r }) => ({ ...r, kinds: r.kinds.length, reasons: r.reasons.length, features: r.features?.list.length ?? 0 })), uncovered }, null, 2));
 
 const bad = results.filter((r) => r.status !== 'ok');
 const withheld = results.flatMap((r) => r.withheld);

@@ -4,6 +4,7 @@ description: 'Outline: Implement ExternalClient, Run it, Conditions and annotati
 sidebar_position: 8
 type: tutorial
 status: draft
+audience: [auth]
 ---
 
 :::info[Draft]

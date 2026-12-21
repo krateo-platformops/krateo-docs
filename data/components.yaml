@@ -9,21 +9,34 @@
 #   version     fixed version, for components the installer does not pin (the Monday update moves it)
 #   tagPattern  how a version maps to a git tag; tried in order (default "{v}", "v{v}")
 #   charts      installer component names shipped from this repo (shown on the page)
+#   group       sub-heading in the navigation (optional)
+#   summary     one sentence: what it does. Shown on cards and at the top of its page
+#   dependsOn   component ids this one needs at run time
+#   reasons     files listing Ready reasons, and the object each one is about
 #   alsoIn      other capability areas that list this component
 #
 # Owners: changing your docs/ needs no change here. Add an entry only for a new component.
+groups: [Public cloud, Private cloud and bare metal, DevOps and SaaS, Build your own] # order in the menu
 components:
   # ---- Self-service and provisioning
   - id: core-provider
     title: core-provider
     repo: krateo-platformops/core-provider
     capability: self-service
+    summary: "Turns a Helm chart into a Kubernetes API: generates a CRD from the chart's values schema and runs a controller that installs each instance and keeps it in its declared state."
+    dependsOn: [provider-runtime, authn, snowplow]
+    reasons:
+      - { file: docs/ready-reasons.json, object: Composition }
+      - { file: docs/cd-ready-reasons.json, object: CompositionDefinition }
+      - { file: docs/kubernetestarget-reasons.json, object: KubernetesTarget }
     pin: bootstrap:core-provider
     charts: [core-provider]
   - id: frontend
     title: frontend
     repo: krateo-platformops/frontend
     capability: self-service
+    summary: "Renders the portal entirely from Kubernetes resources: every page, layout, form, chart and table is a widget."
+    dependsOn: [snowplow, authn]
     pin: frontend
     charts: [frontend, frontend-crd]
     alsoIn: [administration]
@@ -31,6 +44,8 @@ components:
     title: snowplow
     repo: krateo-platformops/snowplow
     capability: self-service
+    summary: "The portal backend: resolves widgets and RESTActions with each user's own RBAC, from a cache kept fresh by cluster events."
+    dependsOn: [authn, core-provider]
     pin: snowplow
     charts: [snowplow, snowplow-crd]
     alsoIn: [administration]
@@ -38,6 +53,7 @@ components:
     title: Portal pages
     repo: krateo-platformops/portal
     capability: self-service
+    summary: "The pages of the portal: marketplace, compositions, builders, alerts, incidents, settings and more, built only from widgets and RESTActions."
     pin: portal
     charts: [portal, marketplace-page, compositions-page, blueprints-page, blueprint-onboarding-page, builders-page, resources-page, dashboard-page, search-page, settings-page, clusters-page, reviews-page, access-requests-page, audit-page, alerts-page, incidents-page, observability-page, service-desk-page, public-pages]
     alsoIn: [administration]
@@ -46,12 +62,14 @@ components:
     title: Blueprint render service
     repo: krateo-platformops/helm-render-service
     capability: self-service
+    summary: "Previews a blueprint's chart with given values and shows the difference between two versions, without touching a cluster."
     pin: blueprint-render-service
     charts: [blueprint-render-service]
   - id: marketplace-catalog
     title: Marketplace catalog
     repo: krateo-blueprints/marketplace
     capability: self-service
+    summary: "The catalog of blueprints shown in the marketplace."
     pin: krateo-marketplace-catalog
     charts: [krateo-marketplace-catalog]
 
@@ -60,17 +78,29 @@ components:
     title: oasgen-provider
     repo: krateo-platformops/oasgen-provider
     capability: clouds
+    group: Build your own
+    summary: "Reads an OpenAPI document and generates a CRD plus a controller for it, so any REST API becomes Kubernetes resources."
+    dependsOn: [provider-runtime]
+    reasons:
+      - { file: go/rest-dynamic-controller/docs/ready-reasons.json, object: Resource of a generated provider }
     pin: oasgen-provider
     charts: [oasgen-provider, oasgen-provider-crd, controller-render-service]
   - id: provider-runtime
     title: provider-runtime
     repo: krateo-platformops/provider-runtime
     capability: clouds
+    group: Build your own
+    summary: "Go library that Krateo provider controllers build on: a managed-resource reconcile loop on top of controller-runtime."
+    reasons:
+      - { file: docs/ready-reasons.json, object: Any provider resource }
     version: "1.34.0"
   - id: github-provider
     title: GitHub provider
     repo: krateo-blueprints/github-provider-kog
     capability: clouds
+    group: DevOps and SaaS
+    summary: "Exposes the GitHub REST API as Kubernetes kinds: repositories, teams, webhooks, branch protection and more."
+    dependsOn: [oasgen-provider]
     pin: github-provider-kog
     charts: [github-provider-kog, github-provider-kog-config]
     alsoIn: [self-service]
@@ -78,6 +108,8 @@ components:
     title: git-provider
     repo: krateo-platformops/git-provider
     capability: clouds
+    group: DevOps and SaaS
+    summary: "Copies and templates files between Git repositories, and writes Kubernetes resources to Git."
     pin: git-provider
     charts: [git-provider, git-provider-crd]
     alsoIn: [self-service]
@@ -85,33 +117,51 @@ components:
     title: Zendesk provider
     repo: krateo-blueprints/zendesk-provider-kog
     capability: clouds
+    group: DevOps and SaaS
+    summary: "Zendesk tickets, conversations and replies, acting as the end user."
+    dependsOn: [oasgen-provider]
     pin: zendesk-kog
     charts: [zendesk-kog, zendesk-organisations]
   - id: azuredevops-provider
     title: Azure DevOps provider
     repo: krateo-blueprints/azuredevops-provider-kog
     capability: clouds
+    group: DevOps and SaaS
+    summary: "Exposes Azure DevOps REST resources as Kubernetes kinds, generated by oasgen-provider."
+    dependsOn: [oasgen-provider]
     version: "0.29.0"
   - id: arubacloud-provider
     title: Aruba Cloud provider
     repo: krateo-blueprints/arubacloud-provider-kog
     capability: clouds
+    group: Public cloud
+    summary: "Exposes Aruba Cloud resources as Kubernetes kinds, generated from Aruba's unmodified OpenAPI documents."
+    dependsOn: [oasgen-provider, snowplow]
     version: "0.7.0"
   - id: openstack-blueprint
     title: OpenStack blueprint
     repo: krateo-blueprints/krateo-openstack-blueprint
     capability: clouds
+    group: Private cloud and bare metal
+    summary: "Deploys and operates OpenStack as one Krateo composition, with its virtual machines, networks and volumes managed as Kubernetes resources."
+    dependsOn: [core-provider, oasgen-provider, installer, selfservice-blueprint]
     version: "0.3.77"
     charts: [openstack-capabilities]
   - id: openstack-nova
     title: OpenStack Nova provider
     repo: krateo-blueprints/openstack-nova-provider-kog
     capability: clouds
+    group: Private cloud and bare metal
+    summary: "Manages OpenStack compute as Kubernetes resources."
+    dependsOn: [oasgen-provider, core-provider]
     version: "0.1.15"
   - id: openstack-ironic
     title: OpenStack Ironic provider
     repo: krateo-blueprints/openstack-ironic-operator-kog
     capability: clouds
+    group: Private cloud and bare metal
+    summary: "Provisions bare metal through OpenStack Ironic, from single nodes to a Kubernetes cluster on metal."
+    dependsOn: [core-provider, oasgen-provider]
     version: "0.3.18"
 
   # ---- Multi-cluster and tenancy
@@ -119,6 +169,8 @@ components:
     title: Self-service blueprint
     repo: krateo-blueprints/krateo-selfservice-blueprint
     capability: tenancy
+    summary: "Self-service tenancy: a child Krateo per tenant in a vcluster, plus platform charts for break-glass, backup copy, tag policy, blueprint sandbox and announcements."
+    dependsOn: [core-provider, observability, authn, github-provider]
     pin: tenant-onboarding
     charts: [selfservice-status, child-platform-profile, child-platform-profile-crd, tenant-onboarding, tenant-access, tenant-capacity, tenant-placement, tenant-admission, trial-reaper, announcements, user-layouts, break-glass, backup-copy, blueprint-contract, blueprint-rollout, blueprint-sandbox, git-provider-token]
     alsoIn: [self-service, security, operations]
@@ -128,30 +180,38 @@ components:
     title: authn
     repo: krateo-platformops/authn
     capability: security
+    summary: "Signs in people, service accounts and agents, and issues each one a Kubernetes client-certificate kubeconfig and a platform JWT."
     pin: authn
     charts: [authn, authn-crd]
   - id: keycloak-provider
     title: Keycloak provider
     repo: krateo-blueprints/keycloak-provider-kog
     capability: security
+    summary: "Manages Keycloak configuration as Kubernetes resources: realms, clients, groups and authentication flows."
+    dependsOn: [oasgen-provider, snowplow, authn, identity-lifecycle]
     pin: keycloak-config-kog
     charts: [keycloak-config-kog]
   - id: keycloak-realm
     title: Krateo Keycloak realm
     repo: krateo-blueprints/krateo-keycloak-realm
     capability: security
+    summary: "Declares a complete Keycloak realm for the platform: the realm, its groups and the portal's client."
     pin: krateo-keycloak-realm
     charts: [krateo-keycloak-realm]
   - id: identity-lifecycle
     title: identity-lifecycle
     repo: krateo-platformops/identity-lifecycle
     capability: security
+    summary: "Joiner, mover and leaver controller: access requests with approval, group memberships, user lifecycle and retention."
+    dependsOn: [keycloak-provider, authn]
     pin: identity-lifecycle
     charts: [identity-lifecycle, identity-lifecycle-crd]
   - id: access-review
     title: access-review
     repo: krateo-platformops/access-review
     capability: security
+    summary: "Periodic access-review campaigns with an admin page."
+    dependsOn: [provider-runtime, authn]
     pin: access-review
     charts: [access-review, access-review-crd]
 
@@ -160,6 +220,8 @@ components:
     title: Observability
     repo: krateo-platformops/observability
     capability: operations
+    summary: "Collects, stores and serves logs, traces, metrics, the audit trail and SLO figures, on ClickHouse, HyperDX and OpenTelemetry collectors."
+    dependsOn: [installer, snowplow]
     pin: krateo-observability
     tagPattern: ["{pin}-{v}", "{v}"]
     charts: [krateo-observability, otel-collector-deployment, otel-collector-daemonset, otel-collector-tailsampling, otel-collector-gateway, otel-collector-export, krateo-slo-rollup, krateo-portal-rollup, krateo-sse-proxy, krateo-audit-worm, clickhouse-operator, mongodb-operator]
@@ -168,12 +230,17 @@ components:
     title: incident-provider
     repo: krateo-platformops/incident-provider
     capability: operations
+    summary: "Keeps an Incident for each problem an alert finds, from its root-cause analysis to its end."
+    dependsOn: [observability]
     pin: incident-provider
     charts: [incident-provider, incident-provider-crd]
   - id: alert-provider
     title: alert-provider
     repo: krateo-platformops/alert-provider
     capability: operations
+    summary: "Turns a firing alert into incidents, one per problem."
+    reasons:
+      - { file: docs/ready-reasons.json, object: Alert }
     pin: alert-provider
     charts: [alert-provider, alert-provider-crd]
 
@@ -182,12 +249,15 @@ components:
     title: showback
     repo: krateo-platformops/showback
     capability: cost
+    summary: "Rates measured usage against price lists and serves cost per tenant, composition and tag."
+    dependsOn: [observability, core-provider]
     pin: showback
     charts: [showback]
   - id: cmp-usage-collector
     title: Usage collector
     repo: krateo-platformops/cmp-usage-collector
     capability: cost
+    summary: "Samples what each tenant uses and sends it to showback."
     pin: cmp-usage-collector
     charts: [cmp-usage-collector, krateo-llm-usage-writer]
 
@@ -196,6 +266,8 @@ components:
     title: installer
     repo: krateo-platformops/installer
     capability: administration
+    summary: "Installs and upgrades the whole platform from one Installer resource, with pinned component versions, per-component values and feature flags."
+    dependsOn: [core-provider]
     pin: installer
 
 # Third-party projects the installer packages. Credited, and linked to their own docs.

@@ -5,6 +5,7 @@ sidebar_position: 3
 type: explanation
 status: draft
 capability: '4.2'
+audience: [eval, plat, sre, sec, fin]
 ---
 
 :::info[Draft]
@@ -15,4 +16,6 @@ Administrators receive elevated rights only for a limited time, on request and w
 
 ## Components
 
-break-glass, authn, keycloak-provider-kog.
+- [break-glass](/components/tenancy/selfservice-blueprint)
+- [authn](/components/security/authn)
+- [keycloak-provider-kog](/components/security/keycloak-provider)

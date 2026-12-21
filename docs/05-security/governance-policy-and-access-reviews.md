@@ -5,6 +5,7 @@ sidebar_position: 4
 type: explanation
 status: draft
 capability: '4.3'
+audience: [eval, plat, sre, sec, fin]
 ---
 
 :::info[Draft]
@@ -15,4 +16,13 @@ Platform owners decide what may be created and by whom, and Kubernetes admission
 
 ## Components
 
-access-review (with access-review-crds), tenant-admission, tenant-capacity, tenant-placement, blueprint-contract, kyverno (upstream). Portal pages: reviews-page.
+- [access-review](/components/security/access-review): with access-review-crds
+- [tenant-admission](/components/tenancy/selfservice-blueprint)
+- [tenant-capacity](/components/tenancy/selfservice-blueprint)
+- [tenant-placement](/components/tenancy/selfservice-blueprint)
+- [blueprint-contract](/components/tenancy/selfservice-blueprint)
+- [kyverno](https://kyverno.io/docs/): upstream
+
+Portal pages:
+
+- [reviews-page](/components/self-service/portal)

@@ -4,6 +4,7 @@ description: 'Outline: Pins, features and componentValues, Self-bootstrap, Withh
 sidebar_position: 6
 type: explanation
 status: draft
+audience: [plat, sre]
 ---
 
 :::info[Draft]

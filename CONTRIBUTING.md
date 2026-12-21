@@ -4,9 +4,13 @@
 
 - **A guide, tutorial or capability page:** edit `docs/` in this repo.
 - **A component page:** edit `docs/` in the component's repo. The change appears here when the installer pins a version that contains it.
-- **A new component:** add it to `data/components.yaml`.
+- **A new component:** add it to `data/components.yaml`. Its `summary` is the sentence on its card.
 
 Every page in `docs/` has `title`, `description` and `type` (`tutorial`, `how-to`, `reference` or `explanation`) in its frontmatter. Remove `status: draft` and the draft notice when the page is written. Drafts are left out of `llms.txt`.
+
+`audience` lists who the page is for, with ids from `data/roles.yaml`, such as `[plat, sre]`. The menu dims the page for other roles. To change a role's reading path, edit `data/roles.yaml`.
+
+These components work in every page without an import: `<CapabilityGrid />`, `<RolePaths />`, and `<FilterTable noun="rows">` around a Markdown table, which adds a text filter.
 
 ## Component docs
 
@@ -32,6 +36,7 @@ features:
   - id: chart-to-crd            # stable; tests refer to it
     name: Generate a CRD from a chart
     description: A CompositionDefinition turns a chart's values schema into a CRD.
+    group: Define an API        # optional; the page offers the groups as a filter
     capability: "1.1"           # optional; see data/capabilities.yaml
     since: "2.0.0"              # optional
     doc: usage.md               # optional; a page in docs/

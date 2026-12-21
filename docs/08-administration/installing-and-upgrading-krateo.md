@@ -5,6 +5,7 @@ sidebar_position: 2
 type: explanation
 status: draft
 capability: '7.1'
+audience: [eval, plat, sre, sec, fin]
 ---
 
 :::info[Draft]
@@ -15,4 +16,5 @@ The installer deploys the whole platform from one custom resource that pins ever
 
 ## Components
 
-installer, core-provider.
+- [installer](/components/administration/installer)
+- [core-provider](/components/self-service/core-provider)

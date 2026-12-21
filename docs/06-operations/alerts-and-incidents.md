@@ -5,6 +5,7 @@ sidebar_position: 3
 type: explanation
 status: draft
 capability: '5.2'
+audience: [eval, plat, sre, sec, fin]
 ---
 
 :::info[Draft]
@@ -15,4 +16,7 @@ Alerts are grouped into incidents with a status history, so operators see one re
 
 ## Components
 
-alert-provider, incident-provider (with their -crds charts), alerts-page, incidents-page.
+- [alert-provider](/components/operations/alert-provider)
+- [incident-provider](/components/operations/incident-provider): with their -crds charts
+- [alerts-page](/components/self-service/portal)
+- [incidents-page](/components/self-service/portal)

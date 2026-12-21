@@ -101,16 +101,25 @@ async function featuresSection(c, tag, files) {
   let report = null;
   const res = await fetchOk(`https://github.com/${c.repo}/releases/download/${encodeURIComponent(tag)}/okf-test-report.json`);
   if (res) { try { report = await res.json(); } catch { report = null; } }
+  // Results count only if they come from the commit that was released.
+  let stale = false;
+  if (report) {
+    const sha = await fetchOk(`https://api.github.com/repos/${c.repo}/commits/${encodeURIComponent(tag)}`, { headers: { Accept: 'application/vnd.github.sha' } });
+    if (!sha || (await sha.text()).trim() !== report.commit) { stale = true; report = null; }
+  }
   const list = Array.isArray(fy) ? fy : fy.features ?? [];
   const rows = list.map((f) => {
     const r = report?.features?.[f.id];
-    const lv = (f.levels ?? []).map((l) => {
+    const levels = [...new Set([...(f.levels ?? []), ...Object.keys(r?.levels ?? {})])];
+    const lv = levels.map((l) => {
       const x = r?.levels?.[l];
+      if (report && !x) return `${l}: not run at this version`;
+      if (x && !(x.passed + x.failed)) return `${l}: skipped`;
       return x ? `${l}: ${x.failed ? `**${x.failed} failed**, ` : ''}${x.passed} passed` : `${l}: no result`;
     }).join('<br/>');
-    return `| **${esc(f.name ?? f.id)}**${f.since ? `<br/>since ${esc(f.since)}` : ''} | ${esc(f.description ?? '')} | ${lv || '—'} | ${f.doc ? `[${esc(f.doc)}](https://github.com/${c.repo}/blob/${tag}/docs/${f.doc})` : ''} |`;
+    return `| **${esc(f.name ?? f.id)}**${f.since ? `<br/>since ${esc(f.since)}` : ''} | ${esc(f.description ?? '')} | ${lv || '**not tested**'} | ${f.doc ? `[${esc(f.doc)}](https://github.com/${c.repo}/blob/${tag}/docs/${f.doc})` : ''} |`;
   });
-  const head = report ? `Results from \`okf-test-report.json\` attached to release ${tag}${report.run ? ` ([CI run](${report.run}))` : ''}.` : `No test report is attached to release ${tag} yet, so results are not shown.`;
+  const head = report ? `Results from \`okf-test-report.json\` attached to release ${tag}${report.run ? ` ([CI run](${report.run}))` : ''}.` : stale ? `The test report attached to release ${tag} comes from a different commit, so results are not shown.` : `No test report is attached to release ${tag} yet, so results are not shown.`;
   return `\n## Features and tests\n\n${head}\n\n| Feature | What it does | Tests at ${tag} | Docs |\n|---|---|---|---|\n${rows.join('\n')}\n`;
 }
 

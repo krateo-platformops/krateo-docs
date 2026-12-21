@@ -1,0 +1,5 @@
+apiVersion: v2
+name: example
+description: Example chart for the contract tools, with the placeholders a chart holds until release.
+version: CHART_VERSION
+appVersion: APP_VERSION

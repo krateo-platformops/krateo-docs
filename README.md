@@ -43,7 +43,7 @@ Before you push, run `npm run build && npm run check:output`.
 | Workflow | When | What it does |
 |---|---|---|
 | Site | Pull requests and `main` | Tests the tools, builds and checks the site. On `main`, deploys it |
-| Update installer | Mondays, or by hand | Moves the site to the latest installer, on a branch |
+| Update versions | Mondays, or by hand | Moves the site to the latest installer, and the components it doesn't pin to their latest tags, on a branch |
 | Freeze a docs version | By hand | Saves the current docs as a version, on a branch |
 
 The last two push a branch and link to the pull request form. A person opens the pull request, so the Site checks run on it.

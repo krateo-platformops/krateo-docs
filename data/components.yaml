@@ -6,7 +6,7 @@
 #   pin         installer component name whose pinned version selects the tag
 #               (special: "installer" = the installer version itself,
 #                "bootstrap:core-provider" = the installer chart's dependency)
-#   version     fixed version, for components the installer does not pin
+#   version     fixed version, for components the installer does not pin (the Monday update moves it)
 #   tagPattern  how a version maps to a git tag; tried in order (default "{v}", "v{v}")
 #   charts      installer component names shipped from this repo (shown on the page)
 #   alsoIn      other capability areas that list this component
@@ -96,7 +96,7 @@ components:
     title: Aruba Cloud provider
     repo: krateo-blueprints/arubacloud-provider-kog
     capability: clouds
-    version: "0.6.0"
+    version: "0.7.0"
   - id: openstack-blueprint
     title: OpenStack blueprint
     repo: krateo-blueprints/krateo-openstack-blueprint
@@ -112,7 +112,7 @@ components:
     title: OpenStack Ironic provider
     repo: krateo-blueprints/openstack-ironic-operator-kog
     capability: clouds
-    version: "0.3.16"
+    version: "0.3.18"
 
   # ---- Multi-cluster and tenancy
   - id: selfservice-blueprint

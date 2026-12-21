@@ -36,6 +36,22 @@ for (const f of files) {
   if (f.endsWith('.css') && /fonts\.(googleapis|gstatic)\.com/.test(text)) problems.push(`third-party font in ${rel(f)}`);
 }
 
+// Krateo runs on any infrastructure, so no page should make one cloud's service the default.
+// A search can't judge that: these are lines for a person to read, and they never fail the build.
+const CLOUD = /\b(GKE|EKS|AKS|GCP|GCR|Vertex ?AI|GeminiVertexAI|Google Cloud|Artifact Registry|Workload Identity|Bedrock|ECR|(standard|premium)-rwo|gp[23]|mirror\.gcr\.io|pkg\.dev)\b/i;
+const DEFAULT = /\b(defaults?|ships?|required?|requires|must|only|needs?)\b/i;
+const review = [];
+for (const dir of ['docs', 'generated/components']) {
+  for (const f of fs.readdirSync(path.join(ROOT, dir), { recursive: true }).map(String).filter((x) => x.endsWith('.md')).sort()) {
+    fs.readFileSync(path.join(ROOT, dir, f), 'utf8').split('\n').forEach((l, i) => { if (CLOUD.test(l) && DEFAULT.test(l)) review.push(`${dir}/${f}:${i + 1}: ${l.trim().slice(0, 160)}`); });
+  }
+}
+if (review.length) {
+  console.log(`${process.env.GITHUB_ACTIONS ? '::warning::' : ''}${review.length} lines may make a cloud service the default; see the job summary`);
+  summary(`### Cloud-specific defaults to review\n${review.map((r) => `- \`${r.replace(/`/g, "'")}\``).join('\n')}`);
+  if (!process.env.GITHUB_ACTIONS) console.log(review.join('\n'));
+}
+
 summary(`### Built site\n${files.length} files, ${scanned} scanned. ${problems.length ? `\n\n- ${problems.join('\n- ')}` : 'No problems found.'}`);
 console.log(problems.length ? problems.join('\n') : `built site OK: ${files.length} files, ${scanned} scanned for private terms`);
 process.exit(problems.length ? 1 : 0);

@@ -77,7 +77,6 @@ jobs:
     name: Prose (advisory)
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    continue-on-error: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -93,7 +92,8 @@ jobs:
           tar xzf vale.tar.gz vale
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
       - run: vale sync
-      - run: vale docs README.md CONTRIBUTING.md
+      # Suggestions are listed in the log; only a broken setup fails the job.
+      - run: vale --no-exit docs README.md CONTRIBUTING.md
 
   deploy:
     name: Deploy

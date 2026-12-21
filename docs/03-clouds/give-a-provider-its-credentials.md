@@ -4,6 +4,7 @@ description: 'Outline: Token secrets, Configuration resources, Rotate credential
 sidebar_position: 9
 type: how-to
 status: draft
+audience: [plat, sec]
 ---
 
 :::info[Draft]

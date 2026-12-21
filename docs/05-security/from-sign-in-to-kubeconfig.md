@@ -4,6 +4,7 @@ description: 'Outline: Strategies, Client certificate and JWT, Step-up and deleg
 sidebar_position: 7
 type: explanation
 status: draft
+audience: [sec, plat]
 ---
 
 :::info[Draft]

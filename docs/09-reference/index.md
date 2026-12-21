@@ -9,13 +9,13 @@ Generated references: CRDs, widgets, installer values, Ready reasons, compatibil
 
 ## In this section
 
-- [Component catalog](./component-catalog.md)
-- [Feature test report](./feature-test-report.md)
-- [Compatibility matrix](./compatibility-matrix.md)
-- [CRD reference](./crd-reference.md)
+- [Component catalog](/components)
+- [Feature test report](/components/reference/feature-tests)
+- [Compatibility matrix](/components/reference/compatibility)
+- [CRD reference](/components/reference/kinds)
 - [Widget reference](./widget-reference.md)
 - [Installer values](./installer-values.md)
-- [Ready reasons, all components](./ready-reasons-all-components.md)
+- [Ready reasons, all components](/components/reference/ready-reasons)
 - [Release notes](./release-notes.md)
 - [krateoctl (3.x)](./krateoctl.md)
 - [Glossary](./glossary.md)

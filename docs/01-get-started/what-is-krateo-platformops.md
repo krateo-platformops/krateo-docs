@@ -1,20 +1,25 @@
 ---
 title: What is Krateo PlatformOps?
-description: 'Outline: A cloud management platform on Kubernetes, The seven capability areas, Who it is for, Next steps.'
+description: An open source cloud management platform built on Kubernetes, and where to start in its docs.
 sidebar_position: 2
 type: explanation
-status: draft
+audience: [eval, plat, dev, sre, fin, sec, auth]
 ---
 
-:::info[Draft]
-This page is an outline. It isn't written yet.
-:::
+Krateo PlatformOps is an open source cloud management platform built on Kubernetes. Platform teams publish approved services as blueprints. Teams order them from a portal or with `kubectl`, on public cloud, private cloud, bare metal or SaaS.
 
-## A cloud management platform on Kubernetes
+Krateo checks every request, provisions it and keeps it in its declared state. Identity, governance, observability and cost apply to all of it.
 
-## The seven capability areas
+## What Krateo does
 
-## Who it is for
+A cloud management platform covers seven areas. Each one has its own section, with guides and the components that implement it.
 
-## Next steps
+<CapabilityGrid />
 
+## Start where you are
+
+<RolePaths />
+
+## Try it
+
+Follow the [quickstart](./quickstart.md) to install Krateo on a cluster on your own machine, or read [how Krateo manages clouds](./how-krateo-manages-clouds.md) first.

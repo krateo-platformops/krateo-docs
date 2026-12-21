@@ -5,6 +5,7 @@ sidebar_position: 2
 type: explanation
 status: draft
 capability: '4.1'
+audience: [eval, plat, sre, sec, fin]
 ---
 
 :::info[Draft]
@@ -15,4 +16,15 @@ Sign-in goes through one identity provider, with single sign-on across the porta
 
 ## Components
 
-authn (with authn-crds), identity-lifecycle (with identity-lifecycle-crds), frontend, and the Keycloak charts keycloak-operator, keycloak, krateo-keycloak-realm, keycloak-config-kog and keycloak-provider-kog. Portal pages: access-requests-page (people request access, admins approve).
+- [authn](/components/security/authn): with authn-crds
+- [identity-lifecycle](/components/security/identity-lifecycle): with identity-lifecycle-crds
+- [frontend](/components/self-service/frontend)
+- [keycloak-operator](https://www.keycloak.org/documentation)
+- [keycloak](https://www.keycloak.org/documentation)
+- [krateo-keycloak-realm](/components/security/keycloak-realm)
+- [keycloak-config-kog](/components/security/keycloak-provider)
+- [keycloak-provider-kog](/components/security/keycloak-provider)
+
+Portal pages:
+
+- [access-requests-page](/components/self-service/portal): people request access, admins approve

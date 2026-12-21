@@ -5,6 +5,7 @@ sidebar_position: 2
 type: explanation
 status: draft
 capability: '6.1'
+audience: [eval, plat, sre, sec, fin]
 ---
 
 :::info[Draft]
@@ -15,4 +16,7 @@ Krateo collects usage from the platform, rates it with a price list and shows co
 
 ## Components
 
-cmp-usage-collector, showback, krateo-llm-usage-writer, frontend (cost pages).
+- [cmp-usage-collector](/components/cost/cmp-usage-collector)
+- [showback](/components/cost/showback)
+- [krateo-llm-usage-writer](/components/cost/cmp-usage-collector)
+- [frontend](/components/self-service/frontend): cost pages

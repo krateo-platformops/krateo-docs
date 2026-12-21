@@ -5,6 +5,7 @@ sidebar_position: 4
 type: explanation
 status: draft
 capability: '7.3'
+audience: [plat, sre]
 ---
 
 :::info[Draft]
@@ -15,4 +16,10 @@ Traffic enters through a Gateway API gateway, certificates are issued and renewe
 
 ## Components
 
-gateway-api-crds, agentgateway, cert-manager, cert-manager-issuers, external-dns, trust-manager, internal-ca-bundle.
+- [gateway-api-crds](https://gateway-api.sigs.k8s.io/)
+- agentgateway
+- [cert-manager](https://cert-manager.io/docs/)
+- [cert-manager-issuers](https://cert-manager.io/docs/)
+- [external-dns](https://kubernetes-sigs.github.io/external-dns/)
+- [trust-manager](https://cert-manager.io/docs/trust/trust-manager/)
+- internal-ca-bundle

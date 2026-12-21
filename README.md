@@ -33,8 +33,12 @@ Before you push, run `npm run build && npm run check:output`.
 | `data/site.yaml` | Installer version, default docs version and site address |
 | `data/components.yaml` | Every component that gets a page |
 | `data/capabilities.yaml` | The seven capability areas and what each one covers |
+| `data/roles.yaml` | The roles readers can pick, and a reading path for each |
+| `data/interim/` | Feature lists collected here until a component publishes its own |
 | `data/tokens.lock.json` | Version and checksum of the design tokens |
 | `scripts/` | Build steps |
+| `src/nav.ts` | The menu that joins the guides and the components |
+| `plugins/local-search/` | The site's own search. Algolia replaces it when its keys are set |
 | `tools/okf/` | Checks and test reports that component repos run |
 | `.github/actions/` | The same tools, as GitHub actions |
 
@@ -54,7 +58,7 @@ The last two push a branch and link to the pull request form. A person opens the
 |---|---|---|
 | `PRIVATE_TERMS` | Secret, required | Words that must never appear on the site, one per line. `main` doesn't deploy without it |
 | `SITE_URL`, `BASE_URL` | Variables, optional | Override the address in `data/site.yaml` |
-| `ALGOLIA_APP_ID`, `ALGOLIA_SEARCH_KEY`, `ALGOLIA_INDEX` | Variables, optional | Turn on search. Use the search-only key |
+| `ALGOLIA_APP_ID`, `ALGOLIA_SEARCH_KEY`, `ALGOLIA_INDEX` | Variables, optional | Replace the site's own search with Algolia. Use the search-only key |
 
 For local builds, put the same words in `data/private-terms.local.txt`, which Git ignores.
 

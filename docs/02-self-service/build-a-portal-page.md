@@ -4,6 +4,7 @@ description: 'Outline: A page from resources, Wire a RESTAction to a table, Add 
 sidebar_position: 7
 type: tutorial
 status: draft
+audience: [plat]
 ---
 
 :::info[Draft]

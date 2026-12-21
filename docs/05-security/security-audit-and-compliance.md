@@ -5,6 +5,7 @@ sidebar_position: 5
 type: explanation
 status: draft
 capability: '4.4'
+audience: [eval, plat, sre, sec, fin]
 ---
 
 :::info[Draft]
@@ -15,4 +16,6 @@ Audit records come from the platform services and are kept in a write-once store
 
 ## Components
 
-krateo-audit-worm, audit-page, external-secrets (upstream).
+- [krateo-audit-worm](/components/operations/observability)
+- [audit-page](/components/self-service/portal)
+- [external-secrets](https://external-secrets.io/): upstream

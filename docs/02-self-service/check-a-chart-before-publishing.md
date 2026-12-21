@@ -4,6 +4,7 @@ description: 'Outline: Run crdcheck in CI, Read the output, Fix CEL cost errors.
 sidebar_position: 9
 type: how-to
 status: draft
+audience: [plat, auth]
 ---
 
 :::info[Draft]

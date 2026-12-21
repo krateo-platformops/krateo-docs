@@ -5,6 +5,7 @@ sidebar_position: 3
 type: explanation
 status: draft
 capability: '7.2'
+audience: [eval, plat, sre, sec, fin]
 ---
 
 :::info[Draft]
@@ -15,4 +16,14 @@ The portal, its pages and its REST actions are configured with custom resources,
 
 ## Components
 
-frontend (with frontend-crds), snowplow (with snowplow-crds), core-provider, portal. Portal pages: dashboard-page, search-page, settings-page, public-pages (the signed-out landing and request pages).
+- [frontend](/components/self-service/frontend): with frontend-crds
+- [snowplow](/components/self-service/snowplow): with snowplow-crds
+- [core-provider](/components/self-service/core-provider)
+- [portal](/components/self-service/portal)
+
+Portal pages:
+
+- [dashboard-page](/components/self-service/portal)
+- [search-page](/components/self-service/portal)
+- [settings-page](/components/self-service/portal)
+- [public-pages](/components/self-service/portal): the signed-out landing and request pages

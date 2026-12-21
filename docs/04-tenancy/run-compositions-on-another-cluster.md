@@ -4,6 +4,7 @@ description: 'Outline: Create a KubernetesTarget, Point a definition at it, Wire
 sidebar_position: 6
 type: how-to
 status: draft
+audience: [plat]
 ---
 
 :::info[Draft]

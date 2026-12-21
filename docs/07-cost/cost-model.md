@@ -4,6 +4,7 @@ description: 'Outline: What is measured, How prices apply, Rollups per tenant, c
 sidebar_position: 3
 type: explanation
 status: draft
+audience: [fin]
 ---
 
 :::info[Draft]

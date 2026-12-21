@@ -16,6 +16,7 @@
           "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "Stable id. Tests refer to it." },
           "name": { "type": "string", "minLength": 3 },
           "description": { "type": "string", "minLength": 10, "description": "One sentence: what the user can do." },
+          "group": { "type": "string", "minLength": 3, "description": "Optional heading to group features by. The page offers the groups as a filter." },
           "capability": { "type": "string", "pattern": "^[1-7]\\.[0-9]+$", "description": "Sub-area id in data/capabilities.yaml" },
           "since": { "type": "string", "description": "First version that has the feature. Quote it." },
           "doc": { "type": "string", "description": "Page in docs/ that explains it, with an optional #anchor" },

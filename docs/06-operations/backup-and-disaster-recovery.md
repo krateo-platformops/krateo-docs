@@ -5,6 +5,7 @@ sidebar_position: 4
 type: explanation
 status: draft
 capability: '5.3'
+audience: [eval, plat, sre, sec, fin]
 ---
 
 :::info[Draft]
@@ -15,4 +16,8 @@ Database backups can be copied to a second location that refuses overwrites and 
 
 ## Components
 
-backup-copy (the write-once copier), cloudnative-pg and plugin-barman-cloud (upstream). restore-check is a separate chart in krateo-selfservice-blueprint, not part of backup-copy and not pinned on the installer.
+- [backup-copy](/components/tenancy/selfservice-blueprint): the write-once copier
+- [cloudnative-pg](https://cloudnative-pg.io/documentation/)
+- [plugin-barman-cloud](https://cloudnative-pg.io/documentation/): upstream
+
+restore-check is a separate chart in [krateo-selfservice-blueprint](/components/tenancy/selfservice-blueprint), not part of [backup-copy](/components/tenancy/selfservice-blueprint) and not pinned on the [installer](/components/administration/installer).

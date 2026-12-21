@@ -4,6 +4,8 @@ import yaml from 'js-yaml';
 import {themes as prismThemes} from 'prism-react-renderer';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
+import {roleScript} from './src/roles.mjs';
+import {sidebarItemsGenerator} from './src/sidebar-generator';
 
 type Site = {installerVersion: string; defaultVersion: string; currentVersionLabel: string; url: string; baseUrl: string};
 const site = yaml.load(fs.readFileSync('data/site.yaml', 'utf8')) as Site;
@@ -19,6 +21,8 @@ const hasComponents = fs.existsSync('generated/components/index.md');
 const algolia = process.env.ALGOLIA_APP_ID && process.env.ALGOLIA_SEARCH_KEY && process.env.ALGOLIA_INDEX
   ? {appId: process.env.ALGOLIA_APP_ID, apiKey: process.env.ALGOLIA_SEARCH_KEY, indexName: process.env.ALGOLIA_INDEX, contextualSearch: true}
   : undefined;
+
+const versions = JSON.parse(fs.readFileSync('versions.json', 'utf8')) as string[];
 
 const config: Config = {
   title: 'Krateo PlatformOps',
@@ -45,6 +49,8 @@ const config: Config = {
   },
   themes: ['@docusaurus/theme-mermaid'],
   clientModules: ['./src/fonts.ts'],
+  headTags: [{tagName: 'script', attributes: {}, innerHTML: roleScript}],
+  staticDirectories: ['static', 'generated/static'],
 
   i18n: {defaultLocale: 'en', locales: ['en']},
 
@@ -58,11 +64,13 @@ const config: Config = {
           path: 'docs',
           routeBasePath: '/',
           sidebarPath: './sidebars.ts',
+          sidebarItemsGenerator,
           editUrl: 'https://github.com/krateo-platformops/krateo-docs/edit/main/',
           showLastUpdateTime: hasHistory,
           lastVersion: site.defaultVersion,
           versions: {
-            current: {label: `${site.currentVersionLabel} (${installer})`, path: 'next', banner: 'unreleased'},
+            current: {label: `${site.currentVersionLabel} · ${installer}`, path: 'next', badge: false},
+            ...Object.fromEntries(versions.map((v) => [v, {label: v === site.defaultVersion ? v : `${v} (archived)`, badge: false}])),
           },
         },
         blog: false,
@@ -83,13 +91,14 @@ const config: Config = {
             sidebarPath: './sidebars.components.ts',
             // /components always follows the installer line; frozen versions sit under /components/<version>.
             lastVersion: 'current',
-            versions: {current: {label: `${site.currentVersionLabel} (${installer})`}},
+            versions: {current: {label: `${site.currentVersionLabel} · ${installer}`, badge: false}},
             showLastUpdateTime: false,
           },
         ] as [string, object]]
       : []),
     './plugins/site-data/index.mjs',
     './plugins/llms-txt/index.mjs',
+    ...(algolia ? [] : ['./plugins/local-search/index.mjs']),
   ],
 
   themeConfig: {
@@ -103,14 +112,15 @@ const config: Config = {
         }}
       : {}),
     navbar: {
-      title: 'Krateo PlatformOps',
-      logo: {alt: 'Krateo', src: 'brand/logo-glyph.svg'},
+      title: 'Krateo docs',
+      logo: {alt: '', src: 'brand/logo-glyph.svg'},
       style: 'dark',
       items: [
-        {type: 'docSidebar', sidebarId: 'tutorialSidebar', position: 'left', label: 'Docs'},
-        ...(hasComponents ? [{type: 'docSidebar', sidebarId: 'components', docsPluginId: 'components', position: 'left', label: 'Components'} as const] : []),
-        {type: 'docsVersionDropdown', position: 'right'},
-        {href: 'https://github.com/krateo-platformops', label: 'GitHub', position: 'right'},
+        {to: '/next/get-started/what-is-krateo-platformops', activeBaseRegex: '/next/', position: 'left', label: 'Docs'},
+        ...(hasComponents ? [{to: '/components', activeBaseRegex: '/components(/|$)', position: 'left', label: 'Components'} as const] : []),
+        {type: 'custom-versionMenu', position: 'left'},
+        {type: 'custom-rolePicker', position: 'right'},
+        {href: 'https://github.com/krateo-platformops', position: 'right', className: 'navbar-github', 'aria-label': 'GitHub'},
       ],
     },
     footer: {

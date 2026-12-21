@@ -5,6 +5,7 @@ sidebar_position: 2
 type: explanation
 status: draft
 capability: '5.1'
+audience: [eval, plat, sre, sec, fin]
 ---
 
 :::info[Draft]
@@ -15,4 +16,16 @@ Metrics, logs and traces are collected centrally. Service-level objectives are m
 
 ## Components
 
-krateo-observability, krateo-slo-rollup, krateo-portal-rollup, krateo-sse-proxy, otel-collector-deployment, otel-collector-daemonset, otel-collector-gateway, otel-collector-tailsampling, otel-collector-export, clickhouse-operator, mongodb-operator (upstream operators), provider-runtime, frontend (observability-page).
+- [krateo-observability](/components/operations/observability)
+- [krateo-slo-rollup](/components/operations/observability)
+- [krateo-portal-rollup](/components/operations/observability)
+- [krateo-sse-proxy](/components/operations/observability)
+- [otel-collector-deployment](/components/operations/observability)
+- [otel-collector-daemonset](/components/operations/observability)
+- [otel-collector-gateway](/components/operations/observability)
+- [otel-collector-tailsampling](/components/operations/observability)
+- [otel-collector-export](/components/operations/observability)
+- [clickhouse-operator](/components/operations/observability)
+- [mongodb-operator](/components/operations/observability): upstream operators
+- [provider-runtime](/components/clouds/provider-runtime)
+- [frontend](/components/self-service/frontend): observability-page

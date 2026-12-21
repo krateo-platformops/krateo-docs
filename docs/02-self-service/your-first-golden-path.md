@@ -4,6 +4,7 @@ description: 'Outline: Register a chart with a CompositionDefinition, See the ge
 sidebar_position: 6
 type: tutorial
 status: draft
+audience: [plat, dev, eval]
 ---
 
 :::info[Draft]

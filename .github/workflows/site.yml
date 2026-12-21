@@ -67,6 +67,7 @@ jobs:
       - name: Pins, theme tokens and component pages
         run: npm run site:prepare
       - run: npm run typecheck
+      - run: npm test
       - run: npm run build
       - name: Check the built site
         run: npm run check:output

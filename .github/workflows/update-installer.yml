@@ -1,6 +1,7 @@
-name: Update installer
+name: Update versions
 
-# Moves the site to a newer installer, on a branch. Someone opens the pull request, so its checks run.
+# Moves the site to a newer installer, and the components it doesn't pin to their latest tags, on a branch.
+# Someone opens the pull request, so its checks run.
 on:
   schedule:
     - cron: "17 5 * * 1"
@@ -31,7 +32,11 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Update the version and the token lock
         run: node scripts/set-installer.mjs "$VERSION"
+      - name: Update the components the installer does not pin
+        run: node scripts/set-components.mjs
       - name: Push a branch
         run: |
           v=$(node scripts/set-installer.mjs --print)
-          scripts/push-branch.sh "installer-$v" "docs: update to installer $v"
+          # Named after the content, so the same proposal is pushed once and a new one gets its own branch.
+          id=$(git hash-object data/components.yaml | cut -c1-7)
+          scripts/push-branch.sh "versions-$v-$id" "docs: update versions (installer $v)"

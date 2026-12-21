@@ -35,6 +35,8 @@ jobs:
       - uses: ./.github/actions/okf-check
         with:
           docs: tools/okf/test/fixture/docs
+          chart: tools/okf/test/fixture/chart
+          chart-args: --kube-version 1.36.0
           mode: enforce
 
   build:

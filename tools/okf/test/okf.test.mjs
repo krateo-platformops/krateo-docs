@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import yaml from 'js-yaml';
@@ -66,3 +68,39 @@ test('report: declared levels with no run, or only skips, are untested; unknown 
   assert.deepEqual(r.unknown, ['typo']);
   assert.match(okf.reportMarkdown(r, features), /1 passed.*not run/);
 });
+
+test('a feature without tests is allowed and reported as such', () => {
+  const f = { component: 'example', features: [{ ...features.features[1], levels: [] }] };
+  assert.deepEqual(okf.checkFeatures(docs, f), []);
+  const r = okf.buildReport(f, []);
+  assert.deepEqual(r.untested, []);
+  assert.match(okf.reportMarkdown(r, f), new RegExp(`No tests yet: \`${f.features[0].id}\``));
+});
+
+const tool = (n, ...args) => spawnSync(n.endsWith('.sh') ? 'bash' : 'node', [path.join(import.meta.dirname, '..', n), ...args], { encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: '', GITHUB_STEP_SUMMARY: '' } });
+const withTmp = (fn) => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'okf-test-')); try { fn(d); } finally { fs.rmSync(d, { recursive: true }); } };
+
+test('a chart with release placeholders renders, and the original is untouched', { skip: spawnSync('helm', ['version']).status !== 0 && 'helm is not installed' }, () => withTmp((d) => {
+  const c = path.join(d, 'chart'); fs.mkdirSync(path.join(c, 'templates'), { recursive: true });
+  const meta = 'apiVersion: v2\nname: example\nversion: CHART_VERSION\nappVersion: APP_VERSION\n';
+  fs.writeFileSync(path.join(c, 'Chart.yaml'), meta);
+  fs.writeFileSync(path.join(c, 'templates/d.yaml'), chart('ghcr.io/acme/example:{{ .Chart.AppVersion }}'));
+  const [out, err] = [path.join(d, 'out'), path.join(d, 'err')];
+  assert.equal(tool('render-chart.sh', c, out, err).status, 0);
+  assert.equal(fs.readFileSync(err, 'utf8'), '');
+  assert.deepEqual(okf.checkArchitecture(arch(), fs.readFileSync(out, 'utf8')), []);
+  assert.equal(fs.readFileSync(path.join(c, 'Chart.yaml'), 'utf8'), meta);
+  assert.deepEqual(fs.readdirSync(d).sort(), ['chart', 'err', 'out']);
+  // A chart that cannot be rendered is a problem, not a crash.
+  fs.writeFileSync(path.join(c, 'templates/d.yaml'), '{{ fail "broken on purpose" }}');
+  assert.equal(tool('render-chart.sh', c, out, err).status, 0);
+  const check = (mode) => tool('check.mjs', '--docs', docs, '--rendered', out, '--render-error', err, '--mode', mode);
+  assert.equal(check('warn').status, 0);
+  assert.match(check('warn').stdout, /could not be rendered.*broken on purpose/);
+  assert.equal(check('enforce').status, 1);
+}));
+
+test('a missing features.yaml fails the report only in enforce mode', () => withTmp((d) => {
+  assert.equal(tool('report.mjs', '--docs', d, '--mode', 'warn').status, 0);
+  assert.equal(tool('report.mjs', '--docs', d, '--mode', 'enforce').status, 1);
+}));

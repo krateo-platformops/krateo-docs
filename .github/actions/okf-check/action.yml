@@ -8,7 +8,7 @@ inputs:
     description: Path to the Helm chart. Its workload images are compared with architecture.yaml. Leave empty for a library.
     default: ""
   chart-args:
-    description: Extra arguments for "helm template", such as "-f ci/values.yaml --set a=b"
+    description: Extra arguments for "helm template", such as "--kube-version 1.36.0 -f ci/values.yaml"
     default: ""
   mode:
     description: '"warn" reports problems, "enforce" fails the job'
@@ -23,12 +23,12 @@ runs:
       if: inputs.chart != ''
       shell: bash
       env:
+        TOOLS: ${{ github.action_path }}/../../../tools/okf
         CHART: ${{ inputs.chart }}
         CHART_ARGS: ${{ inputs.chart-args }}
       run: |
         read -r -a args <<< "$CHART_ARGS"
-        helm dependency build "$CHART"
-        helm template docs-check "$CHART" "${args[@]}" > "$RUNNER_TEMP/okf-rendered.yaml"
+        "$TOOLS/render-chart.sh" "$CHART" "$RUNNER_TEMP/okf-rendered.yaml" "$RUNNER_TEMP/okf-render-error.txt" ${args[@]+"${args[@]}"}
     - name: Set up Node
       uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
@@ -43,5 +43,5 @@ runs:
       run: |
         npm ci --prefix "$TOOLS" --no-audit --no-fund --silent
         args=(--docs "$DOCS" --mode "$MODE")
-        if [ -n "$CHART" ]; then args+=(--rendered "$RUNNER_TEMP/okf-rendered.yaml"); fi
+        if [ -n "$CHART" ]; then args+=(--rendered "$RUNNER_TEMP/okf-rendered.yaml" --render-error "$RUNNER_TEMP/okf-render-error.txt"); fi
         node "$TOOLS/check.mjs" "${args[@]}"

@@ -170,9 +170,11 @@ export function buildReport(features, runs, meta = {}) {
 }
 
 export function reportMarkdown(report, features) {
+  const noTests = features.features.filter((f) => !f.levels.length && !Object.keys(report.features[f.id].levels).length);
   const cell = (f, l) => { const x = report.features[f.id].levels[l]; if (!x) return f.levels.includes(l) ? '**not run**' : ''; return x.failed ? `**${x.failed} failed**, ${x.passed} passed` : x.passed ? `${x.passed} passed` : 'skipped'; };
   return [`### Feature tests: ${report.component}`, '', `| Feature | ${LEVELS.join(' | ')} |`, `|---|${LEVELS.map(() => '---').join('|')}|`,
     ...features.features.map((f) => `| ${f.name} (\`${f.id}\`) | ${LEVELS.map((l) => cell(f, l)).join(' | ')} |`), '',
+    ...(noTests.length ? [`No tests yet: ${noTests.map((f) => `\`${f.id}\``).join(', ')}`, ''] : []),
     ...(report.untested.length ? [`Declared but not tested: ${report.untested.map((u) => `\`${u.feature}\` (${u.level})`).join(', ')}`, ''] : []),
     ...(report.unknown.length ? [`Tests refer to ids that are not in features.yaml: ${report.unknown.map((u) => `\`${u}\``).join(', ')}`, ''] : [])].join('\n');
 }

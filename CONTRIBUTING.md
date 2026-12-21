@@ -35,7 +35,7 @@ features:
     capability: "1.1"           # optional; see data/capabilities.yaml
     since: "2.0.0"              # optional
     doc: usage.md               # optional; a page in docs/
-    levels: [unit, envtest]     # unit, envtest, kind or live
+    levels: [unit, envtest]     # unit, envtest, kind or live; [] if it has no test yet
 ```
 
 Tag each test with the feature it covers:
@@ -46,6 +46,7 @@ Tag each test with the feature it covers:
 | Earlier Go | `t.Log("okf-feature: chart-to-crd")` |
 | Vitest, helm-unittest | `[feature:chart-to-crd]` in the test or suite name |
 | pytest | `record_property("okf-feature", "chart-to-crd")` |
+| Shell or Python script | Write a JUnit file, with `[feature:chart-to-crd]` in the test name (see below) |
 
 Then report the results. This writes `okf-test-report.json` and adds a table to the job summary:
 
@@ -57,9 +58,17 @@ Then report the results. This writes `okf-test-report.json` and adds a table to 
     go: unit=unit.json
 ```
 
-For a tag, attach `okf-test-report.json` to the GitHub release. The component page then shows the results for that version.
+A script needs only this much JUnit. Add `<failure/>` inside the `testcase` when a check fails, and write the file even if the script stops early:
 
-A feature counts as tested at a level only if a test ran there. Skipped tests don't count.
+```xml
+<testsuite name="upgrade">
+  <testcase name="Upgrade keeps the CRD [feature:chart-to-crd]"/>
+</testsuite>
+```
+
+For a tag, attach `okf-test-report.json` to the GitHub release. The component page then shows the results for that version. You don't have to run the tests again: attach the report that CI on `main` built for the same commit. The site compares the report's `commit` with the tag and ignores a report from another commit. If the results come from several workflows, download their result files and pass them all to one `okf-test-report` step.
+
+A feature counts as tested at a level only if a test ran there. Skipped tests don't count. List a feature that has no test with `levels: []`: the page shows it as "not tested".
 
 ## Architecture diagram
 
@@ -77,7 +86,10 @@ Commit the SVG. It carries a checksum of the model, so CI notices when it's out 
 - uses: krateo-platformops/krateo-docs/.github/actions/okf-check@main
   with:
     chart: chart        # compares the chart's images with architecture.yaml
+    chart-args: --kube-version 1.36.0   # only if Chart.yaml requires a recent Kubernetes
     mode: warn          # change to enforce once it passes
 ```
+
+The chart is rendered from a copy where the `CHART_VERSION` and `APP_VERSION` placeholders are replaced, so it doesn't have to be released first.
 
 Both actions start in `warn` mode, so you can add them before the files are complete.

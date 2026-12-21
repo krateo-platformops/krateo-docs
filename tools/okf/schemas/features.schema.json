@@ -19,7 +19,7 @@
           "capability": { "type": "string", "pattern": "^[1-7]\\.[0-9]+$", "description": "Sub-area id in data/capabilities.yaml" },
           "since": { "type": "string", "description": "First version that has the feature. Quote it." },
           "doc": { "type": "string", "description": "Page in docs/ that explains it, with an optional #anchor" },
-          "levels": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["unit", "envtest", "kind", "live"] } }
+          "levels": { "type": "array", "description": "Levels where a test runs. Use [] for a feature that has no test yet.", "uniqueItems": true, "items": { "enum": ["unit", "envtest", "kind", "live"] } }
         }
       }
     }

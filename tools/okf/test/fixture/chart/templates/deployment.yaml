@@ -1,0 +1,14 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: example
+spec:
+  selector: { matchLabels: { app: example } }
+  template:
+    metadata: { labels: { app: example } }
+    spec:
+      containers:
+        - name: example
+          image: "ghcr.io/acme/example:{{ .Chart.AppVersion }}"
+          # Lets CI prove that chart-args reach Helm.
+          env: [{ name: KUBE, value: {{ .Capabilities.KubeVersion.Version | quote }} }]

@@ -9,9 +9,16 @@ import { LEVELS, buildReport, checkFeatures, parseGo, parseJUnit, reportMarkdown
 
 const { values: a } = parseArgs({ options: { docs: { type: 'string', default: 'docs' }, go: { type: 'string', multiple: true, default: [] }, junit: { type: 'string', multiple: true, default: [] }, out: { type: 'string', default: 'okf-test-report.json' }, mode: { type: 'string', default: 'enforce' } } });
 if (!['warn', 'enforce'].includes(a.mode)) throw new Error(`--mode must be warn or enforce, not "${a.mode}"`);
-const features = yaml.load(fs.readFileSync(path.join(a.docs, 'features.yaml'), 'utf8'));
-const invalid = checkFeatures(a.docs, features);
-if (invalid.length) { console.error(invalid.join('\n')); process.exit(1); }
+let features, invalid;
+try {
+  features = yaml.load(fs.readFileSync(path.join(a.docs, 'features.yaml'), 'utf8'));
+  invalid = checkFeatures(a.docs, features);
+} catch (e) { invalid = [e.code === 'ENOENT' ? 'docs/features.yaml is missing' : `features.yaml: not valid YAML (${e.reason ?? e.message})`]; }
+if (invalid.length) {
+  for (const p of invalid) console.log(process.env.GITHUB_ACTIONS ? `::${a.mode === 'enforce' ? 'error' : 'warning'}::${p}` : `- ${p}`);
+  console.log('no report written');
+  process.exit(a.mode === 'enforce' ? 1 : 0);
+}
 
 const read = (kind, parse) => a[kind].map((spec) => {
   const [level, ...rest] = spec.split('='); const file = rest.join('=');

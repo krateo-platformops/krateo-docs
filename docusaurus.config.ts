@@ -122,20 +122,11 @@ const config: Config = {
     },
     footer: {
       style: 'dark',
+      logo: {alt: 'Krateo PlatformOps', src: 'brand/logo.svg', href: 'https://krateo.io', height: 28},
       links: [
-        {title: 'Docs', items: [
-          {label: 'Get started', to: '/next/get-started'},
-          {label: 'Reference', to: '/next/reference'},
-          ...(hasComponents ? [{label: 'Components', to: '/components'}] : []),
-        ]},
-        {title: 'Community', items: [
-          {label: 'GitHub', href: 'https://github.com/krateo-platformops'},
-          {label: 'Discussions', href: 'https://github.com/krateo-platformops/krateo/discussions'},
-        ]},
-        {title: 'Krateo', items: [
-          {label: 'Website', href: 'https://krateo.io'},
-          {label: 'Edit these docs', href: 'https://github.com/krateo-platformops/krateo-docs'},
-        ]},
+        {label: 'GitHub', href: 'https://github.com/krateo-platformops'},
+        {label: 'Website', href: 'https://krateo.io'},
+        {label: 'Edit these docs', href: 'https://github.com/krateo-platformops/krateo-docs'},
       ],
       copyright: `© ${new Date().getFullYear()} The Krateo PlatformOps Authors. Krateo PlatformOps and these docs are available under the <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0 License</a>.`,
     },

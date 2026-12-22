@@ -4,7 +4,6 @@ description: 'Outline: Check that your API fits, Write a RestDefinition, Add cre
 sidebar_position: 7
 type: tutorial
 status: draft
-audience: [plat, auth]
 ---
 
 :::info[Draft]

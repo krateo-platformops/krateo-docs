@@ -4,7 +4,6 @@ description: 'Outline: Blueprint, definition, composition, One chart version, on
 sidebar_position: 4
 type: explanation
 status: draft
-audience: [plat, dev]
 ---
 
 :::info[Draft]

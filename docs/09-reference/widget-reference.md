@@ -4,7 +4,6 @@ description: 'Outline: Layout and navigation, Data widgets, Forms and actions.'
 sidebar_position: 6
 type: reference
 status: draft
-audience: [plat]
 ---
 
 :::info[Draft]

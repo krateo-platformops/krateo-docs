@@ -4,7 +4,6 @@ description: 'Outline: Widgets as resources, RESTActions and the per-user cache,
 sidebar_position: 5
 type: explanation
 status: draft
-audience: [plat, dev]
 ---
 
 :::info[Draft]

@@ -37,7 +37,7 @@ h3, h4 { font-family: var(--ifm-font-family-base); font-weight: 600; }
 .search__results small { flex-basis: 100%; color: var(--ifm-font-color-secondary); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .search__results p { margin: 0; padding: 0.9rem; }
 
-/* ---------- Menu: groups, drafts, role */
+/* ---------- Menu: groups, drafts */
 .menu-group { font-size: 0.78rem; font-weight: 600; color: var(--ifm-font-color-secondary); padding: 0.7rem 0 0.15rem var(--ifm-menu-link-padding-horizontal); }
 .menu__link { font-size: 0.93rem; }
 .menu__list-item-collapsible > .menu__link { font-weight: 600; }
@@ -94,12 +94,6 @@ h3, h4 { font-family: var(--ifm-font-family-base); font-weight: 600; }
 .lv.bad { color: var(--ifm-color-danger-contrast-foreground); background: var(--ifm-color-danger-contrast-background); }
 .lv.warn { color: var(--ifm-color-warning-contrast-foreground); background: var(--ifm-color-warning-contrast-background); }
 .lv.muted { color: var(--ifm-font-color-secondary); }
-
-.path { list-style: none; counter-reset: step; padding: 0; margin: 1rem 0 0; display: grid; gap: 0.7rem; }
-.path li { counter-increment: step; display: grid; grid-template-columns: 2rem 1fr; gap: 0.6rem; margin: 0; }
-.path li::before { content: counter(step); display: grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--krateo-tint); font-weight: 600; font-size: 0.88rem; }
-.path a { font-weight: 600; }
-.path span { display: block; font-size: 0.85rem; color: var(--ifm-font-color-secondary); }
 
 /* ---------- Home */
 .home-hero { background: var(--krateo-nav); color: #fff; padding: 3.5rem 0 3rem; }

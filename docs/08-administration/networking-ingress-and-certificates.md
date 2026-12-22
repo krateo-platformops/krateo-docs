@@ -5,7 +5,6 @@ sidebar_position: 4
 type: explanation
 status: draft
 capability: '7.3'
-audience: [plat, sre]
 ---
 
 :::info[Draft]

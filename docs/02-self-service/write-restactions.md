@@ -4,7 +4,6 @@ description: 'Outline: Stages and JQ, dependsOn and iterator, Errors and userAcc
 sidebar_position: 10
 type: how-to
 status: draft
-audience: [plat]
 ---
 
 :::info[Draft]

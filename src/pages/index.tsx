@@ -5,7 +5,6 @@ import CodeBlock from '@theme/CodeBlock';
 import Heading from '@theme/Heading';
 import Layout from '@theme/Layout';
 import CapabilityGrid from '@site/src/components/CapabilityGrid';
-import RolePaths from '@site/src/components/RolePaths';
 
 export default function Home(): ReactNode {
   const {siteConfig} = useDocusaurusContext();
@@ -41,10 +40,6 @@ export default function Home(): ReactNode {
         <section>
           <Heading as="h2">What Krateo does</Heading>
           <CapabilityGrid />
-        </section>
-        <section>
-          <Heading as="h2">Start where you are</Heading>
-          <RolePaths />
         </section>
         <p className="muted">These docs describe installer {installer}. Earlier releases are in the version menu.</p>
       </main>

@@ -4,7 +4,6 @@ description: 'Outline: Before you upgrade, helm upgrade with live values, Rollba
 sidebar_position: 9
 type: how-to
 status: draft
-audience: [plat, sre]
 ---
 
 :::info[Draft]

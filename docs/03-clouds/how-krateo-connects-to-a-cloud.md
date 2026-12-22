@@ -4,7 +4,6 @@ description: 'Outline: A provider is a chart of RestDefinitions, From an OpenAPI
 sidebar_position: 5
 type: explanation
 status: draft
-audience: [plat, auth, eval]
 ---
 
 :::info[Draft]

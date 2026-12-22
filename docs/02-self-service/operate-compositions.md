@@ -4,7 +4,6 @@ description: 'Outline: Pause and resume, Limit what the controller may do, Migra
 sidebar_position: 8
 type: how-to
 status: draft
-audience: [plat, sre]
 ---
 
 :::info[Draft]

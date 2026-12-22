@@ -4,7 +4,6 @@ description: 'Outline: Patch the Installer, not the component, Merge-patch seman
 sidebar_position: 8
 type: how-to
 status: draft
-audience: [plat, sre]
 ---
 
 :::info[Draft]

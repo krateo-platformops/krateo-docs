@@ -4,7 +4,6 @@ description: 'Outline: Start a campaign, Decide and close.'
 sidebar_position: 11
 type: how-to
 status: draft
-audience: [sec]
 ---
 
 :::info[Draft]

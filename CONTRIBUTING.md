@@ -8,7 +8,7 @@
 
 Every page in `docs/` has `title`, `description` and `type` (`tutorial`, `how-to`, `reference` or `explanation`) in its frontmatter. Remove `status: draft` and the draft notice when the page is written. Drafts are left out of `llms.txt`.
 
-These components work in every page without an import: `<CapabilityGrid />` and `<FilterTable noun="rows">` around a Markdown table, which adds a text filter.
+These components work in every page without an import: `<CapabilityGrid />`, `<InstallerCommand values="file.yaml" />`, which prints the installer's `helm install` at the version these docs describe, and `<FilterTable noun="rows">` around a Markdown table, which adds a text filter.
 
 ## Component docs
 

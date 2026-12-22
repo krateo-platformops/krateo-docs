@@ -128,13 +128,16 @@ const config: Config = {
           {label: 'Reference', to: '/next/reference'},
           ...(hasComponents ? [{label: 'Components', to: '/components'}] : []),
         ]},
-        {title: 'Project', items: [
+        {title: 'Community', items: [
           {label: 'GitHub', href: 'https://github.com/krateo-platformops'},
-          {label: 'Docs source', href: 'https://github.com/krateo-platformops/krateo-docs'},
-          {label: 'llms.txt', href: `${url}${baseUrl}llms.txt`},
+          {label: 'Discussions', href: 'https://github.com/krateo-platformops/krateo/discussions'},
+        ]},
+        {title: 'Krateo', items: [
+          {label: 'Website', href: 'https://krateo.io'},
+          {label: 'Edit these docs', href: 'https://github.com/krateo-platformops/krateo-docs'},
         ]},
       ],
-      copyright: `Krateo PlatformOps. Built for installer ${installer}.`,
+      copyright: `© ${new Date().getFullYear()} The Krateo PlatformOps Authors. Krateo PlatformOps and these docs are available under the <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0 License</a>.`,
     },
     prism: {theme: prismThemes.github, darkTheme: prismThemes.dracula, additionalLanguages: ['bash', 'yaml', 'json', 'go']},
     ...(algolia ? {algolia} : {}),

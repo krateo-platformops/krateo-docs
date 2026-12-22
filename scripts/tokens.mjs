@@ -150,7 +150,7 @@ ${vars(L)}
 writeFile('src/css/tokens.css', css);
 
 // ---- Logos from the same frontend tag
-for (const [src, dst] of [['ui/src/assets/images/logo_big.svg', 'logo.svg'], ['ui/src/assets/images/logo_glyph.svg', 'logo-glyph.svg'], ['ui/public/favicon.svg', 'favicon.svg']]) {
+for (const [src, dst] of [['ui/src/assets/images/logo_big.svg', 'logo.svg'], ['ui/public/favicon.svg', 'favicon.svg']]) {
   const b = await rawFile(lock.repo, pinned, src);
   if (!b) throw new Error(`logo ${src} not found at frontend ${pinned}`);
   writeFile(`static/brand/${dst}`, b);

@@ -110,8 +110,8 @@ const config: Config = {
         }}
       : {}),
     navbar: {
-      title: 'Krateo docs',
-      logo: {alt: '', src: 'brand/logo-glyph.svg'},
+      // The portal's own wordmark. It is white, so it needs the dark bar.
+      logo: {alt: 'Krateo PlatformOps docs', src: 'brand/logo.svg'},
       style: 'dark',
       items: [
         {to: '/next/get-started/what-is-krateo-platformops', activeBaseRegex: '/next/', position: 'left', label: 'Docs'},

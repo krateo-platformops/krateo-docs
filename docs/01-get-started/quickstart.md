@@ -32,7 +32,7 @@ kind create cluster --name krateo --image kindest/node:v1.36.1
 
 ## Install Krateo
 
-Write the values for the installer chart. They tell the portal to reach its services at `krateo.localhost` on ports 31001 to 31003, where you forward them in a later step. Browsers resolve any `*.localhost` name to your own machine, so you don't need to edit `/etc/hosts`.
+Write the values for the installer chart. They tell the portal to reach its services at `krateo.localhost` on ports 31001 to 31003, where you forward them in a later step. Browsers resolve any `*.localhost` name to your own machine, so you don't need to edit `/etc/hosts`. The last two lines install only the two GitHub kinds the portal uses, Repository and PullRequest, instead of all 34.
 
 ```sh
 cat > krateo-values.yaml <<'EOF'
@@ -48,6 +48,8 @@ componentValues:
       SNOWPLOW_API_BASE_URL: http://krateo.localhost:31002
       EVENTS_API_BASE_URL: http://krateo.localhost:31003
       EVENTS_PUSH_API_BASE_URL: http://krateo.localhost:31003
+  github-provider-kog:
+    kinds: [Repository, PullRequest]
 EOF
 ```
 

@@ -56,7 +56,7 @@ export default function SearchBar(): ReactNode {
   return (
     <div className="search" role="search" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
       <input
-        ref={input} type="search" className="search__input" placeholder="Search docs, kinds, Ready reasons" aria-label="Search the docs"
+        ref={input} type="search" className="search__input" placeholder="Search" aria-label="Search the docs"
         role="combobox" aria-expanded={visible} aria-controls={list} aria-autocomplete="list" aria-activedescendant={visible && hits[at] ? `${list}-${at}` : undefined}
         autoComplete="off" value={query} onFocus={() => { prepare(); setOpen(true); }} onKeyDown={onKeyDown}
         onChange={(e) => { setQuery(e.target.value); setAt(0); setOpen(true); }}

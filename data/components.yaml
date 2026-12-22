@@ -169,10 +169,10 @@ components:
     title: Self-service blueprint
     repo: krateo-blueprints/krateo-selfservice-blueprint
     capability: tenancy
-    summary: "Self-service tenancy: a child Krateo per tenant in a vcluster, plus platform charts for break-glass, backup copy, tag policy, blueprint sandbox and announcements."
+    summary: "Self-service tenancy: a child Krateo per tenant in a vcluster, plus platform charts for break-glass, backup copy, restore checks, tag policy, blueprint sandbox and announcements."
     dependsOn: [core-provider, observability, authn, github-provider]
     pin: tenant-onboarding
-    charts: [selfservice-status, child-platform-profile, child-platform-profile-crd, tenant-onboarding, tenant-access, tenant-capacity, tenant-placement, tenant-admission, trial-reaper, announcements, user-layouts, break-glass, backup-copy, blueprint-contract, blueprint-rollout, blueprint-sandbox, git-provider-token]
+    charts: [selfservice-status, child-platform-profile, child-platform-profile-crd, tenant-onboarding, tenant-access, tenant-capacity, tenant-placement, tenant-admission, trial-reaper, announcements, user-layouts, break-glass, backup-copy, restore-check, blueprint-contract, blueprint-rollout, blueprint-sandbox, git-provider-token]
     alsoIn: [self-service, security, operations]
 
   # ---- Identity, security and governance

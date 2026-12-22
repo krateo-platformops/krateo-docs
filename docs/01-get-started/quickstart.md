@@ -16,7 +16,7 @@ The service is [fireworks-app](https://github.com/krateo-platformops/fireworks-a
 
 You need:
 
-- [Docker](https://docs.docker.com/get-docker/), with about 4 CPUs and 8 GB of memory free for it
+- [Docker](https://docs.docker.com/get-docker/), with about 4 CPUs and 12 GB of memory free for it
 - [kind](https://kind.sigs.k8s.io/docs/user/quick-start/#installation), to run Kubernetes in Docker
 - [kubectl](https://kubernetes.io/docs/tasks/tools/)
 - [Helm](https://helm.sh/docs/intro/install/) 3.8 or later
@@ -70,13 +70,13 @@ Both commands print `condition met` for each resource. If one times out, `kubect
 
 ## Open the portal
 
-Your browser calls four Krateo services: the portal itself, sign-in, content and events. In a second terminal, forward them to the ports in `krateo-values.yaml`:
+Your browser calls four Krateo services: the portal itself, sign-in, content and events. Forward them to the ports in `krateo-values.yaml`. The port-forwards run in the background, so you keep using the same terminal:
 
 ```sh
-kubectl -n krateo-system port-forward svc/frontend 31000:8080 &
-kubectl -n krateo-system port-forward svc/authn 31001:8082 &
-kubectl -n krateo-system port-forward svc/snowplow 31002:8081 &
-kubectl -n krateo-system port-forward svc/krateo-sse-proxy 31003:8080 &
+kubectl -n krateo-system port-forward svc/frontend 31000:8080 > /dev/null &
+kubectl -n krateo-system port-forward svc/authn 31001:8082 > /dev/null &
+kubectl -n krateo-system port-forward svc/snowplow 31002:8081 > /dev/null &
+kubectl -n krateo-system port-forward svc/krateo-sse-proxy 31003:8080 > /dev/null &
 ```
 
 Open [http://localhost:31000](http://localhost:31000) and sign in as `admin`, with the password this command prints:
@@ -187,10 +187,10 @@ kubectl wait fireworksapp/my-fireworks -n demo-system --for=condition=Ready --ti
 
 ## Open the app
 
-The app runs inside the cluster. In the second terminal, forward it to port 8080 on your machine. This one runs without `&`, because you restart it later:
+The app runs inside the cluster. Forward it to port 8080 on your machine, in the background too:
 
 ```sh
-kubectl -n demo-system port-forward svc/my-fireworks 8080:80
+kubectl -n demo-system port-forward svc/my-fireworks 8080:80 > /dev/null &
 ```
 
 Open [http://localhost:8080](http://localhost:8080). You see the Krateo logo, with blue fireworks behind it.
@@ -216,7 +216,14 @@ kubectl patch fireworksapp my-fireworks -n demo-system --type merge -p '{"spec":
 </TabItem>
 </Tabs>
 
-Krateo restarts the app with the new color, and the restart breaks the port-forward. In the second terminal, press **Ctrl+C** and run the port-forward again, then reload the page. The fireworks are gold.
+Krateo restarts the app with the new color, and the restart breaks the port-forward. Stop it and start a new one:
+
+```sh
+pkill -f "port-forward svc/my-fireworks"
+kubectl -n demo-system port-forward svc/my-fireworks 8080:80 > /dev/null &
+```
+
+Reload the page. The fireworks are gold.
 
 ## Break it
 
@@ -229,7 +236,12 @@ kubectl -n demo-system get deployments --watch
 
 Within about a minute, `my-fireworks` is back. Krateo compares what runs with what you ordered, and puts back what's missing. Press **Ctrl+C** to stop watching.
 
-Deleting the deployment broke the port-forward too. In the second terminal, press **Ctrl+C** and run it again to see the fireworks.
+Deleting the deployment broke the port-forward too. Start it again, as after the color change, to see the fireworks:
+
+```sh
+pkill -f "port-forward svc/my-fireworks"
+kubectl -n demo-system port-forward svc/my-fireworks 8080:80 > /dev/null &
+```
 
 ## Clean up
 
@@ -237,6 +249,13 @@ Delete your order. Krateo removes everything it created for it:
 
 ```sh
 kubectl -n demo-system delete fireworksapp my-fireworks
+```
+
+Stop the port-forwards:
+
+```sh
+pkill -f "kubectl -n krateo-system port-forward"
+pkill -f "kubectl -n demo-system port-forward"
 ```
 
 When you no longer need the cluster, delete it, with everything in it:

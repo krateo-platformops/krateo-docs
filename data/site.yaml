@@ -6,9 +6,9 @@ pinsPath: chart/files/component-pins.yaml
 chartPath: chart/Chart.yaml
 
 # Default version shown at "/": "3.0.0" until the version-track decision is taken,
-# then "current" (the installer line).
+# then "current" (4.0.0, built from the installer).
 defaultVersion: "3.0.0"
-currentVersionLabel: "Installer line"
+currentVersionLabel: "4.0.0"
 
 # Public URL. The preview runs on GitHub Pages of this repo; docs.krateo.io is
 # switched over only at cutover (see README, "Cutover").

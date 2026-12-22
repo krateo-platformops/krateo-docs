@@ -67,7 +67,7 @@ const config: Config = {
           showLastUpdateTime: hasHistory,
           lastVersion: site.defaultVersion,
           versions: {
-            current: {label: `${site.currentVersionLabel} · ${installer}`, path: 'next', badge: false},
+            current: {label: site.currentVersionLabel, path: 'next', badge: false},
             ...Object.fromEntries(versions.map((v) => [v, {label: v === site.defaultVersion ? v : `${v} (archived)`, badge: false}])),
           },
         },
@@ -87,9 +87,9 @@ const config: Config = {
             path: 'generated/components',
             routeBasePath: 'components',
             sidebarPath: './sidebars.components.ts',
-            // /components always follows the installer line; frozen versions sit under /components/<version>.
+            // /components always follows 4.0.0; frozen versions sit under /components/<version>.
             lastVersion: 'current',
-            versions: {current: {label: `${site.currentVersionLabel} · ${installer}`, badge: false}},
+            versions: {current: {label: site.currentVersionLabel, badge: false}},
             showLastUpdateTime: false,
           },
         ] as [string, object]]

@@ -2,7 +2,7 @@ import {useActiveDocContext, useActivePluginAndVersion} from '@docusaurus/plugin
 
 /**
  * The docs version this page belongs to. The default version is served at "/", so Docusaurus counts the home
- * page and every other page outside the docs as part of it; those pages describe the installer line.
+ * page and every other page outside the docs as part of it; those pages describe 4.0.0.
  */
 export default function useVersionInView(): string {
   const active = useActivePluginAndVersion();

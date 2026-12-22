@@ -4,7 +4,7 @@ import {useActiveDocContext, useVersions} from '@docusaurus/plugin-content-docs/
 import useVersionInView from './useVersionInView';
 
 /**
- * Version menu. Pages outside the hand-written docs (home, components) describe the installer line, so the
+ * Version menu. Pages outside the hand-written docs (home, components) describe 4.0.0, so the
  * menu says so there; the built-in one would show the default version.
  */
 export default function VersionMenu({mobile, position}: {mobile?: boolean; position?: 'left' | 'right'}): ReactNode {

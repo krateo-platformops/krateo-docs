@@ -12,7 +12,7 @@ if (!fs.existsSync(path.join(ROOT, 'generated/components/index.md'))) throw new 
 const run = (cmd) => execFileSync('npx', ['docusaurus', cmd, version], { cwd: ROOT, stdio: 'inherit' });
 run('docs:version');
 run('docs:version:components');
-// The component menu links to the hand-written pages of the installer line. A frozen menu keeps only its own pages.
+// The component menu links to the hand-written pages of 4.0.0. A frozen menu keeps only its own pages.
 const menu = path.join(ROOT, `components_versioned_sidebars/version-${version}-sidebars.json`);
 const own = (items) => items.filter((i) => !i.customProps?.guide).map((i) => (i.items ? { ...i, items: own(i.items) } : i)).filter((i) => !i.items || i.items.length);
 fs.writeFileSync(menu, `${JSON.stringify(Object.fromEntries(Object.entries(readJson(menu)).map(([k, v]) => [k, own(v)])), null, 2)}\n`);

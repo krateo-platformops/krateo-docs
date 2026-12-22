@@ -5,7 +5,7 @@ sidebar_position: 1
 sidebar_label: Overview
 ---
 
-Move a Krateo 3 installation to the installer line, and update the compositions and portal pages it runs.
+Move a Krateo 3 installation to Krateo 4.0.0, and update the compositions and portal pages it runs.
 
 ## In this section
 

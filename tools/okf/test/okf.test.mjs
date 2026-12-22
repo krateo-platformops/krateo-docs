@@ -77,6 +77,13 @@ test('a feature without tests is allowed and reported as such', () => {
   assert.match(okf.reportMarkdown(r, f), new RegExp(`No tests yet: \`${f.features[0].id}\``));
 });
 
+test('a partly tested feature names what is not covered', () => {
+  const f = (o) => ({ component: 'example', features: [{ ...features.features[1], notCovered: 'a Job that never finishes', ...o }] });
+  assert.deepEqual(okf.checkFeatures(docs, f()), []);
+  assert.match(okf.checkFeatures(docs, f({ levels: [] }))[0], /notCovered is for a partly tested feature/);
+  assert.match(okf.reportMarkdown(okf.buildReport(f(), []), f()), /`read-status` is partly tested. Not covered: a Job that never finishes/);
+});
+
 const tool = (n, ...args) => spawnSync(n.endsWith('.sh') ? 'bash' : 'node', [path.join(import.meta.dirname, '..', n), ...args], { encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: '', GITHUB_STEP_SUMMARY: '' } });
 const withTmp = (fn) => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'okf-test-')); try { fn(d); } finally { fs.rmSync(d, { recursive: true }); } };
 

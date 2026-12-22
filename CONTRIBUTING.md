@@ -8,7 +8,7 @@
 
 Every page in `docs/` has `title`, `description` and `type` (`tutorial`, `how-to`, `reference` or `explanation`) in its frontmatter. Remove `status: draft` and the draft notice when the page is written. Drafts are left out of `llms.txt`.
 
-`audience` lists who the page is for, with ids from `data/roles.yaml`, such as `[plat, sre]`. The menu dims the page for other roles. To change a role's reading path, edit `data/roles.yaml`.
+`audience` lists who the page is for, with ids from `data/roles.yaml`, such as `[plat, sre]`. It helps writers and reviewers; the site doesn't show it. To change a role's reading path on the home page, edit `data/roles.yaml`.
 
 These components work in every page without an import: `<CapabilityGrid />`, `<RolePaths />`, and `<FilterTable noun="rows">` around a Markdown table, which adds a text filter.
 

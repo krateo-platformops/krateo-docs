@@ -4,7 +4,6 @@ import yaml from 'js-yaml';
 import {themes as prismThemes} from 'prism-react-renderer';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
-import {roleScript} from './src/roles.mjs';
 import {sidebarItemsGenerator} from './src/sidebar-generator';
 
 type Site = {installerVersion: string; defaultVersion: string; currentVersionLabel: string; url: string; baseUrl: string};
@@ -49,7 +48,6 @@ const config: Config = {
   },
   themes: ['@docusaurus/theme-mermaid'],
   clientModules: ['./src/fonts.ts'],
-  headTags: [{tagName: 'script', attributes: {}, innerHTML: roleScript}],
   staticDirectories: ['static', 'generated/static'],
 
   i18n: {defaultLocale: 'en', locales: ['en']},
@@ -119,7 +117,6 @@ const config: Config = {
         {to: '/next/get-started/what-is-krateo-platformops', activeBaseRegex: '/next/', position: 'left', label: 'Docs'},
         ...(hasComponents ? [{to: '/components', activeBaseRegex: '/components(/|$)', position: 'left', label: 'Components'} as const] : []),
         {type: 'custom-versionMenu', position: 'left'},
-        {type: 'custom-rolePicker', position: 'right'},
         {href: 'https://github.com/krateo-platformops', position: 'right', className: 'navbar-github', 'aria-label': 'GitHub'},
       ],
     },

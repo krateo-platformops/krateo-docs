@@ -365,13 +365,12 @@ const ids = (cap, id) => {
   const rank = (x) => { const n = path.basename(x); const i = ORDER.indexOf(n); return (x.split('/').length > 3 ? 100 : 0) + (i >= 0 ? i : 50); };
   return out.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
 };
-// src/nav.ts merges this with the hand-written pages. `audience` drives the role picker.
-const audience = (c) => ['plat', 'sre', ...(c.capability === 'cost' ? ['fin'] : []), ...(['security', 'tenancy'].includes(c.capability) ? ['sec'] : []), ...(c.group === 'Build your own' ? ['auth'] : [])];
+// src/nav.ts merges this with the hand-written pages.
 const GROUPS = reg.groups ?? [];
 const sb = areas.map((a) => ({
   area: a.slug, title: a.title,
-  components: [...byArea[a.slug]].sort((x, y) => GROUPS.indexOf(x.group) - GROUPS.indexOf(y.group)).map((c) => ({ id: c.id, title: c.title, group: c.group ?? 'Components', audience: audience(c), doc: `${a.slug}/${c.id}/index`, pages: ids(a.slug, c.id) })),
-  also: reg.components.filter((c) => c.alsoIn?.includes(a.slug)).map((c) => ({ title: c.title, href: pathOf(c), audience: audience(c) })),
+  components: [...byArea[a.slug]].sort((x, y) => GROUPS.indexOf(x.group) - GROUPS.indexOf(y.group)).map((c) => ({ id: c.id, title: c.title, group: c.group ?? 'Components', doc: `${a.slug}/${c.id}/index`, pages: ids(a.slug, c.id) })),
+  also: reg.components.filter((c) => c.alsoIn?.includes(a.slug)).map((c) => ({ title: c.title, href: pathOf(c) })),
 }));
 // Entries the page text doesn't hold as headings: found by the site search.
 const extra = results.flatMap((r) => [

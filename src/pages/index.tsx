@@ -32,7 +32,7 @@ export default function Home(): ReactNode {
   --version ${installer} \\
   --namespace krateo-system --create-namespace \\
   --set bootstrap.coreProvider.enabled=true`}</CodeBlock>
-            <p>Needs a cluster with Kubernetes 1.36 or later. On a local cluster, follow <Link to="/components/administration/installer/runbooks/kind-default-profile">install on kind</Link>.</p>
+            <p>Needs a cluster with Kubernetes 1.36 or later. To try it on your own machine, follow the <Link to="/next/get-started/quickstart">quickstart</Link>.</p>
           </div>
         </div>
       </header>

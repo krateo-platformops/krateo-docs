@@ -41,6 +41,7 @@ features:
     since: "2.0.0"              # optional
     doc: usage.md               # optional; a page in docs/
     levels: [unit, envtest]     # unit, envtest, kind or live; [] if it has no test yet
+    notCovered: charts fetched over a proxy  # optional; the part no test covers
 ```
 
 Tag each test with the feature it covers:
@@ -74,6 +75,8 @@ A script needs only this much JUnit. Add `<failure/>` inside the `testcase` when
 For a tag, attach `okf-test-report.json` to the GitHub release. The component page then shows the results for that version. You don't have to run the tests again: attach the report that CI on `main` built for the same commit. The site compares the report's `commit` with the tag and ignores a report from another commit. If the results come from several workflows, download their result files and pass them all to one `okf-test-report` step.
 
 A feature counts as tested at a level only if a test ran there. Skipped tests don't count. List a feature that has no test with `levels: []`: the page shows it as "not tested".
+
+If the tests cover only part of a feature, say what is missing in `notCovered`. The page then shows "partly tested" and your note next to the results, so that a green result doesn't promise too much.
 
 ## Architecture diagram
 

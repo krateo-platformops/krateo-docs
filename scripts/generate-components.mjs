@@ -15,6 +15,7 @@ import path from 'node:path';
 import yaml from 'js-yaml';
 import { GEN, readYaml, readJson, writeFile, rawFile, treePaths, summary, mapLimit, privateTerms } from './lib/util.mjs';
 import { readExamples, readFeatures, readKinds, readReasons, readRequires } from './lib/component-data.mjs';
+import { badge, featuresSection, testSummary } from './lib/features.mjs';
 import { cards, counts, table, text, wrap } from './lib/mdx.mjs';
 
 const OUT = path.join(GEN, 'components');
@@ -92,7 +93,6 @@ async function findTag(c, version) {
 
 const CONTRACT = 'https://github.com/krateo-platformops/krateo-docs/blob/main/CONTRIBUTING.md';
 const STATUS = { True: 'ok', False: 'bad', Unknown: 'warn' };
-const badge = (cls, t) => `<span className="lv ${cls}">${t}</span>`;
 const needText = ([k, v]) => `${k} ${text(v)}`;
 const pathOf = (c) => `/components/${c.capability}/${c.id}`;
 
@@ -103,37 +103,6 @@ function chartsSection(c) {
     return [`\`${n}\``, p ? p.version : 'not pinned', p?.feature ? `\`features.${p.feature}\`` : ''];
   });
   return `\n## Charts in installer ${pins.installerVersion}\n\n${table(['Chart', 'Version', 'Installer feature flag'], rows)}\n`;
-}
-
-/** Test results of one feature, as badges. */
-function levels(f, report) {
-  const r = report?.features?.[f.id];
-  const all = [...new Set([...(f.levels ?? []), ...Object.keys(r?.levels ?? {})])];
-  if (!all.length) return badge('warn', 'not tested');
-  return all.map((l) => {
-    const x = r?.levels?.[l];
-    if (!x) return badge('muted', report ? `${l}: not run at this version` : `${l}: no result`);
-    if (!(x.passed + x.failed)) return badge('muted', `${l}: skipped`);
-    return x.failed ? badge('bad', `${l}: ${x.failed} failed, ${x.passed} passed`) : badge('ok', `${l}: ${x.passed} passed`);
-  }).join(' ');
-}
-
-function featuresSection(c, tag, f, files) {
-  if (!f) return `\n## What it does\n\nThis component has not published its feature list yet. Once it does, every feature is listed here with its test results at this version. See [the feature test contract](${CONTRACT}#features-and-tests).\n`;
-  const doc = (d) => { const [p] = d.split('#'); return files.has(`docs/${p}`) ? `[${p.replace(/\.md$/, '')}](https://github.com/${c.repo}/blob/${tag}/docs/${d})` : ''; };
-  const grouped = f.list.some((x) => x.group);
-  const head = !f.own
-    ? `The docs team collected this list from ${c.title}'s docs. ${c.title} will replace it with its own list, which adds the test results of each feature.`
-    : f.report ? `Results come from the test report attached to release ${tag}${f.report.run ? ` ([CI run](${f.report.run}))` : ''}.`
-      : f.stale ? `The test report attached to release ${tag} comes from a different commit, so results are not shown.`
-        : `No test report is attached to release ${tag} yet, so results are not shown.`;
-  const cols = ['Feature', 'What it does', ...(f.own ? ['Tests'] : []), 'Docs', ...(grouped ? ['Group'] : [])];
-  const rows = f.list.map((x) => [
-    `**${text(x.name ?? x.id)}**${x.since ? `<br/><small>since ${text(x.since)}</small>` : ''}`, text(x.description),
-    ...(f.own ? [levels(x, f.report)] : []), x.doc ? doc(x.doc) : '', ...(grouped ? [text(x.group ?? 'Other')] : []),
-  ]);
-  const filters = grouped ? [{ label: 'Group', col: cols.length - 1, values: counts(f.list.map((x) => x.group ?? 'Other')) }] : [];
-  return `\n## What it does\n\n${head}\n\n${wrap('FilterTable', { filters, noun: 'features', hideLast: grouped }, table(cols, rows))}\n`;
 }
 
 const reasonRows = (rs, lead) => rs.map((r) => [...lead(r), r.condition, `\`${r.reason}\``, badge(STATUS[r.status] ?? 'muted', r.status), `${text(r.action)}${r.clears ? `<br/><small>Clears: ${text(r.clears)}</small>` : ''}`]);
@@ -287,7 +256,7 @@ ${wrap('Glance', {}, table(['Fact', 'Value'], glance))}
 ## Architecture
 
 ${arch}
-${featuresSection(c, tag, r.features, files)}
+${featuresSection(c, tag, r.features, files, CONTRACT)}
 ## Guides
 
 ${guides.length ? cards(guides.map((g) => ({ title: g.title, to: `./${g.target}`, text: g.text }))) : 'This repo has no reader-facing pages in `docs/` yet.'}
@@ -378,9 +347,7 @@ const features = results.map((r) => {
   if (!f) return [to(r.c), r.version ?? '', '', badge('muted', 'no feature list yet')];
   if (!f.own) return [to(r.c), r.version, String(f.list.length), badge('muted', 'collected by the docs team, no results')];
   if (!rep) return [to(r.c), r.version, String(f.list.length), badge('muted', f.stale ? 'report from another commit' : 'no test report')];
-  const ls = f.list.map((x) => Object.values(rep.features?.[x.id]?.levels ?? {}));
-  const failed = ls.filter((l) => l.some((x) => x.failed)).length, tested = ls.filter((l) => l.some((x) => x.passed + x.failed)).length;
-  return [to(r.c), r.version, String(f.list.length), [badge(tested === f.list.length ? 'ok' : 'warn', `${tested} of ${f.list.length} tested`), ...(failed ? [badge('bad', `${failed} with failures`)] : [])].join(' ')];
+  return [to(r.c), r.version, String(f.list.length), testSummary(f.list, rep)];
 });
 writeFile(path.join(OUT, 'reference/feature-tests.md'), page({ title: 'Feature test report', status: 'generated', type: 'reference', description: 'Which features of each component are tested, at the versions the installer pins.' }, `
 Each component lists its features and tags its tests with them. Its CI attaches the results to every release, and this page adds them up. ${generated}

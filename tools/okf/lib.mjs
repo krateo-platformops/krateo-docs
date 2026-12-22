@@ -42,6 +42,7 @@ export function checkFeatures(docsDir, data) {
   if (problems.length) return problems;
   for (const id of duplicates(data.features.map((f) => f.id))) problems.push(`features.yaml: duplicate id "${id}"`);
   for (const f of data.features) if (f.doc && !fs.existsSync(path.join(docsDir, f.doc.split('#')[0]))) problems.push(`features.yaml: ${f.id}: doc "${f.doc}" does not exist in docs/`);
+  for (const f of data.features) if (f.notCovered && !f.levels.length) problems.push(`features.yaml: ${f.id}: notCovered is for a partly tested feature; "levels: []" already says that nothing is tested`);
   return problems;
 }
 
@@ -175,6 +176,8 @@ export function reportMarkdown(report, features) {
   return [`### Feature tests: ${report.component}`, '', `| Feature | ${LEVELS.join(' | ')} |`, `|---|${LEVELS.map(() => '---').join('|')}|`,
     ...features.features.map((f) => `| ${f.name} (\`${f.id}\`) | ${LEVELS.map((l) => cell(f, l)).join(' | ')} |`), '',
     ...(noTests.length ? [`No tests yet: ${noTests.map((f) => `\`${f.id}\``).join(', ')}`, ''] : []),
+    ...features.features.filter((f) => f.notCovered).map((f) => `- \`${f.id}\` is partly tested. Not covered: ${f.notCovered}`),
+    ...(features.features.some((f) => f.notCovered) ? [''] : []),
     ...(report.untested.length ? [`Declared but not tested: ${report.untested.map((u) => `\`${u.feature}\` (${u.level})`).join(', ')}`, ''] : []),
     ...(report.unknown.length ? [`Tests refer to ids that are not in features.yaml: ${report.unknown.map((u) => `\`${u}\``).join(', ')}`, ''] : [])].join('\n');
 }

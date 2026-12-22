@@ -1,9 +1,9 @@
 {
-  "label": "Reference",
+  "label": "Migrate from Krateo 3",
   "position": 9,
   "link": {
     "type": "doc",
-    "id": "reference/index"
+    "id": "migrate/index"
   },
   "collapsed": true
 }

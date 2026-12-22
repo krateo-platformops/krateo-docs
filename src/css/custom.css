@@ -9,14 +9,15 @@ h3, h4 { font-family: var(--ifm-font-family-base); font-weight: 600; }
 
 /* ---------- Frame: dark bar, tinted menu, white page */
 .navbar--dark { --ifm-navbar-link-color: #fff; --ifm-navbar-link-hover-color: var(--krateo-nav-accent); background-color: var(--krateo-nav); }
-.navbar__title { font-family: var(--ifm-heading-font-family); }
+.navbar__logo { height: 1.9rem; margin-right: 0.8rem; }
+.navbar__inner { flex-wrap: nowrap; }
 .footer--dark { --ifm-footer-background-color: var(--krateo-nav); }
 .docs-wrapper, .theme-doc-version-container { background: var(--krateo-page); }
 .theme-doc-sidebar-container { background: var(--krateo-side); }
 .table-of-contents { font-size: 0.87rem; }
 
 .navbar__inner > .navbar__items:first-child { flex: 0 0 auto; }
-.navbar__item, .navbar__title { white-space: nowrap; }
+.navbar__item { white-space: nowrap; }
 .navbar__items--right { flex: 1 1 auto; gap: 0.6rem; min-width: 0; }
 .navbar__items--right > :has(> .search) { order: -1; flex: 1 1 auto; min-width: 0; max-width: 34rem; margin-left: 1rem; }
 .search__input { color: #fff; background: rgb(255 255 255 / 9%); border: 1px solid rgb(255 255 255 / 24%); border-radius: var(--ifm-global-radius); font: inherit; font-size: 0.93rem; min-height: 2.4rem; padding: 0.3rem 0.7rem; }
@@ -122,6 +123,10 @@ h3, h4 { font-family: var(--ifm-font-family-base); font-weight: 600; }
   .navbar__items--right > :has(> .search) { position: static; margin-left: 0.5rem; max-width: none; }
 }
 @media (max-width: 600px) {
-  .navbar__title { display: none; }
-  .search__results { position: fixed; top: var(--ifm-navbar-height); left: 0.5rem; right: 0.5rem; }
+  .navbar__logo { height: 1.5rem; margin-right: 0; }
+  .search kbd { display: none; }
+  .search__input { padding-right: 0.7rem; }
+  /* Placed under the bar itself, so the results never cover the field when the banner is shown. */
+  .search { position: static; }
+  .search__results { left: 0.5rem; right: 0.5rem; }
 }

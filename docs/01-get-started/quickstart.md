@@ -48,6 +48,8 @@ componentValues:
       SNOWPLOW_API_BASE_URL: http://krateo.localhost:31002
       EVENTS_API_BASE_URL: http://krateo.localhost:31003
       EVENTS_PUSH_API_BASE_URL: http://krateo.localhost:31003
+  github-provider-kog:
+    kinds: [Repository, PullRequest]
 EOF
 ```
 

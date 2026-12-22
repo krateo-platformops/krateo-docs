@@ -12,6 +12,20 @@ h3, h4 { font-family: var(--ifm-font-family-base); font-weight: 600; }
 .navbar__logo { height: 1.9rem; margin-right: 0.8rem; }
 .navbar__inner { flex-wrap: nowrap; }
 .footer--dark { --ifm-footer-background-color: var(--krateo-nav); }
+.footer { padding: 2.5rem 1rem 2rem; }
+/* Logo, then links, then copyright, stacked and centred. */
+.footer .container { display: flex; flex-direction: column; align-items: center; gap: 1.1rem; }
+.footer__bottom { display: contents; }
+.footer__bottom > .margin-bottom--sm { order: -1; margin: 0 !important; }
+.footer__links { margin: 0; font-size: 0.95rem; }
+/* One row on every width: Infima stacks them on small screens. */
+.footer .footer__link-item { display: inline; width: auto; }
+.footer__link-item svg { display: none; }
+.footer__link-item:hover { color: var(--krateo-nav-accent); text-decoration: none; }
+.footer .footer__link-separator { display: inline; margin: 0 0.9rem; color: rgb(255 255 255 / 35%); }
+.footer__copyright { width: 100%; max-width: 56rem; padding-top: 1.1rem; text-wrap: balance; border-top: 1px solid rgb(255 255 255 / 12%); font-size: 0.82rem; color: rgb(255 255 255 / 62%); }
+.footer__copyright a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.footer__copyright a:hover { color: #fff; }
 .docs-wrapper, .theme-doc-version-container { background: var(--krateo-page); }
 .theme-doc-sidebar-container { background: var(--krateo-side); }
 .table-of-contents { font-size: 0.87rem; }

@@ -17,4 +17,4 @@ A cloud management platform covers seven areas. Each one has its own section, wi
 
 ## Try it
 
-Follow the [quickstart](./quickstart.md) to install Krateo on a cluster on your own machine, or read [how Krateo manages clouds](./how-krateo-manages-clouds.md) first.
+Follow the [quickstart](./quickstart.md) to install Krateo on a cluster on your own machine, or read [how Krateo works](./how-krateo-works.md) first.

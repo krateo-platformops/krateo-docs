@@ -3,10 +3,7 @@
 // Covers the current version of the hand-written docs and the Components instance; frozen versions are skipped.
 import fs from 'node:fs';
 import path from 'node:path';
-
-const stripFrontmatter = (s) => s.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '');
-// Interactive components wrap ordinary Markdown: drop the wrapper lines and the inline badges, keep the content.
-const stripComponents = (s) => s.replace(/^<\/?[A-Z]\w*\b.*>\s*$/gm, '').replace(/<\/?(span|small)\b[^>]*>/g, '').replace(/\n{3,}/g, '\n\n');
+import {toMarkdown} from './markdown.mjs';
 
 export default function llmsTxt(context) {
   let pages = [];
@@ -40,7 +37,7 @@ export default function llmsTxt(context) {
         const src = fs.readFileSync(path.join(context.siteDir, p.source), 'utf8');
         const out = path.join(outDir, mdPath(p.permalink).slice(siteConfig.baseUrl.length));
         fs.mkdirSync(path.dirname(out), {recursive: true});
-        fs.writeFileSync(out, `# ${p.title}\n\n${p.description ? `> ${p.description}\n\n` : ''}${stripComponents(stripFrontmatter(src)).trim()}\n`);
+        fs.writeFileSync(out, `# ${p.title}\n\n${p.description ? `> ${p.description}\n\n` : ''}${toMarkdown(src, {installerVersion: siteConfig.customFields.installerVersion})}\n`);
       }
       const sections = new Map();
       for (const p of pages.filter((x) => !x.draft)) {

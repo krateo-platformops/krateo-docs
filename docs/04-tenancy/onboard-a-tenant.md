@@ -4,7 +4,6 @@ description: 'Outline: Create the tenant, What the tenant gets, Tag policy and c
 sidebar_position: 7
 type: tutorial
 status: draft
-audience: [plat, sec]
 ---
 
 :::info[Draft]

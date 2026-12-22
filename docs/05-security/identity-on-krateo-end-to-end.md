@@ -4,7 +4,6 @@ description: 'Outline: Install the Keycloak blueprint, Configure the realm, Sign
 sidebar_position: 8
 type: tutorial
 status: draft
-audience: [sec, plat]
 ---
 
 :::info[Draft]

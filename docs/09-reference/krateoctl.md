@@ -4,7 +4,6 @@ description: 'Outline: install plan and apply, Flags.'
 sidebar_position: 10
 type: reference
 status: draft
-audience: [plat]
 ---
 
 :::info[Draft]

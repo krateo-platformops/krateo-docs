@@ -4,7 +4,6 @@ description: 'Outline: Open an incident, Link it to resources.'
 sidebar_position: 8
 type: how-to
 status: draft
-audience: [sre]
 ---
 
 :::info[Draft]

@@ -4,7 +4,6 @@ description: 'Outline: Configure OIDC, Require step-up, Map groups.'
 sidebar_position: 9
 type: how-to
 status: draft
-audience: [sec, plat]
 ---
 
 :::info[Draft]

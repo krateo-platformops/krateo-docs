@@ -4,7 +4,6 @@ description: 'Outline: Blueprint, CDC, Composition, RESTAction, RestDefinition, 
 sidebar_position: 11
 type: reference
 status: draft
-audience: [eval, dev, plat, sre, fin, sec, auth]
 ---
 
 :::info[Draft]

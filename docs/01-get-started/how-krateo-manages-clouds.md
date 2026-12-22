@@ -4,7 +4,6 @@ description: 'Outline: Everything goes through the Kubernetes API, From a bluepr
 sidebar_position: 3
 type: explanation
 status: draft
-audience: [eval, plat]
 ---
 
 :::info[Draft]

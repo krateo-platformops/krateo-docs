@@ -4,7 +4,6 @@ description: 'Outline: Requirements: Kubernetes 1.36 or later, Install the chart
 sidebar_position: 5
 type: how-to
 status: draft
-audience: [plat]
 ---
 
 :::info[Draft]

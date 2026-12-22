@@ -4,7 +4,6 @@ description: 'Outline: Collectors, ClickHouse tables and who reads them, HyperDX
 sidebar_position: 5
 type: explanation
 status: draft
-audience: [sre]
 ---
 
 :::info[Draft]

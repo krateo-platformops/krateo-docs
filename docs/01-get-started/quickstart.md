@@ -4,7 +4,6 @@ description: 'Outline: Before you begin, Create the cluster, Install the install
 sidebar_position: 4
 type: tutorial
 status: draft
-audience: [eval, dev, plat]
 ---
 
 :::info[Draft]

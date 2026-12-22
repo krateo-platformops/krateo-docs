@@ -4,7 +4,6 @@ description: 'Outline: Kubernetes does identity and RBAC, Derived RBAC for contr
 sidebar_position: 6
 type: explanation
 status: draft
-audience: [sec, eval]
 ---
 
 :::info[Draft]

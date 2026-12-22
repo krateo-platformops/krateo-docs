@@ -4,7 +4,6 @@ description: 'Outline: Install the blueprint, Create the Openstack composition, 
 sidebar_position: 6
 type: tutorial
 status: draft
-audience: [plat]
 ---
 
 :::info[Draft]

@@ -9,7 +9,7 @@ Source of the Krateo PlatformOps documentation. It will replace [krateoplatformo
 | Guides, one folder for each capability area | `docs/`, written here |
 | Component pages | The `docs/` folder of each component repo, at the version the installer pins |
 | Colors, type and logos | The portal's design tokens, at the pinned frontend version |
-| Versions 3.0.0, 3.0.0-rc1 and 2.7.0 | `versioned_docs/`, frozen copies from the old site |
+| Versions 3.0.0 and 2.7.0 | `versioned_docs/`, frozen copies from the old site |
 
 One setting drives the rest: `installerVersion` in `data/site.yaml`.
 

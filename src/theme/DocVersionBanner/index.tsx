@@ -4,7 +4,7 @@ import Link from '@docusaurus/Link';
 import {useActivePluginAndVersion, useDocsVersion, useDocVersionSuggestions, useVersions} from '@docusaurus/plugin-content-docs/client';
 import type {Props} from '@theme/DocVersionBanner';
 
-/** On every frozen version: what the reader is looking at, and where the installer line's page is. */
+/** On every frozen version: what the reader is looking at, and where the 4.0.0 page is. */
 export default function DocVersionBanner({className}: Props): ReactNode {
   const {version, label} = useDocsVersion();
   const pluginId = useActivePluginAndVersion()?.activePlugin.pluginId;
@@ -15,8 +15,8 @@ export default function DocVersionBanner({className}: Props): ReactNode {
   const migrate = version.startsWith('3.') ? current.docs.find((d) => d.id === 'migrate/index')?.path : undefined;
   return (
     <div className={clsx(className, 'alert alert--warning margin-bottom--md version-banner')} role="note">
-      You are reading {label}. {latestVersionSuggestion.name === version ? 'The installer line is newer.' : 'This version is archived.'}{' '}
-      Pages that are new in the installer line don't exist here. <Link to={to}>Go to {current.label}</Link>
+      You are reading {label}. {latestVersionSuggestion.name === version ? `${current.label} is newer.` : 'This version is archived.'}{' '}
+      Pages that are new in {current.label} don't exist here. <Link to={to}>Go to {current.label}</Link>
       {migrate && <> or <Link to={migrate}>migrate from Krateo 3</Link></>}
     </div>
   );

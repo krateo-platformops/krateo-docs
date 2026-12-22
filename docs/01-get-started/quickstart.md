@@ -1,11 +1,14 @@
 ---
 title: Quickstart
-description: Create a kind cluster, install Krateo, turn a Helm chart into a new kind of service, and order it with a color you choose.
+description: Create a kind cluster, install Krateo, publish a Helm chart as a service, order it from the portal or with kubectl, then change it and break it.
 sidebar_position: 3
 type: tutorial
 ---
 
-In about 15 minutes you create a Kubernetes cluster on your own machine and install Krateo on it. Then you register a Helm chart with Krateo, which turns it into a new kind of service, and you order one.
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+In about 15 minutes you create a Kubernetes cluster on your own machine and install Krateo on it. Then you use Krateo the way a company does. As the platform team, you publish a Helm chart as a service. As a developer, you order one.
 
 The service is [fireworks-app](https://github.com/krateo-platformops/fireworks-app): a web page with the Krateo logo and fireworks in a color you choose.
 
@@ -63,83 +66,9 @@ kubectl wait compositiondefinitions --all -n krateo-system --for=condition=Ready
 
 Both commands print `condition met` for each resource. If one times out, `kubectl get pods -n krateo-system` shows what is still starting.
 
-## Register the fireworks app
+## Open the portal
 
-A CompositionDefinition tells Krateo about a Helm chart. Krateo reads the values the chart accepts and creates a Kubernetes kind for it, here `FireworksApp`. Each FireworksApp you create installs the chart, with its `spec` as the values.
-
-Create a namespace for the app and register the chart:
-
-```sh
-kubectl create namespace fireworks
-
-kubectl apply -f - <<'EOF'
-apiVersion: core.krateo.io/v1alpha1
-kind: CompositionDefinition
-metadata:
-  name: fireworks-app
-  namespace: fireworks
-spec:
-  chart:
-    url: oci://ghcr.io/krateo-platformops/charts/fireworks-app
-    version: "1.0.0"
-EOF
-```
-
-Wait until it is ready:
-
-```sh
-kubectl wait compositiondefinition/fireworks-app -n fireworks --for=condition=Ready --timeout=10m
-```
-
-Krateo now serves the new kind. See the values it accepts:
-
-```sh
-kubectl explain fireworksapps.spec --api-version=composition.krateo.io/v1-0-0
-```
-
-## Order fireworks
-
-Create a FireworksApp. `color` takes any CSS color, such as `gold` or `#00c2ff`, or `rainbow` for a different color in every burst:
-
-```sh
-kubectl apply -f - <<'EOF'
-apiVersion: composition.krateo.io/v1-0-0
-kind: FireworksApp
-metadata:
-  name: my-fireworks
-  namespace: fireworks
-spec:
-  color: "#00c2ff"
-EOF
-```
-
-Wait until Krateo has installed it:
-
-```sh
-kubectl wait fireworksapp/my-fireworks -n fireworks --for=condition=Ready --timeout=5m
-```
-
-## Open the app
-
-The app runs inside the cluster. In a second terminal, forward it to port 8080 on your machine, and leave the command running:
-
-```sh
-kubectl -n fireworks port-forward svc/my-fireworks 8080:80
-```
-
-Open [http://localhost:8080](http://localhost:8080). You see the Krateo logo, with blue fireworks behind it.
-
-Back in the first terminal, change the color, and Krateo updates the app:
-
-```sh
-kubectl patch fireworksapp my-fireworks -n fireworks --type merge -p '{"spec":{"color":"gold"}}'
-```
-
-Krateo restarts the app with the new color, and the restart ends the port-forward. After a few seconds, run the port-forward again in the second terminal, then reload the page. The fireworks are gold.
-
-## Sign in to the portal
-
-Your browser calls four Krateo services: the portal itself, sign-in, content and events. In a third terminal, forward them to the ports in `krateo-values.yaml`:
+Your browser calls four Krateo services: the portal itself, sign-in, content and events. In a second terminal, forward them to the ports in `krateo-values.yaml`:
 
 ```sh
 kubectl -n krateo-system port-forward svc/frontend 31000:8080 &
@@ -148,17 +77,167 @@ kubectl -n krateo-system port-forward svc/snowplow 31002:8081 &
 kubectl -n krateo-system port-forward svc/krateo-sse-proxy 31003:8080 &
 ```
 
-The `&` runs each one in the background. Leave the terminal open: closing it stops them.
-
 Open [http://localhost:31000](http://localhost:31000) and sign in as `admin`, with the password this command prints:
 
 ```sh
 kubectl -n krateo-system get secret admin-password -o jsonpath='{.data.password}' | base64 -d
 ```
 
+## Publish the fireworks app
+
+This is the platform team's job. A service in Krateo starts as a **blueprint**: a Helm chart that describes what gets created and which settings people can choose. You publish it with a CompositionDefinition. Krateo reads the values the chart accepts and creates a Kubernetes kind for it, here `FireworksApp`. Each FireworksApp that someone orders installs the chart, with its `spec` as the values. The order form in the portal comes from the same values.
+
+You can do the steps in the portal or with `kubectl`.
+
+<Tabs groupId="quickstart-way">
+<TabItem value="portal" label="Portal" default>
+
+fireworks-app isn't listed in the Marketplace, so open its install page directly:
+
+1. Open [http://localhost:31000/marketplace/fireworks-app/install](http://localhost:31000/marketplace/fireworks-app/install).
+2. Leave **Name** as `fireworks-app`. In **Namespace**, select `demo-system`.
+3. Open the **Chart source** section. In **Chart URL**, enter `oci://ghcr.io/krateo-platformops/charts`, and in **Chart version**, enter `1.1.0`. Leave **Chart name** as `fireworks-app`: Krateo adds it to the URL.
+4. Select **Install blueprint**. The portal shows the exact resource it's about to create. Select **Confirm create**.
+
+The portal opens the page of the fireworks-app blueprint. After a few seconds it says **Ready**. If it still says **Creating**, reload the page.
+
+</TabItem>
+<TabItem value="kubectl" label="kubectl">
+
+Register the chart:
+
+```sh
+kubectl apply -f - <<'EOF'
+apiVersion: core.krateo.io/v1alpha1
+kind: CompositionDefinition
+metadata:
+  name: fireworks-app
+  namespace: demo-system
+spec:
+  chart:
+    url: oci://ghcr.io/krateo-platformops/charts/fireworks-app
+    version: "1.1.0"
+EOF
+```
+
+Wait until it is ready:
+
+```sh
+kubectl wait compositiondefinition/fireworks-app -n demo-system --for=condition=Ready --timeout=10m
+```
+
+Krateo now serves the new kind. See the values it accepts:
+
+```sh
+kubectl explain fireworksapps.spec --api-version=composition.krateo.io/v1-1-0
+```
+
+</TabItem>
+</Tabs>
+
+## Order fireworks
+
+Now you are the developer. `color` takes any CSS color, such as `gold` or `#00c2ff`, or `rainbow` for a different color in every burst.
+
+<Tabs groupId="quickstart-way">
+<TabItem value="portal" label="Portal" default>
+
+1. In the portal, open **Blueprints** and select **Added by your team**. Your fireworks-app is there.
+
+   ![The Blueprints page, filtered to the blueprints added by your team, with the fireworks-app card](./img/quickstart-blueprints.png)
+
+2. On its card, select **Create**.
+3. In **Name**, enter `my-fireworks`. Leave **Composition namespace** as `demo-system`. In **Color**, enter `#00c2ff`.
+
+   ![The order form, with the name my-fireworks and the color #00c2ff](./img/quickstart-form.png)
+
+4. Select **Review**, then **Create composition**. The portal shows the exact resource it's about to create. Select **Confirm create**.
+
+The portal opens the page of `my-fireworks`. Within a minute it says **Ready**, and that all 3 resources are healthy. If it still says it's getting ready, reload the page.
+
+![The my-fireworks page, ready, with all 3 resources healthy](./img/quickstart-ready.png)
+
+</TabItem>
+<TabItem value="kubectl" label="kubectl">
+
+Create a FireworksApp:
+
+```sh
+kubectl apply -f - <<'EOF'
+apiVersion: composition.krateo.io/v1-1-0
+kind: FireworksApp
+metadata:
+  name: my-fireworks
+  namespace: demo-system
+spec:
+  color: "#00c2ff"
+EOF
+```
+
+Wait until Krateo has installed it:
+
+```sh
+kubectl wait fireworksapp/my-fireworks -n demo-system --for=condition=Ready --timeout=5m
+```
+
+</TabItem>
+</Tabs>
+
+## Open the app
+
+The app runs inside the cluster. In the second terminal, forward it to port 8080 on your machine. This one runs without `&`, because you restart it later:
+
+```sh
+kubectl -n demo-system port-forward svc/my-fireworks 8080:80
+```
+
+Open [http://localhost:8080](http://localhost:8080). You see the Krateo logo, with blue fireworks behind it.
+
+## Change the color
+
+Change what you ordered, and Krateo updates the app to match.
+
+<Tabs groupId="quickstart-way">
+<TabItem value="portal" label="Portal" default>
+
+1. On the page of `my-fireworks`, select **Edit values**.
+2. In **Color**, enter `gold`.
+3. Select **Save changes**, then **Confirm update**.
+
+</TabItem>
+<TabItem value="kubectl" label="kubectl">
+
+```sh
+kubectl patch fireworksapp my-fireworks -n demo-system --type merge -p '{"spec":{"color":"gold"}}'
+```
+
+</TabItem>
+</Tabs>
+
+Krateo restarts the app with the new color, and the restart breaks the port-forward. In the second terminal, press **Ctrl+C** and run the port-forward again, then reload the page. The fireworks are gold.
+
+## Break it
+
+Delete the app's deployment by hand, as if by accident, and watch the deployments in the namespace:
+
+```sh
+kubectl -n demo-system delete deployment my-fireworks
+kubectl -n demo-system get deployments --watch
+```
+
+Within about a minute, `my-fireworks` is back. Krateo compares what runs with what you ordered, and puts back what's missing. Press **Ctrl+C** to stop watching.
+
+Deleting the deployment broke the port-forward too. In the second terminal, press **Ctrl+C** and run it again to see the fireworks.
+
 ## Clean up
 
-Delete the cluster, and everything in it:
+Delete your order. Krateo removes everything it created for it:
+
+```sh
+kubectl -n demo-system delete fireworksapp my-fireworks
+```
+
+When you no longer need the cluster, delete it, with everything in it:
 
 ```sh
 kind delete cluster --name krateo
@@ -166,5 +245,6 @@ kind delete cluster --name krateo
 
 ## Next steps
 
+- [How Krateo works](./how-krateo-works.md): what happened behind these steps
 - [Write your first golden path](../02-self-service/your-first-golden-path.md) to publish your own service
 - [Install for production](./install-for-production.md)

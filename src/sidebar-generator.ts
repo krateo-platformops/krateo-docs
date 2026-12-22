@@ -1,11 +1,11 @@
 import fs from 'node:fs';
 import type {PluginOptions} from '@docusaurus/plugin-content-docs';
-import {audienceClass, componentItems} from './nav';
+import {componentItems, draftClass} from './nav';
 
 type Any = Record<string, any>; // the item types are not exported
 const frozen: string[] = fs.existsSync('components_versions.json') ? JSON.parse(fs.readFileSync('components_versions.json', 'utf8')) : [];
 
-/** The default sidebar, plus role and draft marks on each page and the component links of each section. */
+/** The default sidebar, plus a draft mark on each page and the component links of each section. */
 export const sidebarItemsGenerator: NonNullable<PluginOptions['sidebarItemsGenerator']> = async ({defaultSidebarItemsGenerator, ...args}) => {
   const items = (await defaultSidebarItemsGenerator(args)) as Any[];
   const version = args.version.versionName;
@@ -17,7 +17,7 @@ export const sidebarItemsGenerator: NonNullable<PluginOptions['sidebarItemsGener
       return {...i, items: [...i.items.map(mark), ...(section && base ? componentItems(section, base) : [])]};
     }
     const fm = docs.get(i.id);
-    const className = i.type === 'doc' && fm ? audienceClass(fm.audience, fm.status === 'draft') : undefined;
+    const className = i.type === 'doc' && fm ? draftClass(fm.status) : undefined;
     return className ? {...i, className} : i;
   };
   return items.map(mark) as any;

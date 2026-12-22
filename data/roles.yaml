@@ -1,4 +1,4 @@
-# Roles offered by the "I am a..." picker, and a short reading path for each.
+# The roles under "Start where you are" on the home page, and a short reading path for each.
 # An entry is a page of docs/ (without number prefixes) or a path under /components.
 # Pages declare their readers with `audience: [plat, sre]` in their frontmatter.
 roles:

@@ -11,7 +11,7 @@ capability: '4.1'
 This page is an outline. It isn't written yet.
 :::
 
-Sign-in goes through one identity provider, with single sign-on across the portal and the services a tenant uses. Access follows groups and roles, and sensitive actions can require a stronger sign-in. Joiner, mover and leaver changes are applied automatically.
+Sign-in goes through one identity provider, with single sign-on across the portal and the services a tenant uses. Access follows groups and roles, and sensitive actions can require a stronger sign-in. When an administrator marks a person as having left, the platform disables their account and ends their sessions.
 
 ## Components
 

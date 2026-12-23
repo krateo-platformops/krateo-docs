@@ -5,7 +5,7 @@ sidebar_position: 2
 type: how-to
 ---
 
-Krateo builds a Kubernetes CRD from each chart's `values.schema.json`. Not everything JSON Schema can say fits in a CRD, and the API server refuses a CRD whose validation rules are too expensive. On a cluster you find out only after publishing, from the blueprint's conditions.
+Krateo builds a Kubernetes CRD from each chart's `values.schema.json`. Not everything JSON Schema can say fits in a CRD, and the API server refuses a CRD whose validation rules are too expensive. Without a check, you notice these problems only once the chart is published, in the blueprint's conditions.
 
 `crdcheck` tells you before. It is a command of the core-provider image that builds and validates the CRD exactly as the controller does, with no cluster and no network for a local chart. Run it on your laptop or in CI.
 
@@ -66,7 +66,7 @@ OK: the CRD was generated and passed validation
 
 Line by line:
 
-- **`GVK` and `CRD`**: the kind and API version people will order, and the CRD's name.
+- **`GVK` and `CRD`**: the kind and API version of the blueprint's compositions, and the CRD's name.
 - **`Warnings`**: what the CRD does differently from the schema. Here `labels` accepts any keys, because a CRD can't express `patternProperties`. Helm still checks the values against the full schema when it installs, so a wrong value is refused then, not when the order is created.
 - **Defaults that don't reach the CRD**: `size` has a default in the schema but no key in `values.yaml`, so the kind has no default for it. Helm wouldn't apply it either. Add `size: small` to `values.yaml`.
 - **Defaults replaced**: `replicas` defaults to 2, the value in `values.yaml`, not to the schema's 1. Make them the same.

@@ -53,7 +53,7 @@ No button leads to this page for a chart that isn't listed: type the address. To
 
 ## After installing
 
-A blueprint from the Marketplace is a normal CompositionDefinition. Everything in [Blueprints](./01-blueprints/publish-a-blueprint.md) applies to it: you can [release a new chart version](./01-blueprints/release-a-new-chart-version.md), [pin it by digest](./01-blueprints/advanced/pin-a-chart-by-digest.md) or [tune its controller](./01-blueprints/advanced/tune-the-controller.md).
+A blueprint from the Marketplace is a normal CompositionDefinition. Everything in [Blueprints](./01-blueprints/publish-a-blueprint.md) applies to it: you can [release a new chart version](./01-blueprints/blueprint-versions-and-upgrades.md), [pin it by digest](./01-blueprints/advanced/pin-a-chart-by-digest.md) or [tune its controller](./01-blueprints/advanced/tune-the-controller.md).
 
 The Marketplace shows installed blueprints with a check mark and an **Open** button instead of **Install**. It won't install a second blueprint whose kind another blueprint already serves.
 

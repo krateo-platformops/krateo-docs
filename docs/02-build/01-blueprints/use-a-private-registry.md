@@ -107,7 +107,7 @@ A Secret in the blueprint's own namespace always works. To share one Secret betw
 
 ## Rotate the credentials
 
-Update the Secret. Krateo watches it, so the next fetch uses the new value. You don't need to change the blueprint.
+You can rotate the credentials at any time, and you should do it regularly: replace the token in the Secret with a new one. Krateo watches the Secret, so the next fetch of the chart uses the new token. The blueprint doesn't change.
 
 ## Who may write blueprints
 
@@ -118,4 +118,4 @@ Give `create` and `update` on `compositiondefinitions` only to people you would 
 ## Next steps
 
 - [Pin a chart by digest](./advanced/pin-a-chart-by-digest.md): make sure the registry can't hand you a different chart under the same version
-- [Release a new chart version](./release-a-new-chart-version.md)
+- [Blueprint versions and upgrades](./blueprint-versions-and-upgrades.md)

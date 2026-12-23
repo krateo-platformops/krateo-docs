@@ -19,7 +19,7 @@ A blueprint is a Helm chart that Krateo offers as a service.
 - [Write a chart for Krateo](./01-blueprints/write-a-chart-for-krateo.md)
 - [Publish a blueprint](./01-blueprints/publish-a-blueprint.md)
 - [Use a private registry](./01-blueprints/use-a-private-registry.md)
-- [Release a new chart version](./01-blueprints/release-a-new-chart-version.md)
+- [Blueprint versions and upgrades](./01-blueprints/blueprint-versions-and-upgrades.md)
 - Advanced: [Custom status and health](./01-blueprints/advanced/custom-status-and-health.md), [Check a chart before publishing](./01-blueprints/advanced/check-a-chart-before-publishing.md), [Pin a chart by digest](./01-blueprints/advanced/pin-a-chart-by-digest.md), [Tune the controller](./01-blueprints/advanced/tune-the-controller.md)
 
 ## Compositions
@@ -27,9 +27,9 @@ A blueprint is a Helm chart that Krateo offers as a service.
 A composition is one order of a blueprint. Krateo installs it as a Helm release and keeps it in the state you declared.
 
 - [How compositions work](./02-compositions/how-compositions-work.md)
-- [Create, change and delete a composition](./02-compositions/create-change-and-delete-a-composition.md)
+- [Create, modify and delete a composition](./02-compositions/create-modify-and-delete-a-composition.md)
 - [Pause and resume](./02-compositions/pause-and-resume.md)
-- Advanced: [Limit what Krateo may do](./02-compositions/advanced/limit-what-krateo-may-do.md), [Recover a stuck install](./02-compositions/advanced/recover-a-stuck-install.md), [Choose the release name](./02-compositions/advanced/choose-the-release-name.md)
+- Advanced: [Management and deletion policies](./02-compositions/advanced/management-and-deletion-policies.md), [Recover a stuck install](./02-compositions/advanced/recover-a-stuck-install.md)
 
 ## RESTActions
 

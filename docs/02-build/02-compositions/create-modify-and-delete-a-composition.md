@@ -1,6 +1,6 @@
 ---
-title: Create, change and delete a composition
-description: Order a service from the portal or with kubectl, change what you ordered, read its status and events, and delete it.
+title: Create, modify and delete a composition
+description: Publish a blueprint, order a service from it from the portal or with kubectl, modify what you ordered, read its status and events, and delete it.
 sidebar_position: 2
 type: how-to
 ---
@@ -8,25 +8,31 @@ type: how-to
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-A composition is an ordinary Kubernetes resource, so you can work with it from the portal, with `kubectl`, or from Git with Argo CD or Flux. This page uses the portal and `kubectl`, and the `golden-path` blueprint from the [Quickstart](../../01-get-started/quickstart.md).
+A composition is an ordinary Kubernetes resource, so you can work with it from the portal, with `kubectl`, or from Git with Argo CD or Flux. This page uses the portal and `kubectl`, and the `golden-path` blueprint from the [Quickstart](../../01-get-started/quickstart.md). It works on any cluster with Krateo, whether or not you followed the Quickstart.
 
-## Find the kind to order
+## Publish the blueprint
 
-Each blueprint serves a kind of its own. Its status says which one:
-
-```sh
-kubectl -n demo-system get compositiondefinition golden-path -o jsonpath='{.status.apiVersion} {.status.kind}{"\n"}'
-```
-
-```
-composition.krateo.io/v1-0-0 GoldenPath
-```
-
-To see the values you can set, with their descriptions:
+A composition needs its blueprint. Publish golden-path, the [Quickstart](../../01-get-started/quickstart.md)'s game. If it's already published, this changes nothing:
 
 ```sh
-kubectl explain goldenpaths.spec --api-version=composition.krateo.io/v1-0-0
+kubectl apply -f - <<'EOF'
+apiVersion: core.krateo.io/v1alpha1
+kind: CompositionDefinition
+metadata:
+  name: golden-path
+  namespace: demo-system
+spec:
+  chart:
+    url: oci://ghcr.io/krateo-platformops/charts/golden-path
+    version: "1.0.0"
+EOF
 ```
+
+```sh
+kubectl wait compositiondefinition/golden-path -n demo-system --for=condition=Ready --timeout=10m
+```
+
+[Publish a blueprint](../01-blueprints/publish-a-blueprint.md) explains what this does.
 
 ## Create a composition
 
@@ -77,7 +83,7 @@ A composition reports four conditions:
 
 | Condition | What it says |
 |---|---|
-| `Ready` | Whether what the composition created is healthy. Its reason says why. |
+| `Ready` | Whether what the composition created is healthy. It is `True` when every object in `status.managed` is: a Deployment, StatefulSet or DaemonSet has finished its rollout, a Job has succeeded, and a resource that reports its own `Ready` condition reports it `True`. Objects with no health of their own, such as a ConfigMap, count as healthy. Its reason says why. |
 | `Synced` | Whether the last check of the composition completed. |
 | `ChartRenderable` | Whether the chart renders with these values. |
 | `RBACComplete` | Whether Krateo could give the controller the permissions the chart needs. |
@@ -136,17 +142,17 @@ kubectl -n demo-system events --for goldenpath/my-game
 | `ChildTeardownAbandoned` (warning) | An object of the release didn't go away within five minutes of the delete, and Krateo uninstalled the release anyway. Something may be left behind outside the cluster. |
 | `Cannot...` (warning) | An operation failed. The message is the error. |
 
-Kubernetes keeps events for an hour by default, so an older composition may show none.
+Kubernetes keeps events for an hour by default, so an older composition may show none. If your Krateo runs its observability stack, [ClickStack](/components/operations/observability) stores every Kubernetes event, and you can search older ones there.
 
-## Change a composition
+## Modify a composition
 
-Change the composition, never the objects it created: Krateo sets those back at its next check.
+Modify the composition, never the objects it created: Krateo sets those back at its next check.
 
 <Tabs groupId="quickstart-way">
 <TabItem value="portal" label="Portal" default>
 
 1. On the composition's page, select **Edit values**.
-2. Change the values.
+2. Modify the values.
 3. Select **Save changes**, then **Confirm update**.
 
 </TabItem>
@@ -206,4 +212,4 @@ kubectl -n demo-system delete goldenpath my-game
 
 Krateo uninstalls the release and deletes everything the composition created. While it works, `Ready` reads `Deleting`. Objects that are removed from outside the cluster, such as a repository, get up to five minutes before Krateo uninstalls the release anyway. A paused composition isn't deleted until you resume it.
 
-To keep what the composition created, see [Limit what Krateo may do](./advanced/limit-what-krateo-may-do.md).
+To keep what the composition created, see [Management and deletion policies](./advanced/management-and-deletion-policies.md).

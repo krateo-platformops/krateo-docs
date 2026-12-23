@@ -10,6 +10,10 @@ import TabItem from '@theme/TabItem';
 
 You publish a chart as a blueprint by creating a **CompositionDefinition**: a resource that names the chart and its version. Krateo then reads the chart, creates a new kind for it and starts a controller that installs each order of that kind.
 
+:::note[Blueprint or CompositionDefinition?]
+The two words name the same thing from two sides. **Blueprint** is Krateo's word for the idea: a service built from a chart, that teams order and configure again and again. **CompositionDefinition** is the Kubernetes resource that publishes one. Each published blueprint is one CompositionDefinition, so `kubectl get compositiondefinitions` lists your blueprints.
+:::
+
 The examples use the Quickstart's game, golden-path 1.0.0, in the `demo-system` namespace. Any chart with a `values.schema.json` works the same way: see [Write a chart for Krateo](./write-a-chart-for-krateo.md).
 
 ## Create the CompositionDefinition
@@ -104,13 +108,24 @@ NAME          READY   SYNCED   AGE   API VERSION                    KIND        
 golden-path   True    True     67m   composition.krateo.io/v1-0-0   GoldenPath   oci://ghcr.io/krateo-platformops/charts/golden-path:1.0.0   Local    Healthy      1            1
 ```
 
+Each blueprint gets a **controller** of its own: a Deployment in Krateo's namespace, named after the plural kind and the API version. It watches the blueprint's compositions, and installs, upgrades and repairs each one. You never manage it: Krateo starts it with the blueprint and removes it with the blueprint.
+
+```sh
+kubectl get deployment goldenpaths-v1-0-0-controller -n krateo-system
+```
+
+```
+NAME                            READY   UP-TO-DATE   AVAILABLE   AGE
+goldenpaths-v1-0-0-controller   1/1     1            1           67m
+```
+
 The new kind is now part of the Kubernetes API. `kubectl explain` shows the fields an order may set:
 
 ```sh
 kubectl explain goldenpaths.spec --api-version=composition.krateo.io/v1-0-0
 ```
 
-Read the kind, the API version and the plural name from the blueprint's status, not by guessing them from the chart:
+The blueprint's status holds the kind, the API version and the plural name, so you don't have to work them out from the chart:
 
 ```sh
 kubectl get compositiondefinition golden-path -n demo-system -o jsonpath='{.status.apiVersion} {.status.kind} {.status.resource}{"\n"}'
@@ -130,10 +145,10 @@ This matters most for the plural name, which follows English rules and isn't alw
 |---|---|---|
 | `Available` | True | The kind is served and its controller runs |
 | `Creating` | False | Krateo is creating the kind or starting the controller |
-| `ChartUnreadable` | False | The chart can't be fetched or read: a wrong URL or version, a missing sign-in, or not a valid chart. The message names the cause |
-| `Unavailable` | False | Something that may pass, such as a registry timeout, has lasted a few minutes |
+| `ChartUnreadable` | False | The chart can't be fetched or read: a wrong URL or version, a missing sign-in, or an invalid chart. The message names the cause |
+| `Unavailable` | False | A problem that usually passes on its own has lasted more than about 2 minutes: the registry times out or answers with a server error, or the blueprint's controller stopped running. The message names the cause |
 | `ValuesSchemaMissing` | False | The chart has no `values.schema.json` |
-| `SchemaDefaultContradiction` | False | A default in the schema breaks the schema's own rules, for example a default that isn't in its `enum` |
+| `SchemaDefaultContradiction` | False | A default in the schema breaks the rules of its own field, for example `"default": "medium"` on a field whose `enum` allows only `small` and `large`. Kubernetes refuses a kind whose defaults are invalid, so Krateo can't create it. The message names each such field |
 | `DerivedNameTooLong` | False | A name built from the chart's name and version is too long for Kubernetes |
 
 Every reason, for blueprints and compositions, is in [Ready reasons](/components/reference/ready-reasons).
@@ -171,5 +186,5 @@ The one exception is another CompositionDefinition that serves the same chart an
 ## Next steps
 
 - [Use a private registry](./use-a-private-registry.md)
-- [Release a new chart version](./release-a-new-chart-version.md)
-- [Create, change and delete a composition](../02-compositions/create-change-and-delete-a-composition.md)
+- [Blueprint versions and upgrades](./blueprint-versions-and-upgrades.md)
+- [Create, modify and delete a composition](../02-compositions/create-modify-and-delete-a-composition.md)

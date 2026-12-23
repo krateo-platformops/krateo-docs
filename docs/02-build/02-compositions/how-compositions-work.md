@@ -7,8 +7,6 @@ type: explanation
 
 A composition is one order of a blueprint. In the [Quickstart](../../01-get-started/quickstart.md), `my-game` is a composition of the `golden-path` blueprint: a resource of kind `GoldenPath` whose `spec` holds what was ordered, such as the company name and the office pet.
 
-This page explains what Krateo does with a composition, and what that means for the charts you write and the commands you run.
-
 ## A composition is a Helm release
 
 Each blueprint has its own controller. When you create a composition, that controller installs the blueprint's chart as a Helm release, in the composition's namespace, with the composition's `spec` as the values. Helm merges the chart's `values.yaml` underneath, as it does for a plain `helm install`.
@@ -52,8 +50,6 @@ kubectl -n demo-system get goldenpath my-game -o jsonpath='{.status.releaseName}
 
 Most charts name their objects after the release, so the objects get the suffix too. The game's Service is called `my-game-zf44zzv4`, not `my-game`. That's why the Quickstart looks the Service up by label instead of by name.
 
-To set the release name yourself, see [Choose the release name](./advanced/choose-the-release-name.md).
-
 ## What Krateo adds to the values
 
 Before every install and upgrade, Krateo adds these values under `global`. They describe the composition, so a chart can use them in its templates:
@@ -71,7 +67,7 @@ Before every install and upgrade, Krateo adds these values under `global`. They 
 | `global.gracefullyPaused` | `"true"` while a [graceful pause](./pause-and-resume.md) is requested, else `"false"` | `"false"` |
 | `global.krateoNamespace` | The namespace Krateo runs in | `krateo-system` |
 
-These values win over keys with the same name in the composition's own `spec.global`. Other keys you put in `spec.global` are kept.
+If the composition's own `spec.global` sets one of these keys, Krateo's value overrides it. Other keys you put in `spec.global` reach the chart unchanged.
 
 If you want an object's name to be predictable, name it after `global.compositionName` instead of the release name. For example, `name: {{ .Values.global.compositionName }}` gives a Service called `my-game`.
 
@@ -96,7 +92,7 @@ The labels go on the objects the chart declares, not on the Pods and ReplicaSets
 kubectl -n demo-system get services,deployments -l krateo.io/composition-name=my-game
 ```
 
-The composition also records everything its release manages, in `status.managed`:
+The composition also lists every object its release installed, and that Krateo keeps in the declared state, in `status.managed`:
 
 ```sh
 kubectl -n demo-system get goldenpath my-game -o jsonpath='{range .status.managed[*]}{.resource}/{.name}{"\n"}{end}'
@@ -109,22 +105,13 @@ services/my-game-zf44zzv4
 deployments/my-game-zf44zzv4
 ```
 
-## Krateo puts back what drifts
-
-A change to a composition's `spec` is applied at once. On top of that, the controller checks every composition again at a regular interval, every 60 seconds as Krateo ships. Each time, it renders the chart with the composition's values and compares the result with what runs in the cluster:
-
-- An object that was deleted is created again.
-- A field the chart sets that someone changed by hand is set back.
-
-That's what the Quickstart's **Break it** step shows: the deleted Deployment came back within a minute.
-
-So change a composition, never the objects it created. A `kubectl edit` on the game's Deployment is undone at the next check. To change how often a blueprint's compositions are checked, see [Tune the controller](../01-blueprints/advanced/tune-the-controller.md). To stop Krateo from changing a composition for a while, see [Pause and resume](./pause-and-resume.md).
-
 ## Deleting a composition uninstalls it
 
 When you delete a composition, Krateo first deletes the objects of the release that carry finalizers, and gives them up to five minutes to finish. Those are usually resources that a provider removes from outside the cluster, such as a repository or a virtual machine. Then it runs `helm uninstall`, and the composition is gone.
 
-To keep what a composition created when you delete it, see [Limit what Krateo may do](./advanced/limit-what-krateo-may-do.md).
+Krateo does this in two steps because `helm uninstall` alone deletes custom resources last, after the Secrets they may need. A provider that must sign in to remove a repository would then find its credentials already gone, and the resource would be stuck with its finalizer.
+
+To keep what a composition created when you delete it, see [Management and deletion policies](./advanced/management-and-deletion-policies.md).
 
 :::warning
 Deleting a blueprint deletes all its compositions, and everything they created. The only exception is when another blueprint of the same kind takes the compositions over.
@@ -138,9 +125,9 @@ Each version of a blueprint gets its own kind version and its own controller. `g
 kubectl -n demo-system get compositiondefinition golden-path -o jsonpath='{.status.controller}'
 ```
 
-Kubernetes stamps the label `krateo.io/composition-version` on every composition when it's written. The label tells the controllers which version, and so which controller, the composition belongs to. Don't edit it. When the blueprint moves to a new chart version, Krateo moves its compositions to the new version and controller. See [Release a new chart version](../01-blueprints/release-a-new-chart-version.md).
+Kubernetes stamps the label `krateo.io/composition-version` on every composition when it's written. The label tells the controllers which version, and so which controller, the composition belongs to. Don't edit it. When the blueprint moves to a new chart version, Krateo moves its compositions to the new version and controller. See [Blueprint versions and upgrades](../01-blueprints/blueprint-versions-and-upgrades.md).
 
 ## Next steps
 
-- [Create, change and delete a composition](./create-change-and-delete-a-composition.md)
+- [Create, modify and delete a composition](./create-modify-and-delete-a-composition.md)
 - [Pause and resume](./pause-and-resume.md)

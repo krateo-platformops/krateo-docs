@@ -132,11 +132,237 @@ spec:
           message: {type: string}
 ```
 
-Rules that keep the verdict honest:
+Rules for a verdict you can rely on:
 
 - **Project `{}` when you have nothing to say,** not `{ready: true}`. With `{ready: true}`, a composition whose objects Krateo couldn't read would still count as ready.
 - **Always give a result.** An expression with no output leaves the last verdict in place, so a composition could stay `Creating` forever.
 - **A failed object still wins.** If Krateo sees an object of the composition fail, the composition is `Unavailable` whatever the verdict says. Your message comes first.
+
+## Try it step by step
+
+This walkthrough adds status fields and a verdict of its own to fireworks-app, a small web page with fireworks. You need a cluster with Krateo, such as the [Quickstart](../../../01-get-started/quickstart.md)'s. If you tried the walkthrough in [Blueprint versions and upgrades](../blueprint-versions-and-upgrades.md#try-it-step-by-step), clean it up first.
+
+### 1. Add fields from the composition
+
+Publish the blueprint with two status fields: the color the order chose, and the Helm revision:
+
+```sh
+kubectl apply -f - <<'EOF'
+apiVersion: core.krateo.io/v1alpha1
+kind: CompositionDefinition
+metadata:
+  name: fireworks-app
+  namespace: demo-system
+spec:
+  chart:
+    url: oci://ghcr.io/krateo-platformops/charts/fireworks-app
+    version: "1.1.0"
+  statusDataTemplate:
+    - forPath: color
+      expression: ${ .spec.color }
+      type: string
+    - forPath: helmRevision
+      expression: ${ .helm.revision }
+      type: integer
+EOF
+```
+
+```sh
+kubectl wait compositiondefinition/fireworks-app -n demo-system --for=condition=Ready --timeout=10m
+```
+
+Order an app:
+
+```sh
+kubectl apply -f - <<'EOF'
+apiVersion: composition.krateo.io/v1-1-0
+kind: FireworksApp
+metadata:
+  name: my-fireworks
+  namespace: demo-system
+spec:
+  color: gold
+  service:
+    type: ClusterIP
+EOF
+```
+
+```sh
+kubectl wait fireworksapp/my-fireworks -n demo-system --for=condition=Ready --timeout=5m
+```
+
+Read the two fields:
+
+```sh
+kubectl get fireworksapp my-fireworks -n demo-system -o jsonpath='{.status.color} {.status.helmRevision}{"\n"}'
+```
+
+```
+gold 1
+```
+
+Change the color. Krateo upgrades the release, and a few seconds later both fields have changed:
+
+```sh
+kubectl patch fireworksapp my-fireworks -n demo-system --type merge -p '{"spec":{"color":"rainbow"}}'
+```
+
+```sh
+kubectl get fireworksapp my-fireworks -n demo-system -o jsonpath='{.status.color} {.status.helmRevision}{"\n"}'
+```
+
+```
+rainbow 2
+```
+
+### 2. Read live data with a RESTAction
+
+Create a RESTAction that lists the app's Deployments:
+
+```sh
+kubectl apply -f - <<'EOF'
+apiVersion: templates.krateo.io/v1
+kind: RESTAction
+metadata:
+  name: fireworks-status
+  namespace: demo-system
+spec:
+  api:
+    - name: deployments
+      path: ${ "/apis/apps/v1/namespaces/" + .compositionNamespace + "/deployments?labelSelector=" + ("krateo.io/composition-id=" + .compositionId | @uri) }
+EOF
+```
+
+Point the blueprint at it, and add a field with the number of ready copies:
+
+```sh
+kubectl apply -f - <<'EOF'
+apiVersion: core.krateo.io/v1alpha1
+kind: CompositionDefinition
+metadata:
+  name: fireworks-app
+  namespace: demo-system
+spec:
+  chart:
+    url: oci://ghcr.io/krateo-platformops/charts/fireworks-app
+    version: "1.1.0"
+  apiRef:
+    name: fireworks-status
+    namespace: demo-system
+  statusDataTemplate:
+    - forPath: color
+      expression: ${ .spec.color }
+      type: string
+    - forPath: helmRevision
+      expression: ${ .helm.revision }
+      type: integer
+    - forPath: readyReplicas
+      expression: ${ [.api.deployments.items[]?.status.readyReplicas // 0] | add // 0 }
+      type: integer
+EOF
+```
+
+```sh
+kubectl wait compositiondefinition/fireworks-app -n demo-system --for=condition=Ready --timeout=10m
+```
+
+A few seconds later the field is there:
+
+```sh
+kubectl get fireworksapp my-fireworks -n demo-system -o jsonpath='{.status.readyReplicas}{"\n"}'
+```
+
+```
+1
+```
+
+### 3. Decide when the app is ready
+
+Add a verdict of your own. This one is deliberately simple, so you can trigger it: black fireworks can't be seen at night, so an app with the color `black` isn't ready:
+
+```sh
+kubectl apply -f - <<'EOF'
+apiVersion: core.krateo.io/v1alpha1
+kind: CompositionDefinition
+metadata:
+  name: fireworks-app
+  namespace: demo-system
+spec:
+  chart:
+    url: oci://ghcr.io/krateo-platformops/charts/fireworks-app
+    version: "1.1.0"
+  apiRef:
+    name: fireworks-status
+    namespace: demo-system
+  statusDataTemplate:
+    - forPath: color
+      expression: ${ .spec.color }
+      type: string
+    - forPath: helmRevision
+      expression: ${ .helm.revision }
+      type: integer
+    - forPath: readyReplicas
+      expression: ${ [.api.deployments.items[]?.status.readyReplicas // 0] | add // 0 }
+      type: integer
+    - forPath: health
+      expression: >-
+        ${ if .spec.color == "black"
+           then {ready: false, reason: "Degraded", message: "black fireworks don't show against the night sky"}
+           else {} end }
+      schema:
+        type: object
+        properties:
+          ready: {type: boolean}
+          reason: {type: string}
+          message: {type: string}
+EOF
+```
+
+```sh
+kubectl wait compositiondefinition/fireworks-app -n demo-system --for=condition=Ready --timeout=10m
+```
+
+Make the fireworks black, and wait for the app to stop being ready:
+
+```sh
+kubectl patch fireworksapp my-fireworks -n demo-system --type merge -p '{"spec":{"color":"black"}}'
+```
+
+```sh
+kubectl wait fireworksapp/my-fireworks -n demo-system --for=condition=Ready=false --timeout=2m
+```
+
+Read the reason and the message. The reason is `Degraded`, because the app was ready before:
+
+```sh
+kubectl get fireworksapp my-fireworks -n demo-system -o jsonpath='{.status.conditions[?(@.type=="Ready")].reason}: {.status.conditions[?(@.type=="Ready")].message}{"\n"}'
+```
+
+```
+Degraded: black fireworks don't show against the night sky
+```
+
+Pick a color that shows, and the app is ready again:
+
+```sh
+kubectl patch fireworksapp my-fireworks -n demo-system --type merge -p '{"spec":{"color":"gold"}}'
+```
+
+```sh
+kubectl wait fireworksapp/my-fireworks -n demo-system --for=condition=Ready --timeout=2m
+```
+
+### 4. Clean up
+
+Delete the blueprint, which also removes the app, and the RESTAction:
+
+```sh
+kubectl delete compositiondefinition fireworks-app -n demo-system
+```
+
+```sh
+kubectl delete restaction fireworks-status -n demo-system
+```
 
 ## Next steps
 

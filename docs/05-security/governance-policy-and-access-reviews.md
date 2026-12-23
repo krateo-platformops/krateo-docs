@@ -24,4 +24,4 @@ Platform owners decide what may be created and by whom, and Kubernetes admission
 
 Portal pages:
 
-- [reviews-page](/components/self-service/portal)
+- [reviews-page](/components/build/portal)

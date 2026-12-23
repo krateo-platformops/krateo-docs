@@ -22,7 +22,7 @@ components:
   - id: core-provider
     title: core-provider
     repo: krateo-platformops/core-provider
-    capability: self-service
+    capability: build
     summary: "Turns a Helm chart into a Kubernetes API: generates a CRD from the chart's values schema and runs a controller that installs each instance and keeps it in its declared state."
     dependsOn: [provider-runtime, authn, snowplow]
     reasons:
@@ -34,7 +34,7 @@ components:
   - id: frontend
     title: frontend
     repo: krateo-platformops/frontend
-    capability: self-service
+    capability: build
     summary: "Renders the portal entirely from Kubernetes resources: every page, layout, form, chart and table is a widget."
     dependsOn: [snowplow, authn]
     pin: frontend
@@ -43,7 +43,7 @@ components:
   - id: snowplow
     title: snowplow
     repo: krateo-platformops/snowplow
-    capability: self-service
+    capability: build
     summary: "The portal backend: resolves widgets and RESTActions with each user's own RBAC, from a cache kept fresh by cluster events."
     dependsOn: [authn, core-provider]
     pin: snowplow
@@ -52,7 +52,7 @@ components:
   - id: portal
     title: Portal pages
     repo: krateo-platformops/portal
-    capability: self-service
+    capability: build
     summary: "The pages of the portal: marketplace, compositions, builders, alerts, incidents, settings and more, built only from widgets and RESTActions."
     pin: portal
     charts: [portal, marketplace-page, compositions-page, blueprints-page, blueprint-onboarding-page, builders-page, resources-page, dashboard-page, search-page, settings-page, clusters-page, reviews-page, access-requests-page, audit-page, alerts-page, incidents-page, observability-page, service-desk-page, public-pages]
@@ -61,14 +61,14 @@ components:
   - id: blueprint-render-service
     title: Blueprint render service
     repo: krateo-platformops/helm-render-service
-    capability: self-service
+    capability: build
     summary: "Previews a blueprint's chart with given values and shows the difference between two versions, without touching a cluster."
     pin: blueprint-render-service
     charts: [blueprint-render-service]
   - id: marketplace-catalog
     title: Marketplace catalog
     repo: krateo-blueprints/marketplace
-    capability: self-service
+    capability: build
     summary: "The catalog of blueprints shown in the marketplace."
     pin: krateo-marketplace-catalog
     charts: [krateo-marketplace-catalog]
@@ -103,7 +103,7 @@ components:
     dependsOn: [oasgen-provider]
     pin: github-provider-kog
     charts: [github-provider-kog, github-provider-kog-config]
-    alsoIn: [self-service]
+    alsoIn: [build]
   - id: git-provider
     title: git-provider
     repo: krateo-platformops/git-provider
@@ -112,7 +112,7 @@ components:
     summary: "Copies and templates files between Git repositories, and writes Kubernetes resources to Git."
     pin: git-provider
     charts: [git-provider, git-provider-crd]
-    alsoIn: [self-service]
+    alsoIn: [build]
   - id: zendesk
     title: Zendesk provider
     repo: krateo-blueprints/zendesk-provider-kog
@@ -173,7 +173,7 @@ components:
     dependsOn: [core-provider, observability, authn, github-provider]
     pin: tenant-onboarding
     charts: [selfservice-status, child-platform-profile, child-platform-profile-crd, tenant-onboarding, tenant-access, tenant-capacity, tenant-placement, tenant-admission, trial-reaper, announcements, user-layouts, break-glass, backup-copy, restore-check, blueprint-contract, blueprint-rollout, blueprint-sandbox, git-provider-token]
-    alsoIn: [self-service, security, operations]
+    alsoIn: [build, security, operations]
 
   # ---- Identity, security and governance
   - id: authn

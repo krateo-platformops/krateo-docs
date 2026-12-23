@@ -1,11 +1,11 @@
 # Capability map: Krateo as a cloud management platform. Checked against the pins of installer 0.3.931.
 # Drives the top-level sections, the capability pages and where component pages are filed.
 areas:
-- slug: self-service
-  title: Self-service and provisioning
+- slug: build
+  title: Build your platform
   summary: >-
-    A catalog of approved services that teams order from a portal or with kubectl, validated and kept
-    in their declared state.
+    Turn Helm charts into services that teams order from the portal or with kubectl, and build the
+    portal pages around them.
   subAreas:
   - id: '1.1'
     title: Blueprints and compositions
@@ -24,8 +24,8 @@ areas:
       oasgen-provider image), app-with-repo-blueprint, web-app-blueprint. Portal pages: compositions-page,
       blueprints-page, blueprint-onboarding-page (publishing a new blueprint), marketplace-page, builders-page,
       resources-page.
-    page: Self-service and blueprints
-    pageSlug: self-service-and-blueprints
+    page: Ready-made blueprints and the Marketplace
+    pageSlug: ready-made-blueprints-and-the-marketplace
   - id: '1.2'
     title: Source control provisioning
     summary: >-
@@ -200,8 +200,8 @@ areas:
       The installer deploys the whole platform from one custom resource that pins every component version.
       Upgrades are rolled by changing pins.
     components: installer, core-provider.
-    page: Installing and upgrading Krateo
-    pageSlug: installing-and-upgrading-krateo
+    page: How the installer works
+    pageSlug: installer/how-the-installer-works
   - id: '7.2'
     title: Portal configuration
     summary: The portal, its pages and its REST actions are configured with custom resources, not code.

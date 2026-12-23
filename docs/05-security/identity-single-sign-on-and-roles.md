@@ -17,7 +17,7 @@ Sign-in goes through one identity provider, with single sign-on across the porta
 
 - [authn](/components/security/authn): with authn-crds
 - [identity-lifecycle](/components/security/identity-lifecycle): with identity-lifecycle-crds
-- [frontend](/components/self-service/frontend)
+- [frontend](/components/build/frontend)
 - [keycloak-operator](https://www.keycloak.org/documentation)
 - [keycloak](https://www.keycloak.org/documentation)
 - [krateo-keycloak-realm](/components/security/keycloak-realm)
@@ -26,4 +26,4 @@ Sign-in goes through one identity provider, with single sign-on across the porta
 
 Portal pages:
 
-- [access-requests-page](/components/self-service/portal): people request access, admins approve
+- [access-requests-page](/components/build/portal): people request access, admins approve

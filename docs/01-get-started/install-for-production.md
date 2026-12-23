@@ -152,5 +152,5 @@ kubectl -n krateo-system get secret admin-password -o jsonpath='{.data.password}
 
 ## Next steps
 
-- [Change a component's values safely](../08-administration/change-a-component-s-values-safely.md)
-- [Upgrade Krateo](../08-administration/upgrade-krateo.md)
+- [Change a value](../08-administration/installer/change-a-value.md)
+- [Upgrade Krateo](../08-administration/installer/upgrade-krateo.md)

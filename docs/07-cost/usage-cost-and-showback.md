@@ -18,4 +18,4 @@ Krateo collects usage from the platform, rates it with a price list and shows co
 - [cmp-usage-collector](/components/cost/cmp-usage-collector)
 - [showback](/components/cost/showback)
 - [krateo-llm-usage-writer](/components/cost/cmp-usage-collector)
-- [frontend](/components/self-service/frontend): cost pages
+- [frontend](/components/build/frontend): cost pages

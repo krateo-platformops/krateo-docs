@@ -276,5 +276,5 @@ kind delete cluster --name krateo
 ## Next steps
 
 - [How Krateo works](./how-krateo-works.md): what happened behind these steps
-- [Write your first golden path](../02-self-service/your-first-golden-path.md) to publish your own service
+- [Build your platform](../02-build/index.md): publish your own charts as blueprints and build portal pages for them
 - [Install for production](./install-for-production.md)

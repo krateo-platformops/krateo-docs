@@ -19,6 +19,6 @@ The generated-provider toolchain:
 
 - [oasgen-provider](/components/clouds/oasgen-provider): generates a kind and a controller from an OpenAPI document
 - rest-dynamic-controller: the controller it runs for each generated kind
-- [core-provider](/components/self-service/core-provider): turns blueprints that use those kinds into services
+- [core-provider](/components/build/core-provider): turns blueprints that use those kinds into services
 
 Providers built with it are listed in the [component catalog](/components#clouds-and-services). Each one is a repo named `*-provider-kog` or `*-operator-kog`.

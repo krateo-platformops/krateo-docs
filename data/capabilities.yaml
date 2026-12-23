@@ -1,11 +1,11 @@
 # Capability map: Krateo as a cloud management platform. Checked against the pins of installer 0.3.931.
 # Drives the top-level sections, the capability pages and where component pages are filed.
 areas:
-- slug: self-service
-  title: Self-service and provisioning
+- slug: build
+  title: Build your platform
   summary: >-
-    A catalog of approved services that teams order from a portal or with kubectl, validated and kept
-    in their declared state.
+    Turn Helm charts into services that teams order from the portal or with kubectl, and build the
+    portal pages around them.
   subAreas:
   - id: '1.1'
     title: Blueprints and compositions

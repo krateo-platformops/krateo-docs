@@ -27,4 +27,4 @@ Deployed inside each child platform, not pinned on the parent:
 
 Portal pages:
 
-- [clusters-page](/components/self-service/portal)
+- [clusters-page](/components/build/portal)

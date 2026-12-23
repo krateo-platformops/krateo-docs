@@ -15,14 +15,14 @@ The portal, its pages and its REST actions are configured with custom resources,
 
 ## Components
 
-- [frontend](/components/self-service/frontend): with frontend-crds
-- [snowplow](/components/self-service/snowplow): with snowplow-crds
-- [core-provider](/components/self-service/core-provider)
-- [portal](/components/self-service/portal)
+- [frontend](/components/build/frontend): with frontend-crds
+- [snowplow](/components/build/snowplow): with snowplow-crds
+- [core-provider](/components/build/core-provider)
+- [portal](/components/build/portal)
 
 Portal pages:
 
-- [dashboard-page](/components/self-service/portal)
-- [search-page](/components/self-service/portal)
-- [settings-page](/components/self-service/portal)
-- [public-pages](/components/self-service/portal): the signed-out landing and request pages
+- [dashboard-page](/components/build/portal)
+- [search-page](/components/build/portal)
+- [settings-page](/components/build/portal)
+- [public-pages](/components/build/portal): the signed-out landing and request pages

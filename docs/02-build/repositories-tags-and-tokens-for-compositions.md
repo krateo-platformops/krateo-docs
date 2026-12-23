@@ -1,7 +1,7 @@
 ---
 title: Repositories, tags and tokens for compositions
 description: Repositories, custom properties and access tokens for a composition are created and rotated automatically.
-sidebar_position: 3
+sidebar_position: 15
 type: explanation
 status: draft
 capability: '1.2'

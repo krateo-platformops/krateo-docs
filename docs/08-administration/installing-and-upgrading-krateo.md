@@ -16,4 +16,4 @@ The installer deploys the whole platform from one custom resource that pins ever
 ## Components
 
 - [installer](/components/administration/installer)
-- [core-provider](/components/self-service/core-provider)
+- [core-provider](/components/build/core-provider)

@@ -10,7 +10,7 @@ import TabItem from '@theme/TabItem';
 
 In about 15 minutes you create a Kubernetes cluster on your own machine and install Krateo on it. Then you use Krateo the way a company does. As the platform team, you publish a Helm chart as a service. As a developer, you order one.
 
-The service is [fireworks-app](https://github.com/krateo-platformops/fireworks-app): a web page with the Krateo logo and fireworks in a color you choose.
+The service is [The Golden Path](https://github.com/krateo-platformops/golden-path): a small game about cloud platforms that runs in the browser. What you enter in the order, such as your company's name, appears in the game.
 
 ## Before you begin
 
@@ -85,23 +85,23 @@ Open [http://localhost:31000](http://localhost:31000) and sign in as `admin`, wi
 kubectl -n krateo-system get secret admin-password -o jsonpath='{.data.password}' | base64 -d
 ```
 
-## Publish the fireworks app
+## Publish the game
 
-This is the platform team's job. A service in Krateo starts as a **blueprint**: a Helm chart that describes what gets created and which settings people can choose. You publish it with a CompositionDefinition. Krateo reads the values the chart accepts and creates a Kubernetes kind for it, here `FireworksApp`. Each FireworksApp that someone orders installs the chart, with its `spec` as the values. The order form in the portal comes from the same values.
+This is the platform team's job. A service in Krateo starts as a **blueprint**: a Helm chart that describes what gets created and which settings people can choose. You publish it with a CompositionDefinition. Krateo reads the values the chart accepts and creates a Kubernetes kind for it, here `GoldenPath`. Each GoldenPath that someone orders installs the chart, with its `spec` as the values. The order form in the portal comes from the same values.
 
 You can do the steps in the portal or with `kubectl`.
 
 <Tabs groupId="quickstart-way">
 <TabItem value="portal" label="Portal" default>
 
-fireworks-app isn't listed in the Marketplace, so open its install page directly:
+The game isn't listed in the Marketplace, so open its install page directly:
 
-1. Open [http://localhost:31000/marketplace/fireworks-app/install](http://localhost:31000/marketplace/fireworks-app/install).
-2. Leave **Name** as `fireworks-app`. In **Namespace**, select `demo-system`.
-3. Open the **Chart source** section. In **Chart URL**, enter `oci://ghcr.io/krateo-platformops/charts`, and in **Chart version**, enter `1.1.0`. Leave **Chart name** as `fireworks-app`: Krateo adds it to the URL.
+1. Open [http://localhost:31000/marketplace/golden-path/install](http://localhost:31000/marketplace/golden-path/install).
+2. Leave **Name** as `golden-path`. In **Namespace**, select `demo-system`.
+3. Open the **Chart source** section. In **Chart URL**, enter `oci://ghcr.io/krateo-platformops/charts`, and in **Chart version**, enter `1.0.0`. Leave **Chart name** as `golden-path`: Krateo adds it to the URL.
 4. Select **Install blueprint**. The portal shows the exact resource it's about to create. Select **Confirm create**.
 
-The portal opens the page of the fireworks-app blueprint. After a few seconds it says **Ready**. If it still says **Creating**, reload the page.
+The portal opens the page of the golden-path blueprint. Within a minute the blueprint is **Ready**. If the page still says that it's getting ready, reload it.
 
 </TabItem>
 <TabItem value="kubectl" label="kubectl">
@@ -113,134 +113,143 @@ kubectl apply -f - <<'EOF'
 apiVersion: core.krateo.io/v1alpha1
 kind: CompositionDefinition
 metadata:
-  name: fireworks-app
+  name: golden-path
   namespace: demo-system
 spec:
   chart:
-    url: oci://ghcr.io/krateo-platformops/charts/fireworks-app
-    version: "1.1.0"
+    url: oci://ghcr.io/krateo-platformops/charts/golden-path
+    version: "1.0.0"
 EOF
 ```
 
 Wait until it is ready:
 
 ```sh
-kubectl wait compositiondefinition/fireworks-app -n demo-system --for=condition=Ready --timeout=10m
+kubectl wait compositiondefinition/golden-path -n demo-system --for=condition=Ready --timeout=10m
 ```
 
 Krateo now serves the new kind. See the values it accepts:
 
 ```sh
-kubectl explain fireworksapps.spec --api-version=composition.krateo.io/v1-1-0
+kubectl explain goldenpaths.spec --api-version=composition.krateo.io/v1-0-0
 ```
 
 </TabItem>
 </Tabs>
 
-## Order fireworks
+## Order a game
 
-Now you are the developer. `color` takes any CSS color, such as `gold` or `#00c2ff`, or `rainbow` for a different color in every burst.
+Now you are the developer. Every setting has a default, so you change only what you like.
 
 <Tabs groupId="quickstart-way">
 <TabItem value="portal" label="Portal" default>
 
-1. In the portal, open **Blueprints** and select **Added by your team**. Your fireworks-app is there.
+1. In the portal, open **Blueprints** and select **Added by your team**. Your golden-path is there.
 
-   ![The Blueprints page, filtered to the blueprints added by your team, with the fireworks-app card](./img/quickstart-blueprints.png)
+   ![The Blueprints page, filtered to the blueprints added by your team, with the golden-path card](./img/quickstart-blueprints.png)
 
 2. On its card, select **Create**.
-3. In **Name**, enter `my-fireworks`. Leave **Composition namespace** as `demo-system`. In **Color**, enter `#00c2ff`.
+3. In **Name**, enter `my-game`. Leave **Composition namespace** as `demo-system`.
+4. Under **Company**, enter your company's name. Under **Office**, choose a pet.
 
-   ![The order form, with the name my-fireworks and the color #00c2ff](./img/quickstart-form.png)
+   ![The order form, with the name my-game, a company name and an office pet](./img/quickstart-form.png)
 
-4. Select **Review**, then **Create composition**. The portal shows the exact resource it's about to create. Select **Confirm create**.
+5. Select **Review**, then **Create composition**. The portal shows the exact resource it's about to create. Select **Confirm create**.
 
-The portal opens the page of `my-fireworks`. Within a minute it says **Ready**, and that all 3 resources are healthy. If it still says it's getting ready, reload the page.
+The portal opens the page of `my-game`. Within a minute it says **Ready**, and that all 4 resources are healthy. If the page still says that it's getting ready, reload it.
 
-![The my-fireworks page, ready, with all 3 resources healthy](./img/quickstart-ready.png)
+![The my-game page, ready, with all 4 resources healthy](./img/quickstart-ready.png)
 
 </TabItem>
 <TabItem value="kubectl" label="kubectl">
 
-Create a FireworksApp:
+Create a GoldenPath:
 
 ```sh
 kubectl apply -f - <<'EOF'
-apiVersion: composition.krateo.io/v1-1-0
-kind: FireworksApp
+apiVersion: composition.krateo.io/v1-0-0
+kind: GoldenPath
 metadata:
-  name: my-fireworks
+  name: my-game
   namespace: demo-system
 spec:
-  color: "#00c2ff"
+  company:
+    name: Acme
+  office:
+    pet: dog
 EOF
 ```
 
 Wait until Krateo has installed it:
 
 ```sh
-kubectl wait fireworksapp/my-fireworks -n demo-system --for=condition=Ready --timeout=5m
+kubectl wait goldenpath/my-game -n demo-system --for=condition=Ready --timeout=5m
 ```
 
 </TabItem>
 </Tabs>
 
-## Open the app
+## Play it
 
-The app runs inside the cluster. Forward it to port 8080 on your machine, in the background too:
+The game runs inside the cluster. Look up its Service, and forward it to port 8080 on your machine, in the background too:
 
 ```sh
-kubectl -n demo-system port-forward svc/my-fireworks 8080:80 > /dev/null &
+GAME=$(kubectl -n demo-system get svc -l krateo.io/composition-name=my-game -o name)
+kubectl -n demo-system port-forward $GAME 8080:80 > /dev/null &
 ```
 
-Open [http://localhost:8080](http://localhost:8080). You see the Krateo logo, with blue fireworks behind it.
+Open [http://localhost:8080](http://localhost:8080). The first screen shows what you ordered. A colleague needs a web shop before the holidays, and you take the request up through the office building, one approval on each floor.
 
-## Change the color
+![The lobby in the game, with the company name Acme on the wall, and the days left and the approvals at the top](./img/quickstart-game.png)
 
-Change what you ordered, and Krateo updates the app to match.
+A full game takes about 10 minutes. The browser saves your progress, so you can go on here and play later.
+
+## Change the office
+
+Change what you ordered, and Krateo updates the game to match.
 
 <Tabs groupId="quickstart-way">
 <TabItem value="portal" label="Portal" default>
 
-1. On the page of `my-fireworks`, select **Edit values**.
-2. In **Color**, enter `gold`.
+1. On the page of `my-game`, select **Edit values**.
+2. Under **Office**, set **Time of day** to `day` and **Office pet** to `robot`.
 3. Select **Save changes**, then **Confirm update**.
 
 </TabItem>
 <TabItem value="kubectl" label="kubectl">
 
 ```sh
-kubectl patch fireworksapp my-fireworks -n demo-system --type merge -p '{"spec":{"color":"gold"}}'
+kubectl patch goldenpath my-game -n demo-system --type merge -p '{"spec":{"office":{"time":"day","pet":"robot"}}}'
 ```
 
 </TabItem>
 </Tabs>
 
-Krateo restarts the app with the new color, and the restart breaks the port-forward. Stop it and start a new one:
+Krateo restarts the game with the new settings, and the restart breaks the port-forward. Stop it and start a new one:
 
 ```sh
-pkill -f "port-forward svc/my-fireworks"
-kubectl -n demo-system port-forward svc/my-fireworks 8080:80 > /dev/null &
+pkill -f "port-forward $GAME"
+kubectl -n demo-system port-forward $GAME 8080:80 > /dev/null &
 ```
 
-Reload the page. The fireworks are gold.
+Reload the page. It's daytime in the office, and when you walk, a robot follows you.
 
 ## Break it
 
-Delete the app's deployment by hand, as if by accident, and watch the deployments in the namespace:
+Delete the game's deployment by hand, as if by accident, and watch the deployments in the namespace:
 
 ```sh
-kubectl -n demo-system delete deployment my-fireworks
+kubectl -n demo-system delete deployment -l krateo.io/composition-name=my-game
 kubectl -n demo-system get deployments --watch
 ```
 
-Within about a minute, `my-fireworks` is back. Krateo compares what runs with what you ordered, and puts back what's missing. Press **Ctrl+C** to stop watching.
+Within about a minute, the deployment is back. Krateo compares what runs with what you ordered, and puts back what's missing. Press **Ctrl+C** to stop watching.
 
-Deleting the deployment broke the port-forward too. Start it again, as after the color change, to see the fireworks:
+Deleting the deployment broke the port-forward too. Start it again, as after the last change, to play on:
 
 ```sh
-pkill -f "port-forward svc/my-fireworks"
-kubectl -n demo-system port-forward svc/my-fireworks 8080:80 > /dev/null &
+pkill -f "port-forward $GAME"
+kubectl -n demo-system port-forward $GAME 8080:80 > /dev/null &
 ```
 
 ## Clean up
@@ -248,7 +257,7 @@ kubectl -n demo-system port-forward svc/my-fireworks 8080:80 > /dev/null &
 Delete your order. Krateo removes everything it created for it:
 
 ```sh
-kubectl -n demo-system delete fireworksapp my-fireworks
+kubectl -n demo-system delete goldenpath my-game
 ```
 
 Stop the port-forwards:

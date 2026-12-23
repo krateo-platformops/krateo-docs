@@ -37,7 +37,7 @@ A RESTAction collects data from the Kubernetes API or any other HTTP API, so tha
 
 - [Write a RESTAction](./03-restactions/write-a-restaction.md)
 - [Call an external API](./03-restactions/call-an-external-api.md)
-- Advanced: [Show only what the user may see](./03-restactions/advanced/show-only-what-the-user-may-see.md), [Extras, pagination, errors and caching](./03-restactions/advanced/extras-pagination-errors-and-caching.md), [Test a RESTAction](./03-restactions/advanced/test-a-restaction.md)
+- Advanced: [userAccessFilter, access and identityContext](./03-restactions/advanced/useraccessfilter-access-and-identitycontext.md), [Extras, pagination, errors and caching](./03-restactions/advanced/extras-pagination-errors-and-caching.md), [Test a RESTAction](./03-restactions/advanced/test-a-restaction.md)
 
 ## Portal pages
 

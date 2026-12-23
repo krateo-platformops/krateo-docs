@@ -7,7 +7,7 @@ type: how-to
 
 The portal runs RESTActions through snowplow, Krateo's portal backend. You can call snowplow yourself, with `curl`, to see exactly what a RESTAction returns, and to try changes before anyone sees them.
 
-The commands on this page use `curl` and [jq](https://jqlang.org/).
+The commands on this page use `curl` and [jq](https://jqlang.org/). The script from [Write a RESTAction](../write-a-restaction.md#before-you-start) signs in and runs a RESTAction for you. This page shows the calls it makes, and the others snowplow offers.
 
 ## Reach snowplow and sign in
 
@@ -24,7 +24,7 @@ TOKEN=$(curl -s -u admin:$PASSWORD http://localhost:31001/basic/login | jq -r .a
 
 The token expires after a while. When snowplow answers `401`, run the second command again.
 
-To test what another person sees, sign in as that person. Snowplow runs the RESTAction with their permissions.
+To test what another person sees, sign in as that person, such as `viewer`. Snowplow runs the RESTAction with their permissions.
 
 ## Run a RESTAction
 
@@ -38,7 +38,7 @@ curl -s -G -H "Authorization: Bearer $TOKEN" http://localhost:31002/call \
 
 Add these to the same command when you need them:
 
-- `--data-urlencode 'extras={"namespace":"team-a"}'` passes [extras](./extras-pagination-errors-and-caching.md#extras-values-passed-with-each-call).
+- `--data-urlencode 'extras={"namespace":"team-a"}'` passes [extras](./extras-pagination-errors-and-caching.md#extras-the-inputs-of-a-restaction).
 - `-d page=1 -d perPage=10` asks for one [page](./extras-pagination-errors-and-caching.md#pagination).
 - `-D -` prints the response headers, among them `X-Snowplow-Stage-Outcomes`, which lists the stages that failed.
 
@@ -95,10 +95,35 @@ Remember that a stage's filter finds the response under the stage's name. To tes
 
 ```sh
 curl -s -G -H "Authorization: Bearer $TOKEN" http://localhost:31002/rbac \
-  -d apiRefName=games-with-pods -d apiRefNamespace=demo-system | jq
+  -d apiRefName=game-deployments -d apiRefNamespace=demo-system | jq
 ```
 
-It answers `200` when it could list every call. It answers `422` when it couldn't work out some of them, for example because a path depends on the result of another call. The answer then names those stages under `unresolved`, and the list is incomplete. The caller also needs `get` on the RESTAction itself, which the list doesn't include.
+```json
+{
+  "restaction": {
+    "name": "game-deployments",
+    "namespace": "demo-system"
+  },
+  "readSet": [
+    {
+      "group": "composition.krateo.io",
+      "version": "v1-0-0",
+      "resource": "goldenpaths",
+      "namespace": "demo-system",
+      "verb": "list"
+    }
+  ],
+  "unresolved": [
+    {
+      "stage": "deployments",
+      "reason": "noRequestPath",
+      "message": "stage produced no request path"
+    }
+  ]
+}
+```
+
+It answers `200` when it could list every call. It answers `422` when it couldn't work out some of them, for example because a path depends on the result of another call, as the path of `deployments` does here. The answer then names those stages under `unresolved`, and the list is incomplete: `deployments` also needs `list` on `deployments`. The caller also needs `get` on the RESTAction itself, which the list doesn't include.
 
 ## Browse the API
 

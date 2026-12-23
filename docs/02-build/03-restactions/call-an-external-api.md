@@ -5,7 +5,9 @@ sidebar_position: 2
 type: how-to
 ---
 
-A stage without `endpointRef` calls the Kubernetes API server. To call anything else, such as GitHub, a ticketing system, a cloud API or a service inside the cluster, give the stage an `endpointRef`. It names a Secret, called an **endpoint**, that holds the API's address and the credentials to use.
+By default, a stage calls the Kubernetes API server. To call anything else, such as GitHub, a ticketing system, a cloud API or a service inside the cluster, give the stage an `endpointRef`. It names a Secret, called an **endpoint**, that holds the API's address and the credentials to use.
+
+The examples run with the script from [Write a RESTAction](./write-a-restaction.md#before-you-start).
 
 ## Create the endpoint Secret
 
@@ -45,13 +47,24 @@ spec:
       namespace: demo-system
     filter: '[.tags[] | .name]'
 EOF
+./restaction.sh game-versions
 ```
 
-Its result is `{"status": {"tags": ["1.0.0"]}}`.
+```
+HTTP/1.1 200 OK
+X-Snowplow-Stage-Outcomes: []
+{
+  "tags": [
+    "1.0.0"
+  ]
+}
+```
 
 Everything from [Write a RESTAction](./write-a-restaction.md) works the same way here: filters, `${ }` templates, `dependsOn` and iterators. Stages that call different APIs can be mixed in one RESTAction, so a stage can read a composition from Kubernetes and the next can look up its repository on GitHub.
 
-An API that answers in YAML works too: snowplow converts the answer to JSON before your filter runs.
+:::note[JSON answers only]
+A RESTAction works only with APIs that answer in JSON. Snowplow also accepts YAML, which it converts to JSON before your filter runs. Any other answer, such as HTML, XML or plain text, makes the stage fail with the code `422`. To use such an API, put a small service in front of it that converts its answers to JSON, and call that service instead.
+:::
 
 ## Add credentials
 
@@ -69,45 +82,149 @@ Put the credentials in the same Secret. Snowplow adds them to every call made th
 | `aws-access-key`, `aws-secret-key`, `aws-region`, `aws-service` | Signs the calls with AWS Signature Version 4, for AWS APIs and other APIs that use the same scheme. |
 | `debug` | `"true"` logs each call and its status code in snowplow's debug log. Header values and bodies are never logged. |
 
-For example, with a GitHub token the same RESTAction can read private repositories, and GitHub allows more calls per hour:
+Snowplow picks up a change to the Secret at once, so you can rotate a credential at any time: update the Secret, and the next call uses the new value.
+
+### A token and a CA certificate
+
+A stage without `endpointRef` calls the Kubernetes API as the caller. To call it with a fixed identity instead, use an endpoint with a ServiceAccount's token. This example shows everyone how many games there are, including people who may not list them.
+
+Create a ServiceAccount with a token, and allow it to list games:
 
 ```sh
-kubectl -n demo-system create secret generic github \
-  --from-literal=server-url=https://api.github.com \
-  --from-literal=token=<your token> \
-  --dry-run=client -o yaml | kubectl apply -f -
+kubectl apply -f - <<'EOF'
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: game-counter
+  namespace: demo-system
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: game-counter-token
+  namespace: demo-system
+  annotations:
+    kubernetes.io/service-account.name: game-counter
+type: kubernetes.io/service-account-token
+EOF
+kubectl -n demo-system create role game-lister --verb=list --resource=goldenpaths.composition.krateo.io
+kubectl -n demo-system create rolebinding game-counter --role=game-lister --serviceaccount=demo-system:game-counter
 ```
+
+Create the endpoint from the token Secret. Kubernetes stores the CA certificate base64-encoded, the form the endpoint expects, so it's copied as it is. The token is decoded:
+
+```sh
+kubectl -n demo-system create secret generic game-counter-endpoint \
+  --from-literal=server-url=https://kubernetes.default.svc \
+  --from-literal=token=$(kubectl -n demo-system get secret game-counter-token -o jsonpath='{.data.token}' | base64 -d) \
+  --from-literal=certificate-authority-data=$(kubectl -n demo-system get secret game-counter-token -o jsonpath='{.data.ca\.crt}')
+```
+
+Point a stage at it:
+
+```sh
+kubectl apply -f - <<'EOF'
+apiVersion: templates.krateo.io/v1
+kind: RESTAction
+metadata:
+  name: game-count
+  namespace: demo-system
+spec:
+  api:
+  - name: count
+    path: /apis/composition.krateo.io/v1-0-0/namespaces/demo-system/goldenpaths
+    endpointRef:
+      name: game-counter-endpoint
+      namespace: demo-system
+    filter: '.count.items | length'
+EOF
+./restaction.sh game-count viewer
+```
+
+```
+HTTP/1.1 200 OK
+X-Snowplow-Stage-Outcomes: []
+{
+  "count": 2
+}
+```
+
+`viewer` may not list games, but gets the count: the call is made with the ServiceAccount's token, not as `viewer`.
+
+### A username and a password
+
+This example uses [httpbin.org](https://httpbin.org), a public service for testing HTTP clients. Its `/basic-auth/<user>/<password>` page accepts only that user and password, sent with basic authentication:
+
+```sh
+kubectl -n demo-system create secret generic httpbin \
+  --from-literal=server-url=https://httpbin.org \
+  --from-literal=username=demo \
+  --from-literal=password=s3cret
+kubectl apply -f - <<'EOF'
+apiVersion: templates.krateo.io/v1
+kind: RESTAction
+metadata:
+  name: basic-auth-check
+  namespace: demo-system
+spec:
+  api:
+  - name: login
+    path: /basic-auth/demo/s3cret
+    endpointRef:
+      name: httpbin
+      namespace: demo-system
+EOF
+./restaction.sh basic-auth-check
+```
+
+```
+HTTP/1.1 200 OK
+X-Snowplow-Stage-Outcomes: []
+{
+  "login": {
+    "authenticated": true,
+    "authorized": true,
+    "user": "demo"
+  }
+}
+```
+
+With a wrong password in the Secret, the stage fails with `401` and the reason `Unauthorized`.
+
+### A key in another header
 
 An API that wants its key in another header, such as `X-Api-Key`, gets it from the stage's `headers` instead. Keep such a stage's RESTAction readable only by the people who may see the key, since the key is then part of the RESTAction.
 
 ## Who can use the credentials
 
-Snowplow reads the endpoint Secret with its own account. The people who call the RESTAction don't need access to the Secret, and never see its content. In turn, **everyone who may `get` the RESTAction makes calls with its credentials.** Give the endpoint a credential with only the rights the RESTAction needs, and decide with RBAC who may read the RESTAction.
+Snowplow reads the endpoint Secret with its own account. The people who call the RESTAction don't need access to the Secret, and never see its content. In turn, **everyone who may `get` the RESTAction makes calls with its credentials**, as `viewer` did above. Give the endpoint a credential with only the rights the RESTAction needs, and decide with RBAC who may read the RESTAction.
 
 An `endpointRef` can't name the Secrets that hold a person's own Kubernetes credentials. To call the Kubernetes API as the person who asked, leave `endpointRef` out.
 
-## Pass on the person's Krateo token
+## Send the caller's Krateo token: exportJwt
 
-Some services accept the token a person gets when they sign in to Krateo, and decide by themselves what that person may do. Another Krateo service is an example. For such a service, set `exportJwt: true` on the stage:
+A stage with an `endpointRef` sends the endpoint's credentials. Set `exportJwt: true` to send the caller's Krateo token instead, the JWT they got when they signed in, as `Authorization: Bearer <token>`. It takes the place of the Secret's `token`, if the Secret has one.
+
+Use it to call snowplow's own `/call` at an address other than snowplow's in-cluster Service, such as its public URL:
 
 ```yaml
-- name: report
-  path: /reports/latest
+- name: games
+  path: /call?apiVersion=templates.krateo.io/v1&resource=restactions&namespace=demo-system&name=games
   endpointRef:
-    name: report-service
+    name: snowplow-public
     namespace: demo-system
   exportJwt: true
 ```
 
-Snowplow then sends the caller's Krateo token as `Authorization: Bearer <token>`. It takes the place of the Secret's `token`, if the Secret has one. Use it only for services you trust with that token.
+The RESTAction called this way runs as the caller, as with [`resolve: true`](./write-a-restaction.md#call-another-restaction). When `server-url` is snowplow's in-cluster address, such as `http://snowplow.krateo-system.svc.cluster.local:8081`, snowplow sends the caller's token by itself, without `exportJwt`. A path with `resolve: true` is simpler still: it needs no endpoint at all.
 
-Because the answer of such a call depends on who asked, snowplow never caches it.
+Send the token only to services you trust with it. Because the answer of such a call depends on who asked, snowplow never caches it.
 
 ## Limits
 
 - **Redirects stay on the same server.** Snowplow follows a redirect only to the same scheme, host and port. A redirect elsewhere fails with `502`, so that credentials never reach another server. Give the endpoint the final URL of the API.
 - **Some addresses are refused.** Link-local addresses (`169.254.0.0/16`, `fe80::/10`, which include cloud metadata services), unspecified addresses and multicast addresses are never called, even through DNS names that resolve to them. Private ranges and in-cluster services are allowed.
-- **Values in the path stay single segments.** A value an expression adds to the `path` can't add a `/` or leave a segment empty, as in a Kubernetes call. A `${ }` template that would call the API's root, or name a whole collection where it meant one item, makes no call.
+- **Each value is one path segment**, as in a Kubernetes call. See [Each value is one path segment](./write-a-restaction.md#each-value-is-one-path-segment).
 
 ## Next steps
 

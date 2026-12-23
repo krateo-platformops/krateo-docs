@@ -5,27 +5,49 @@ sidebar_position: 2
 type: how-to
 ---
 
-## Extras: values passed with each call
+The examples run with the script from [Write a RESTAction](../write-a-restaction.md#before-you-start).
 
-A RESTAction often needs a value that only the caller knows, such as the namespace selected on a page or the name of a row. Pass it as **extras**: a JSON object on the call. Portal pages pass extras for you, from the page's address or from the row a person clicked. See [Add a page to the portal](../../04-portal-pages/add-a-page-to-the-portal.md).
+## Extras: the inputs of a RESTAction
 
-Each key of the extras becomes a value the RESTAction can read:
+The RESTActions so far take no input: each call returns the same data. Think of a RESTAction as a function in a programming language. Often it needs parameters, such as the namespace selected on a page or the name of the row a person clicked. Those parameters are **extras**: a JSON object sent with the call. Portal pages send extras for you, from the page's address or from the row a person clicked. See [Add a page to the portal](../../04-portal-pages/add-a-page-to-the-portal.md).
 
-```yaml
+Each key of the extras becomes a value the RESTAction can read. This RESTAction returns one game, the one named by the extra `name`:
+
+```sh
+kubectl apply -f - <<'EOF'
+apiVersion: templates.krateo.io/v1
+kind: RESTAction
+metadata:
+  name: game
+  namespace: demo-system
 spec:
   api:
-  - name: games
-    path: ${ "/apis/composition.krateo.io/v1-0-0/namespaces/" + (.namespace // "demo-system") + "/goldenpaths" }
+  - name: game
+    path: ${ "/apis/composition.krateo.io/v1-0-0/namespaces/demo-system/goldenpaths/" + (.name // "my-game") }
+    filter: '{name: .game.metadata.name, company: .game.spec.company.name, pet: .game.spec.office.pet}'
+  filter: '.game'
+EOF
+./restaction.sh game admin '{"name":"second-game"}'
 ```
 
-Called with `extras={"namespace":"team-a"}`, this lists the games of `team-a`. Without extras, it falls back to `demo-system`. Snowplow also runs RESTActions in the background without any extras, so give each value a default with `//`, as above.
+```
+HTTP/1.1 200 OK
+X-Snowplow-Stage-Outcomes: []
+{
+  "company": "Sunny Feet",
+  "name": "second-game",
+  "pet": "cat"
+}
+```
+
+Without extras, `./restaction.sh game` returns `my-game`: `//` gives `.name` a default. Snowplow also runs RESTActions in the background, without any extras, to keep its cache fresh, so give each value a default like this.
 
 Where extras appear:
 
-- **In `${ }` templates and in `spec.filter`**, as top-level keys: `.namespace`.
-- **In a stage's `filter`**, under `.extras`: `.extras.namespace`. The stage's own response is under its name, next to it.
+- **In `${ }` templates and in `spec.filter`**, as top-level keys: `.name`.
+- **In a stage's `filter`**, under `.extras`: `.extras.name`. The stage's own response is under its name, next to it.
 
-An extras key can't have the name of a stage, of an `errorKey` or `slice`. Snowplow refuses such a call with `400`, so that a caller can't replace the result of a stage.
+An extras key can't have the name of a stage, of an `errorKey` or `slice`. Snowplow refuses such a call with `400`, so that a caller can't replace the result of a stage. `./restaction.sh game admin '{"game":"x"}'` is refused, because `game` is the name of a stage.
 
 ## Pagination
 
@@ -52,35 +74,103 @@ A call without `page` and `perPage` gets no `.slice`, so the filter above return
 
 ## Errors
 
-When a call fails, snowplow records the error and goes on with the other stages. The error goes under the stage's `errorKey`, `error` if you don't set one. It holds the status the API returned, with its HTTP code, reason and message. Give each stage its own `errorKey`, so that the page can tell which call failed:
+When a call fails, snowplow records the error and goes on with the other stages. The error goes under the stage's `errorKey`, `error` if you don't set one. It holds the status the API returned, with its HTTP code, reason and message. Give each stage its own `errorKey`, so that the page can tell which call failed.
 
-```yaml
-- name: games
-  path: /apis/composition.krateo.io/v1-0-0/namespaces/demo-system/goldenpaths
-  errorKey: gamesError
-  continueOnError: true
+This RESTAction reads the games and a ConfigMap, `game-settings`, that doesn't exist:
+
+```sh
+kubectl apply -f - <<'EOF'
+apiVersion: templates.krateo.io/v1
+kind: RESTAction
+metadata:
+  name: games-and-theme
+  namespace: demo-system
+spec:
+  api:
+  - name: games
+    path: /apis/composition.krateo.io/v1-0-0/namespaces/demo-system/goldenpaths
+    filter: '[.games.items[] | .metadata.name]'
+  - name: settings
+    path: /api/v1/namespaces/demo-system/configmaps/game-settings
+    continueOnError: true
+    errorKey: settingsError
+EOF
+./restaction.sh games-and-theme
 ```
 
-`continueOnError` decides what the whole answer is when a stage fails and `spec.filter` has nothing to return because of it:
+```
+HTTP/1.1 200 OK
+X-Snowplow-Stage-Outcomes: [{"name":"settings","ok":false,"reason":"NotFoundForRequester"}]
+{
+  "games": [
+    "my-game",
+    "second-game"
+  ],
+  "settingsError": [
+    {
+      "apiVersion": "v1",
+      "code": 404,
+      "details": {
+        "kind": "configmaps",
+        "name": "game-settings"
+      },
+      "kind": "Status",
+      "message": "configmaps \"game-settings\" not found",
+      "reason": "NotFound",
+      "status": "Failure"
+    }
+  ]
+}
+```
+
+The games are there, and the failed call is under `settingsError`.
+
+`continueOnError` decides what the whole answer is when `spec.filter` has nothing to return because of a failed stage. This RESTAction's filter fails when the ConfigMap is missing, since `ascii_upcase` can't read `null`:
+
+```sh
+kubectl apply -f - <<'EOF'
+apiVersion: templates.krateo.io/v1
+kind: RESTAction
+metadata:
+  name: theme
+  namespace: demo-system
+spec:
+  api:
+  - name: settings
+    path: /api/v1/namespaces/demo-system/configmaps/game-settings
+    errorKey: settingsError
+  filter: '.settings.data.theme | ascii_upcase'
+EOF
+./restaction.sh theme
+```
+
+```
+HTTP/1.1 404 Not Found
+X-Snowplow-Stage-Outcomes: [{"name":"settings","ok":false,"reason":"NotFound"}]
+{
+  "kind": "Status",
+  "apiVersion": "v1",
+  "status": "Failure",
+  "message": "restaction demo-system/theme stage \"settings\" failed: configmaps \"game-settings\" not found",
+  "reason": "NotFound",
+  "code": 404
+}
+```
+
+The whole answer is the failed stage's `404`. With `continueOnError: true` on the stage, the same call answers `500`, because the filter failed:
 
 | | `spec.filter` returns a value | `spec.filter` returns nothing or fails |
 |---|---|---|
 | A stage **without** `continueOnError` failed | `200`, with the error under its `errorKey` | The failed stage's status, such as `404` or `403` |
 | No such stage failed | `200` | `200` with `status: null` if nothing was returned; `500` if the filter failed |
 
-So set `continueOnError: true` on stages whose failure the page can handle, for example by showing an empty list, and leave it off where a failure should make the whole answer fail.
+A RESTAction without `spec.filter` counts as returning a value: its result is the stages' results and errors, as in the first example. So set `continueOnError: true` on stages whose failure the page can handle, for example by showing an empty list, and leave it off where a failure should make the whole answer fail.
 
 For write stages, a stage whose `dependsOn` stage failed isn't sent. Set `continueOnError: true` on the write stage itself to send it anyway.
 
 ### The stage-outcome header
 
-Every answer carries the header `X-Snowplow-Stage-Outcomes`. It lists, as JSON, each stage that didn't succeed, with a reason:
-
-```
-[{"name":"games","ok":false,"reason":"Forbidden"}]
-```
-
-`[]` means every stage succeeded. Reasons include `Forbidden`, `NotFound`, `Unauthorized`, `Timeout`, `Error` and `Skipped` (a write not sent because its dependency failed). Check this header when you call a RESTAction from a script: the HTTP status stays `200` when a stage with `continueOnError` fails.
+Every answer of a RESTAction carries the header `X-Snowplow-Stage-Outcomes`, which the script prints. It lists, as JSON, each stage that didn't succeed, with a reason. `[]` means every stage succeeded. Reasons include `Forbidden`, `NotFound`, `NotFoundForRequester` (an object that snowplow already knew doesn't exist), `Unauthorized`, `InvalidPath`, `Timeout`, `Error` and `Skipped` (a write not sent because its dependency failed). Check this header when you call a RESTAction from a script: the HTTP status stays `200` when a stage with `continueOnError` fails.
 
 ## jq functions snowplow adds
 
@@ -90,33 +180,128 @@ Every jq expression in a RESTAction (filters, iterators and `${ }` templates) ca
 - **The `health` module** turns the many ways services report health (`Healthy`, `running`, `GREEN`, `CrashLoopBackOff`, `true`) into four values: `OK`, `Warning`, `Critical` and `Unknown`. Load it with `include "health";` at the start of a filter. It has `normalize_health`, `worst_health`, `health_summary`, `health_rollup`, and `usage_pct`, `usage_health` and `usage_summary` for used against available capacity.
 - **The `quantity` module** turns Kubernetes quantities such as `100m`, `4817987n` or `71192Ki` into numbers, so you can add, compare and chart them. Load it with `include "quantity";`. It has `quantity`, `millicores`, `bytes`, `sum_quantities`, `utilization_pct` and `provisioning_verdict`. A value it can't read becomes `null`, never `0`.
 
-For example, this filter sums the CPU requests of a namespace's pods in millicores:
+This RESTAction sums what the games' pods request, and reports the worst health among them:
 
-```yaml
-- name: pods
-  path: /api/v1/namespaces/demo-system/pods
-  filter: >-
-    include "quantity";
-    [.pods.items[].spec.containers[].resources.requests.cpu // empty] | map(millicores) | add
+```sh
+kubectl apply -f - <<'EOF'
+apiVersion: templates.krateo.io/v1
+kind: RESTAction
+metadata:
+  name: game-pods
+  namespace: demo-system
+spec:
+  api:
+  - name: pods
+    path: /api/v1/namespaces/demo-system/pods?labelSelector=app.kubernetes.io/name=golden-path
+    filter: >-
+      include "quantity";
+      include "health";
+      {
+        cpuMillicores: ([.pods.items[].spec.containers[].resources.requests.cpu // empty] | map(millicores) | add),
+        memoryBytes: ([.pods.items[].spec.containers[].resources.requests.memory // empty] | map(bytes) | add),
+        health: ([.pods.items[].status.phase | normalize_health] | worst_health)
+      }
+EOF
+./restaction.sh game-pods
 ```
+
+```
+HTTP/1.1 200 OK
+X-Snowplow-Stage-Outcomes: []
+{
+  "pods": {
+    "cpuMillicores": 20,
+    "health": "OK",
+    "memoryBytes": 33554432
+  }
+}
+```
+
+Each game's pod requests `10m` of CPU and `16Mi` of memory, so two games make `20` millicores and `33554432` bytes. `normalize_health` turns each pod's phase, `Running`, into `OK`.
 
 ## What gets cached
 
 Snowplow keeps the answers of RESTActions in a cache and keeps them up to date. When a Kubernetes object that a RESTAction read changes, snowplow runs the RESTAction again in the background, and open portal pages fetch the new answer. Pages load fast, and you don't need to tune anything for most RESTActions.
 
+To see it, read a ConfigMap, change it, and read it again:
+
+```sh
+kubectl -n demo-system create configmap message --from-literal=text=hello
+kubectl apply -f - <<'EOF'
+apiVersion: templates.krateo.io/v1
+kind: RESTAction
+metadata:
+  name: message
+  namespace: demo-system
+spec:
+  api:
+  - name: message
+    path: /api/v1/namespaces/demo-system/configmaps/message
+    filter: '.message.data.text'
+EOF
+./restaction.sh message
+kubectl -n demo-system patch configmap message -p '{"data":{"text":"goodbye"}}'
+./restaction.sh message
+```
+
+The first call returns `"message": "hello"`, the second `"message": "goodbye"`: the cached answer changed with the ConfigMap.
+
 Some answers are never cached, so each call runs the RESTAction again:
 
-- **A RESTAction with a write stage.** Writes run only when someone calls; see [Read stages and write stages](../write-a-restaction.md#read-stages-and-write-stages).
 - **An answer that used an external API.** Snowplow can't know when another system's data changes.
 - **An error answer.**
 
-A widget can allow its external data to be cached for a short time, with the annotation `krateo.io/external-cache-ttl-seconds`. The value is a number of seconds, at most 120. It applies only when every external call of the widget's RESTAction used an endpoint with its own credentials, not `exportJwt`, so that the answer is the same for everyone. Use it for data that changes slowly, such as a list of versions:
+[httpbin.org](https://httpbin.org)'s `/uuid` returns a new random ID on each call, which makes the difference visible:
 
-```yaml
+```sh
+kubectl -n demo-system create secret generic httpbin-public --from-literal=server-url=https://httpbin.org
+kubectl apply -f - <<'EOF'
+apiVersion: templates.krateo.io/v1
+kind: RESTAction
 metadata:
+  name: uuid
+  namespace: demo-system
+spec:
+  api:
+  - name: uuid
+    path: /uuid
+    endpointRef:
+      name: httpbin-public
+      namespace: demo-system
+    filter: '.uuid.uuid'
+EOF
+./restaction.sh uuid
+./restaction.sh uuid
+```
+
+Each call returns another ID, such as `"uuid": "3ec6dcbd-1751-4f64-9feb-e246e62030c9"` and then `"uuid": "3398ee9e-58be-4413-9ba9-ed36ddc0b205"`.
+
+A widget can allow its external data to be cached for a short time, with the annotation `krateo.io/external-cache-ttl-seconds`. The value is a number of seconds, at most 120. It applies only when every external call of the widget's RESTAction used an endpoint with its own credentials, not `exportJwt`, so that the answer doesn't depend on who asked. Use it for data that changes slowly, such as a list of versions. This widget shows the ID from `uuid`, and keeps it for a minute:
+
+```sh
+kubectl apply -f - <<'EOF'
+apiVersion: widgets.templates.krateo.io/v1beta1
+kind: Paragraph
+metadata:
+  name: uuid
+  namespace: demo-system
   annotations:
     krateo.io/external-cache-ttl-seconds: "60"
+spec:
+  apiRef:
+    name: uuid
+    namespace: demo-system
+  widgetData:
+    text: ""
+  widgetDataTemplate:
+  - forPath: text
+    expression: ${ .uuid }
+EOF
+./restaction.sh paragraphs/uuid
+./restaction.sh paragraphs/uuid
 ```
+
+Both calls return the same ID for a minute. The cache follows the RBAC binding that gives the caller access, as [Caching and identity](./useraccessfilter-access-and-identitycontext.md#caching-and-identity) explains, so `./restaction.sh paragraphs/uuid viewer` gets an ID of its own.
 
 How the cache works is described in [How snowplow serves the portal](../../07-under-the-hood/how-snowplow-serves-the-portal.md).
 

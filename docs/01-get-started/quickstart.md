@@ -10,7 +10,7 @@ import TabItem from '@theme/TabItem';
 
 In about 15 minutes you create a Kubernetes cluster on your own machine and install Krateo on it. Then you use Krateo the way a company does. As the platform team, you publish a Helm chart as a service. As a developer, you order one.
 
-The service is [The Golden Path](https://github.com/krateo-platformops/golden-path): a small game about cloud platforms that runs in the browser. What you enter in the order, such as your company's name, appears in the game.
+The service is [The Golden Path](https://github.com/krateo-platformops/golden-path): a small game, with a story from real life, that runs in the browser. What you enter in the order, such as your company's name, appears in the game.
 
 ## Before you begin
 
@@ -98,7 +98,7 @@ The game isn't listed in the Marketplace, so open its install page directly:
 
 1. Open [http://localhost:31000/marketplace/golden-path/install](http://localhost:31000/marketplace/golden-path/install).
 2. Leave **Name** as `golden-path`. In **Namespace**, select `demo-system`.
-3. Open the **Chart source** section. In **Chart URL**, enter `oci://ghcr.io/krateo-platformops/charts`, and in **Chart version**, enter `1.0.0`. Leave **Chart name** as `golden-path`: Krateo adds it to the URL.
+3. Open the **Chart source** section. In **Chart URL**, enter `oci://ghcr.io/krateo-platformops/charts`, and in **Chart version**, enter `1.2.0`. Leave **Chart name** as `golden-path`: Krateo adds it to the URL.
 4. Select **Install blueprint**. The portal shows the exact resource it's about to create. Select **Confirm create**.
 
 The portal opens the page of the golden-path blueprint. Within a minute the blueprint is **Ready**. If the page still says that it's getting ready, reload it.
@@ -118,7 +118,7 @@ metadata:
 spec:
   chart:
     url: oci://ghcr.io/krateo-platformops/charts/golden-path
-    version: "1.0.0"
+    version: "1.2.0"
 EOF
 ```
 
@@ -131,7 +131,7 @@ kubectl wait compositiondefinition/golden-path -n demo-system --for=condition=Re
 Krateo now serves the new kind. See the values it accepts:
 
 ```sh
-kubectl explain goldenpaths.spec --api-version=composition.krateo.io/v1-0-0
+kubectl explain goldenpaths.spec --api-version=composition.krateo.io/v1-2-0
 ```
 
 </TabItem>
@@ -167,7 +167,7 @@ Create a GoldenPath:
 
 ```sh
 kubectl apply -f - <<'EOF'
-apiVersion: composition.krateo.io/v1-0-0
+apiVersion: composition.krateo.io/v1-2-0
 kind: GoldenPath
 metadata:
   name: my-game
@@ -198,9 +198,9 @@ GAME=$(kubectl -n demo-system get svc -l krateo.io/composition-name=my-game -o n
 kubectl -n demo-system port-forward $GAME 8080:80 > /dev/null &
 ```
 
-Open [http://localhost:8080](http://localhost:8080). The first screen shows what you ordered. A colleague needs a web shop before the holidays, and you take the request up through the office building, one approval on each floor.
+Open [http://localhost:8080](http://localhost:8080). The first screen shows what you ordered. Then the story begins: Dana, a developer, has built an application with a front end, an API and a database. You are the platform engineer who gets it into production before the change freeze, with one approval on each floor.
 
-![The lobby in the game, with the company name Acme on the wall, and the days left and the approvals at the top](./img/quickstart-game.png)
+![The first floor in the game, with the company name Acme on the wall, and the days left and the approvals at the top](./img/quickstart-game.png)
 
 A full game takes about 10 minutes. The browser saves your progress, so you can go on here and play later.
 

@@ -112,7 +112,8 @@ areas:
     summary: >-
       Sign-in goes through one identity provider, with single sign-on across the portal and the services
       a tenant uses. Access follows groups and roles, and sensitive actions can require a stronger sign-in.
-      Joiner, mover and leaver changes are applied automatically.
+      When an administrator marks a person as having left, the platform disables their account, so they can
+      no longer sign in.
     components: >-
       authn (with authn-crds), identity-lifecycle (with identity-lifecycle-crds), frontend, and the Keycloak
       charts keycloak-operator, keycloak, krateo-keycloak-realm, keycloak-config-kog and keycloak-provider-kog.
@@ -141,8 +142,10 @@ areas:
     title: Audit and compliance
     summary: >-
       Audit records come from the platform services and can be queried and exported. With the audit seal
-      switched on, a later change to a stored record shows up in the check. Secrets come from an external
-      secret manager.
+      switched on, the platform keeps a second copy of the audit records and seals it at short intervals. If a
+      sealed record in that copy is changed or deleted later, the check shows it. The Audit page reads the
+      original records, not the sealed copy. The seal doesn't protect against someone who has full control of
+      the database. Secrets come from an external secret manager.
     components: krateo-audit-worm, audit-page, external-secrets (upstream).
     page: Security, audit and compliance
     pageSlug: security-audit-and-compliance

@@ -1,6 +1,6 @@
 ---
 title: Security, audit and compliance
-description: Audit records come from the platform services and are kept in a write-once store that can be queried and exported.
+description: Audit records come from the platform services and can be queried and exported. With the audit seal switched on, a later change to a stored record shows up in the check.
 sidebar_position: 5
 type: explanation
 status: draft
@@ -11,7 +11,7 @@ capability: '4.4'
 This page is an outline. It isn't written yet.
 :::
 
-Audit records come from the platform services and are kept in a write-once store that can be queried and exported. Secrets come from an external secret manager.
+Audit records come from the platform services and can be queried and exported. With the audit seal switched on, a later change to a stored record shows up in the check. Secrets come from an external secret manager.
 
 ## Components
 

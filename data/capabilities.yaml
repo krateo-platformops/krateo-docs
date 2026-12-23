@@ -140,8 +140,9 @@ areas:
   - id: '4.4'
     title: Audit and compliance
     summary: >-
-      Audit records come from the platform services and are kept in a write-once store that can be queried
-      and exported. Secrets come from an external secret manager.
+      Audit records come from the platform services and can be queried and exported. With the audit seal
+      switched on, a later change to a stored record shows up in the check. Secrets come from an external
+      secret manager.
     components: krateo-audit-worm, audit-page, external-secrets (upstream).
     page: Security, audit and compliance
     pageSlug: security-audit-and-compliance

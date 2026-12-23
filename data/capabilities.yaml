@@ -110,10 +110,9 @@ areas:
   - id: '4.1'
     title: Identity and single sign-on
     summary: >-
-      Sign-in goes through one identity provider, with single sign-on across the portal and the services a
-      tenant uses. Access follows groups and roles, and sensitive actions can require a stronger sign-in. When
-      an administrator marks a person as having left, the platform disables their account and ends their
-      sessions.
+      Sign-in goes through one identity provider, with single sign-on across the portal and the services
+      a tenant uses. Access follows groups and roles, and sensitive actions can require a stronger sign-in.
+      Joiner, mover and leaver changes are applied automatically.
     components: >-
       authn (with authn-crds), identity-lifecycle (with identity-lifecycle-crds), frontend, and the Keycloak
       charts keycloak-operator, keycloak, krateo-keycloak-realm, keycloak-config-kog and keycloak-provider-kog.

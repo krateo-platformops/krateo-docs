@@ -172,7 +172,7 @@ Now you are the developer. Every setting has a default, so you change only what 
    ![The Blueprints page, filtered to the blueprints added by your team, with the golden-path card](./img/quickstart-blueprints.png)
 
 2. On its card, select **Create**.
-3. In **Name**, enter `my-game`. Leave **Composition namespace** as `demo-system`.
+3. In **Name**, enter `my-game`. In **Composition namespace**, select `demo-system`.
 4. Under **Company**, enter your company's name. Under **Office**, choose a pet.
 
    ![The order form, with the name my-game, a company name and an office pet](./img/quickstart-form.png)

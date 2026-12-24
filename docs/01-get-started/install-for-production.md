@@ -15,8 +15,6 @@ The [quickstart](./quickstart.md) runs Krateo on your own machine. This page ins
 - **Kubernetes 1.36 or later.** Krateo relies on `MutatingAdmissionPolicy`, which is generally available from 1.36.
 - **Helm 3.8 or later.**
 - **A default StorageClass.** The observability stack keeps its data on persistent volumes.
-- **Enough CPU and memory to reserve.** The default install of 0.3.1015, the portal and the observability stack without agents, reserves about 7 CPUs and 15 GiB of memory, measured on a test cluster with four nodes. One node with 4 CPUs isn't enough. Krateo uses less than it reserves while nobody works with it, but Kubernetes only starts what it can reserve.
-- **About 32 GB of volumes.** They are four volumes on the default StorageClass, each written from one node.
 - **What your exposure needs**, from the next step: a load balancer controller, which managed clusters have, or the Gateway API and a Gateway controller.
 
 ## Choose exposure

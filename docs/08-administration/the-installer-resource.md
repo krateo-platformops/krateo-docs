@@ -48,7 +48,7 @@ kubectl get compositions -n krateo-system \
 
 This is why the tools you use for your own services also work for Krateo itself: events, conditions, `kubectl describe`.
 
-The version of the installer chart is part of the resource's API version. Chart 0.3.1015 serves `composition.krateo.io/v0-3-1015`. An upgrade changes it, so don't write the API version into scripts. `kubectl get installers` finds the right one.
+The version of the installer chart is part of the resource's API version. Chart 0.3.1031 serves `composition.krateo.io/v0-3-1031`. An upgrade changes it, so don't write the API version into scripts. `kubectl get installers` finds the right one.
 
 ## Read its state
 

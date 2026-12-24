@@ -197,7 +197,7 @@ components:
     capability: security
     summary: "Declares a complete Keycloak realm for the platform: the realm, its groups and the portal's client."
     pin: krateo-keycloak-realm
-    charts: [krateo-keycloak-realm]
+    charts: [krateo-keycloak-realm, keycloak-upstream-realm]
   - id: identity-lifecycle
     title: identity-lifecycle
     repo: krateo-platformops/identity-lifecycle

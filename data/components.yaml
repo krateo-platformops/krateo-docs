@@ -224,7 +224,7 @@ components:
     dependsOn: [installer, snowplow]
     pin: krateo-observability
     tagPattern: ["{pin}-{v}", "{v}"]
-    charts: [krateo-observability, otel-collector-deployment, otel-collector-daemonset, otel-collector-tailsampling, otel-collector-gateway, otel-collector-export, krateo-slo-rollup, krateo-portal-rollup, krateo-sse-proxy, krateo-audit-worm, clickhouse-operator, mongodb-operator]
+    charts: [krateo-observability, otel-collector-deployment, otel-collector-daemonset, otel-collector-tailsampling, otel-collector-gateway, otel-collector-export, krateo-slo-rollup, krateo-portal-rollup, krateo-sse-proxy, krateo-audit-worm, krateo-certificate-probe, krateo-postgres-backup-check, clickhouse-operator, mongodb-operator]
     alsoIn: [security]
   - id: incident-provider
     title: incident-provider

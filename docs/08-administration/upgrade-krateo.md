@@ -1,20 +1,101 @@
 ---
 title: Upgrade Krateo
-description: 'Outline: Before you upgrade, helm upgrade with live values, Rollback floors.'
+description: Move a running platform to a newer installer version, check that it arrived, and go back if you have to.
 sidebar_position: 9
 type: how-to
-status: draft
 ---
-
-:::info[Draft]
-This page is an outline. It isn't written yet.
-:::
 
 This page upgrades one installer release to the next. To move from Krateo 3, see [Migrate from Krateo 3](../09-migrate/index.md).
 
+During an upgrade, the services that your teams ordered keep running. The portal and sign-in restart when their version changes, so tell your users that they may be unavailable for some minutes.
+
 ## Before you upgrade
 
-## helm upgrade with live values
+1. Find out which version you run:
 
-## Rollback floors
+   ```sh
+   helm list -n krateo-system
+   ```
+
+   The column `CHART` shows it, for example `installer-0.3.1014`.
+
+2. Read what changes. The [releases of the installer](https://github.com/krateo-platformops/installer/releases) list it, and each component has its own notes in the [component catalog](/components).
+
+3. Have your values file ready. It must be the one your platform runs with, including `bootstrap.coreProvider.enabled: true` from the installation. To see what was applied last, run `helm get values installer -n krateo-system`.
+
+4. Check that the platform is healthy now. Repair what isn't `True` before you upgrade, or you won't know later what caused it:
+
+   ```sh
+   kubectl get compositions -n krateo-system \
+     -o custom-columns='NAME:.metadata.name,READY:.status.conditions[?(@.type=="Ready")].status,REASON:.status.conditions[?(@.type=="Ready")].reason'
+   ```
+
+   `Unknown` with the reason `ZeroEvidence` is fine. It means that the component contains nothing to check.
+
+5. If you can, upgrade a test platform first.
+
+## Upgrade
+
+```sh
+helm upgrade installer oci://ghcr.io/krateo-platformops/charts/installer \
+  --version <new version> --namespace krateo-system -f krateo-values.yaml
+```
+
+Always pass your values file, and don't use `--reuse-values`: it would bring back older settings.
+
+Helm returns after a few minutes. The components move to their new versions after that, one after another.
+
+## Check the result
+
+1. The `Installer` resource is served in the new version:
+
+   ```sh
+   kubectl get crd installers.composition.krateo.io -o jsonpath='{.spec.versions[?(@.served)].name}'
+   ```
+
+2. No component is withheld, and all are ready. The summary must say `withheld=0`:
+
+   ```sh
+   kubectl get configmap krateo-withheld-report -n krateo-system -o jsonpath='{.data.summary}{"\n"}'
+   kubectl get compositions -n krateo-system \
+     -o custom-columns='NAME:.metadata.name,READY:.status.conditions[?(@.type=="Ready")].status,REASON:.status.conditions[?(@.type=="Ready")].reason'
+   ```
+
+3. Sign in to the portal and open a page that your teams use.
+
+## Go back to the previous version
+
+Run the same upgrade with the older version number:
+
+```sh
+helm upgrade installer oci://ghcr.io/krateo-platformops/charts/installer \
+  --version <previous version> --namespace krateo-system -f krateo-values.yaml
+```
+
+**Don't use `helm rollback`.** It reports success, but it doesn't change the `Installer` resource, so the platform stays on the new version.
+
+### Go back past a release that added a component
+
+If a newer release added a component, going back past it takes two steps. If you go back directly, the installer refuses, names the component, and changes nothing.
+
+| Component added in | Go back through |
+|---|---|
+| 0.3.1014 | 0.3.1013 |
+| 0.3.1025 | 0.3.1024 |
+
+{/* installer sends one line for every later release that adds a component. Valid from 0.3.1013 on, not before. */}
+
+1. If you had switched the new component on, save what you need from it and switch its feature off. The first step removes the component with its data.
+2. Go back to the version in the right column, and wait until everything is ready.
+3. Go on to the older version.
+
+Don't restart pods or nodes while the platform goes back.
+
+### Limits
+
+Going back has limits:
+
+- **Not every version can go back to every older one.** If a newer release changed how a component stores its resources, an older version may not be able to read or delete them. The component's upgrade notes say so.
+- **Go back soon, and one release at a time.** The further apart the versions are, the more has changed.
+- **Data isn't turned back.** What components wrote since the upgrade stays as it is.
 

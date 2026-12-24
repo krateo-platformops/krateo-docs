@@ -5,7 +5,9 @@ sidebar_position: 8
 type: how-to
 ---
 
-This guide goes through one incident from start to end, with a small application that has a problem. You need an account in the group `admins`, and `kubectl` with administrator rights on the cluster. [Alerts and incidents](./alerts-and-incidents.md) explains the terms.
+This guide goes through one incident from start to end, with a small application that has a problem. You need an account in the group `admins`, and `kubectl` with administrator rights on the cluster.
+
+An **alert** is a rule, such as "at least 5 failed payments within a minute". An **incident** is one occurrence of the problem, from the moment it was noticed until it's closed.
 
 ## 1. Start an application with a problem
 
@@ -124,4 +126,4 @@ kubectl delete namespace shop
 ## Next steps
 
 - [Troubleshoot by Ready reason](./troubleshoot-by-ready-reason.md)
-- [Alerts and incidents](./alerts-and-incidents.md)
+- [Observability data model](./observability-data-model.md)

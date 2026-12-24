@@ -178,7 +178,7 @@ areas:
       Database backups can be copied to a second location that refuses overwrites and deletes. A weekly
       check restores the identity database backup into a throwaway cluster to prove it works.
     components: >-
-      backup-copy (the write-once copier), restore-check (the weekly restore test), cloudnative-pg and
+      backup-copy (copies backups to a second storage), restore-check (the weekly restore test), cloudnative-pg and
       plugin-barman-cloud (upstream).
     page: Backup and disaster recovery
     pageSlug: backup-and-disaster-recovery

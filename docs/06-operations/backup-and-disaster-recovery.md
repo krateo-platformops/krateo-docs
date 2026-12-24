@@ -15,7 +15,7 @@ Database backups can be copied to a second location that refuses overwrites and 
 
 ## Components
 
-- [backup-copy](/components/tenancy/selfservice-blueprint): the write-once copier
+- [backup-copy](/components/tenancy/selfservice-blueprint): copies backups to a second storage
 - [cloudnative-pg](https://cloudnative-pg.io/documentation/)
 - [plugin-barman-cloud](https://cloudnative-pg.io/documentation/): upstream
 

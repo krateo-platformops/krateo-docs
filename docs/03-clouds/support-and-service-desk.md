@@ -17,5 +17,5 @@ Tickets are raised from inside the portal with the context of the composition, a
 
 - [zendesk-kog](/components/clouds/zendesk)
 - [zendesk-organisations](/components/clouds/zendesk): charts of zendesk-provider-kog
-- [service-desk-page](/components/self-service/portal)
-- [frontend](/components/self-service/frontend)
+- [service-desk-page](/components/build/portal)
+- [frontend](/components/build/frontend)

@@ -1,0 +1,9 @@
+{
+  "label": "Build your platform",
+  "position": 2,
+  "link": {
+    "type": "doc",
+    "id": "build/index"
+  },
+  "collapsed": true
+}

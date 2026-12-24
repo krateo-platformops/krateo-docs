@@ -16,5 +16,5 @@ Audit records come from the platform services and can be queried and exported. W
 ## Components
 
 - [krateo-audit-worm](/components/operations/observability)
-- [audit-page](/components/self-service/portal)
+- [audit-page](/components/build/portal)
 - [external-secrets](https://external-secrets.io/): upstream

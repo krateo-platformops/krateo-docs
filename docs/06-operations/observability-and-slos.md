@@ -27,4 +27,4 @@ Metrics, logs and traces are collected centrally. Service-level objectives are m
 - [clickhouse-operator](/components/operations/observability)
 - [mongodb-operator](/components/operations/observability): upstream operators
 - [provider-runtime](/components/clouds/provider-runtime)
-- [frontend](/components/self-service/frontend): observability-page
+- [frontend](/components/build/frontend): observability-page

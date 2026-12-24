@@ -17,5 +17,5 @@ Alerts are grouped into incidents with a status history, so operators see one re
 
 - [alert-provider](/components/operations/alert-provider)
 - [incident-provider](/components/operations/incident-provider): with their -crds charts
-- [alerts-page](/components/self-service/portal)
-- [incidents-page](/components/self-service/portal)
+- [alerts-page](/components/build/portal)
+- [incidents-page](/components/build/portal)

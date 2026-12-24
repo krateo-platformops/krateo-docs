@@ -22,5 +22,5 @@ Each customer is onboarded as a tenant with its own namespace, quota and view of
 - [user-layouts](/components/tenancy/selfservice-blueprint): charts in krateo-selfservice-blueprint
 - [trial-reaper](/components/tenancy/selfservice-blueprint): trial tenants expire on schedule
 - announcements: platform notices in the portal
-- [frontend](/components/self-service/frontend)
-- [snowplow](/components/self-service/snowplow)
+- [frontend](/components/build/frontend)
+- [snowplow](/components/build/snowplow)

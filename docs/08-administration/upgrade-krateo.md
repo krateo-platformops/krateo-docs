@@ -17,7 +17,7 @@ During an upgrade, the services that your teams ordered keep running. The portal
    helm list -n krateo-system
    ```
 
-   The column `CHART` shows it, for example `installer-0.3.1014`.
+   The column `CHART` shows it, for example `installer-0.3.1031`.
 
 2. Read what changes. The [releases of the installer](https://github.com/krateo-platformops/installer/releases) list it, and each component has its own notes in the [component catalog](/components).
 
@@ -96,6 +96,7 @@ Don't restart pods or nodes while the platform goes back.
 Going back has limits:
 
 - **Not every version can go back to every older one.** If a newer release changed how a component stores its resources, an older version may not be able to read or delete them. The component's upgrade notes say so.
+- **The Keycloak provider doesn't go back below 0.28.1.** It arrives with 0.3.1030, if you use Krateo's Keycloak integration. An older release is still accepted, but this component stays at 0.28.1 and isn't reported as ready until the next upgrade. In our test, sign-in went on working.
 - **Go back soon, and one release at a time.** The further apart the versions are, the more has changed.
 - **Data isn't turned back.** What components wrote since the upgrade stays as it is.
 

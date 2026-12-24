@@ -24,11 +24,22 @@ You need:
 
 ## Create the cluster
 
-Krateo needs Kubernetes 1.36 or later. Create a kind cluster that runs it:
+Krateo needs Kubernetes 1.36 or later. Create a kind cluster that runs it, with three workers:
 
 ```sh
-kind create cluster --name krateo --image kindest/node:v1.36.1
+cat > kind.yaml <<'EOF'
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+  - role: worker
+  - role: worker
+  - role: worker
+EOF
+kind create cluster --name krateo --image kindest/node:v1.36.1 --config kind.yaml
 ```
+
+Keep the three workers, also on a small machine. Krateo's components reserve more CPU than they use, and kind counts your machine's CPUs once for each node. With a single node, some components may never start.
 
 ## Install Krateo
 
@@ -59,14 +70,26 @@ Install the installer chart. It installs the rest of Krateo:
 
 ## Wait for Krateo to be ready
 
-The installer installs Krateo's components one after another. Wait until it and every component report `Ready`. This takes about 10 minutes:
+The installer installs Krateo's components one after another, and lists the ones that are still to come in a report. Wait until none is left, and then until every component is `Ready`. This takes about 10 minutes:
+
+{/* Keep all three commands and their order. `kubectl wait --all` only knows the objects that exist when it starts, and the Installer
+can be Ready before later components exist (seen with 0.3.1015 in 3 of 5 installs). `withheld=0` has to come first. */}
 
 ```sh
+until kubectl get configmap krateo-withheld-report -n krateo-system \
+  -o jsonpath='{.data.summary}' 2>/dev/null | grep -q ' withheld=0 '; do sleep 5; done
 kubectl wait installers --all -n krateo-system --for=condition=Ready --timeout=15m
-kubectl wait compositiondefinitions --all -n krateo-system --for=condition=Ready --timeout=20m
+kubectl wait compositions --all -n krateo-system --for=condition=Ready --timeout=15m
 ```
 
-Both commands print `condition met` for each resource. If one times out, `kubectl get pods -n krateo-system` shows what is still starting.
+Run all the commands, in this order. The installer can report `Ready` too early, while components are still missing, so waiting for that alone isn't enough. The first command prints nothing until it's done. The others print `condition met` for each resource.
+
+If you're still waiting after 20 minutes, press Ctrl+C. The report says which components are missing and why, and the list of pods shows what is still starting:
+
+```sh
+kubectl get configmap krateo-withheld-report -n krateo-system -o yaml
+kubectl get pods -n krateo-system
+```
 
 ## Open the portal
 

@@ -9,6 +9,7 @@ Sign-in, access requests, reviews, break-glass and audit, with Kubernetes RBAC a
 
 ## In this section
 
+- [Add people and groups](./add-people-and-groups.md)
 - [Identity, single sign-on and roles](./identity-single-sign-on-and-roles.md)
 - [Time-bound and break-glass access](./time-bound-and-break-glass-access.md)
 - [Governance, policy and access reviews](./governance-policy-and-access-reviews.md)

@@ -176,4 +176,6 @@ kubectl --context hub delete compositiondefinition golden-path -n spoke-apps
 kubectl --context hub delete kubernetestarget spoke -n spoke-apps
 ```
 
+Delete every composition of this blueprint, not only this one: with this setting, Krateo removes nothing by itself, neither on the hub nor on the spoke.
+
 Use this only if the cluster is really gone. Otherwise the application goes on running there, and nobody manages it any more.

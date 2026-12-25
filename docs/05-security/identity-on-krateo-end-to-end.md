@@ -112,9 +112,9 @@ Keep them reachable only from your own network: block the path `/admin` for ever
 
 The address is `https://keycloak.example.com/admin`. Sign in there with the administrator's account from step 3, for example to change a password. Its name and password are in the Secret `keycloak-bootstrap-admin`.
 
-The groups, the client and the settings that come from your values file are set back if you change them here. Everything else stays as you leave it.
+Krateo sets the client and the settings from your values file back if you change them here. Everything else stays as you leave it.
 
-Don't delete a group or the realm here. Krateo creates it again, but without its people.
+Don't delete a group or the realm here. With a group, its people lose their membership. With the realm, all accounts are lost.
 
 ## Next steps
 

@@ -1,7 +1,7 @@
 ---
 title: Install for production
 description: 'Install Krateo on a production cluster, and choose how browsers reach the portal: cloud load balancers, node ports or a Gateway.'
-sidebar_position: 5
+sidebar_position: 6
 type: how-to
 ---
 
@@ -15,6 +15,7 @@ The [quickstart](./quickstart.md) runs Krateo on your own machine. This page ins
 - **Kubernetes 1.36 or later.** Krateo relies on `MutatingAdmissionPolicy`, which is generally available from 1.36.
 - **Helm 3.8 or later.**
 - **A default StorageClass.** The observability stack keeps its data on persistent volumes.
+- **Enough room.** In our test, four nodes with 4 CPUs and 16 GiB each were enough for 50 people and 400 compositions. [What Krateo needs from your infrastructure](./what-krateo-needs-from-your-infrastructure.md#size) says what exactly we tested, and what we didn't.
 - **What your exposure needs**, from the next step: a load balancer controller, which managed clusters have, or the Gateway API and a Gateway controller.
 
 ## Choose exposure

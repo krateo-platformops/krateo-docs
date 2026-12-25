@@ -5,32 +5,39 @@ sidebar_position: 1.2
 type: explanation
 ---
 
-Krateo doesn't have a rights system of its own. Kubernetes decides who may do what, in the portal as well as with `kubectl`. So you manage rights in one place, with roles and role bindings.
+Krateo doesn't have a rights system of its own. It uses Kubernetes' roles, in the portal as well as with `kubectl`. So you manage rights in one place, with roles and role bindings.
 
 ```mermaid
 flowchart LR
-  P[Person] -->|signs in| A[authn]
-  A -->|name and groups| K
-  P --> F[Portal] -->|as this person| K[Kubernetes API]
-  P --> C[kubectl] -->|as this person| K
+  P[Person] --> F[Portal]
+  P --> C[kubectl]
+  F -->|changes: as this person| K[Kubernetes API]
+  F -->|reading: from the portal's copy, checked against this person's roles| M[Copy in memory]
+  F -.->|shared technical login| O[Logs, metrics, costs]
+  C -->|as this person| K
   B[Blueprint controller] -->|as itself| K
-  K --> R[Roles and policies decide]
 ```
 
 ## People
 
 At sign-in, Krateo finds out who somebody is and which groups they belong to. It then requests a short-lived certificate for them from Kubernetes. From then on, Kubernetes knows the person by name and by group.
 
-The portal shows and changes only what the person who is signed in may see and change. If Kubernetes refuses something to a person, the portal can't show or do it for them either. This has two consequences:
+The portal uses the same roles, in three ways:
 
-- **Hiding a page isn't protection, and showing one isn't permission.** Only the roles count.
-- **A right given for the portal also works with `kubectl`,** and the other way round.
+- **Changes** go to Kubernetes as the person who is signed in. Kubernetes decides whether they're allowed.
+- **What a person sees of Kubernetes** comes from a copy that the portal keeps in memory. Each person gets only what their roles and the page's own check allow.
+- **Data from other systems,** such as logs, metrics or costs, is read with a shared technical login. Kubernetes has no roles for it, so the page itself limits what each person sees.
+
+This has two consequences:
+
+- **Hiding a page isn't protection, and showing one isn't permission.** For Kubernetes objects, only the roles count.
+- **A right given for the portal is an ordinary Kubernetes right.** It also applies with `kubectl` if the person has access to the cluster, and the other way round.
 
 [Identity, single sign-on and roles](./identity-single-sign-on-and-roles.md) explains where groups come from.
 
 ## Controllers
 
-When somebody orders a service, they need only the right to create the order. The blueprint's controller creates everything behind it, with rights of its own. Krateo works out these rights from the blueprint's chart, so nobody has to write them by hand.
+When somebody orders a service, they need only the right to create the order. The blueprint's controller creates everything behind it, with rights of its own. Krateo works out most of these rights from the blueprint's chart, so nobody has to write them by hand.
 
 That's what makes self-service possible: a developer can order a database without the right to create its volumes, Secrets and network rules. It also means that a blueprint can do more than the person who orders it. So treat these two rights with care:
 

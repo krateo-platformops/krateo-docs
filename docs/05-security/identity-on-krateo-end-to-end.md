@@ -100,7 +100,7 @@ What Ada sees depends on the group `devs`. To open the portal for it, and to let
 
 ## Add more people
 
-Repeat step 3 for each person. The groups `admins`, `devs`, `sre` and `tenants` exist already. By default, people in `tenants` alone can't sign in to the portal.
+Repeat step 3 for each person. These accounts live only in Keycloak's database, not in your values file. The groups `admins`, `devs`, `sre` and `tenants` exist already. By default, people in `tenants` alone can't sign in to the portal.
 
 :::warning
 The group `admins` has full rights on the platform. Give it to as few people as possible.
@@ -108,11 +108,13 @@ The group `admins` has full rights on the platform. Give it to as few people as 
 
 ## Keycloak's own administration pages
 
-They are at `https://keycloak.example.com/admin`. Sign in there with the administrator's account from step 3, for example to change a password or to disable an account. Its name and password are in the Secret `keycloak-bootstrap-admin`.
+Keep them reachable only from your own network: block the path `/admin` for everyone else in front of your Gateway.
 
-Everybody who can reach this address sees the administrators' sign-in page. If only your own network should reach it, block the path `/admin` for others in front of your Gateway.
+The address is `https://keycloak.example.com/admin`. Sign in there with the administrator's account from step 3, for example to change a password. Its name and password are in the Secret `keycloak-bootstrap-admin`.
 
-The groups, the client and the settings of the realm come from your values file. Krateo sets them back if you change them here.
+The groups, the client and the settings that come from your values file are set back if you change them here. Everything else stays as you leave it.
+
+Don't delete a group or the realm here. Krateo creates it again, but without its people.
 
 ## Next steps
 

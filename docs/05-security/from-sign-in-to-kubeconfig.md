@@ -98,7 +98,7 @@ This download works only for local accounts. If your people sign in with an iden
 
 ## What administrators should know
 
-- **Protect the Secrets in `krateo-system`.** They contain the certificates of the people who are signed in. Whoever can read them can act as these people. So give nobody except administrators the right to read Secrets there.
+- **Restrict who may read Secrets in `krateo-system`.** They hold the certificates of the people who are signed in. Give this right only to administrators.
 - **Change how long a sign-in lasts** with `AUTHN_KUBECONFIG_CRT_EXPIRES_IN`, in your values file. The shortest time that Kubernetes issues is 10 minutes:
 
 ```yaml

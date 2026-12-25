@@ -26,7 +26,7 @@ flowchart LR
 | Your identity provider | Organizations that already manage their people somewhere | [Sign in with your identity provider](./sign-in-with-your-identity-provider.md) |
 | Krateo's own Keycloak | Organizations without an identity provider | [Run Krateo's own Keycloak](./identity-on-krateo-end-to-end.md) |
 
-You can use several at the same time. The sign-in page then shows a button for each provider. Every user name belongs to one account only.
+You can use several at the same time. The sign-in page then shows a button for each provider.
 
 ## How groups become roles
 

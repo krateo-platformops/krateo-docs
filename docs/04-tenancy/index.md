@@ -5,16 +5,16 @@ sidebar_position: 1
 sidebar_label: Overview
 ---
 
-One hub manages remote clusters; each tenant gets its own isolated Krateo.
+Share one platform between teams and customers, or give each of them a cluster of their own.
 
 ## In this section
 
-- [Tenants and isolation](./tenants-and-isolation.md)
-- [Child platforms](./child-platforms.md)
-- [Hub and spoke clusters](./hub-and-spoke-clusters.md)
 - [Tenancy model](./tenancy-model.md)
-- [Run compositions on another cluster](./run-compositions-on-another-cluster.md)
+- [Tenants and isolation](./tenants-and-isolation.md)
 - [Onboard a tenant](./onboard-a-tenant.md)
+- [Hub and spoke clusters](./hub-and-spoke-clusters.md)
+- [Run compositions on another cluster](./run-compositions-on-another-cluster.md)
+- [Child platforms](./child-platforms.md)
 
 ## Components
 

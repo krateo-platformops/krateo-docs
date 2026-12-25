@@ -24,7 +24,7 @@ sequenceDiagram
 
 ## Two credentials, one identity
 
-`authn` first checks who somebody is. How it does that depends on the kind of sign-in:
+`authn` first checks who somebody is. How it does that depends on the kind of sign-in. These are the usual ones:
 
 | Kind | Who checks the password | Where the groups come from |
 |---|---|---|
@@ -108,7 +108,7 @@ componentValues:
       AUTHN_KUBECONFIG_CRT_EXPIRES_IN: 8h
 ```
 
-- **Your cluster must sign client certificates.** Kubernetes has a built-in signer for this, `kubernetes.io/kube-apiserver-client`. A few managed clusters switch it off, and there nobody can sign in to Krateo.
+- **Your cluster must sign client certificates.** Kubernetes has a built-in signer for this, `kubernetes.io/kube-apiserver-client`.
 
 ## Next steps
 

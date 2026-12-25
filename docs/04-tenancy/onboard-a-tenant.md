@@ -66,14 +66,14 @@ If the file already has one of these keys, for example `valuesOwnedFeatures`, ad
 
 | Setting | What it does |
 | --- | --- |
-| `authn.exactUsernames` | Marks each sign-in with the exact user name. Without it, nobody gets a namespace. |
+| `authn.exactUsernames` | Tenant onboarding needs the exact user name of each sign-in, so switch this on. |
 | `tenantRole.compositionResources` | The kinds that tenants can order, in the plural. Everything else is refused. |
 | `role.rules` | What tenants can read in their own namespace. Never add Secrets here. |
 | `resourceQuota.hard` | How much each tenant can use. |
 | `readerGroups` | Who can open the portal and these three pages. A list replaces the default, so keep your other groups in it. |
 
 :::warning
-Add a kind to `compositionResources` only if everything its blueprint creates stays in the tenant's namespace. Otherwise a tenant can create resources outside the quota.
+Before you add a kind to `compositionResources`, check what its blueprint creates and where. The quota counts only what is in the tenant's namespace.
 :::
 
 Apply the file:
@@ -142,7 +142,7 @@ until kubectl get namespace tenant-lin 2>/dev/null; do sleep 2; done
 kubectl get role,rolebinding,resourcequota -n tenant-lin
 ```
 
-If a user name contains other characters than small letters, digits and hyphens, the name of the namespace gets a suffix. This lists each tenant with its user name:
+The namespace's name is made from the user name. Long names, and names with other characters than small letters, digits and hyphens, are shortened and get a suffix. This lists each tenant with its user name:
 
 ```sh
 kubectl get namespaces -l krateo.io/tenant=true \
@@ -151,7 +151,7 @@ kubectl get namespaces -l krateo.io/tenant=true \
 
 ## 4. Separate the tenants on the network
 
-Krateo doesn't restrict the network between tenants. Without a rule of yours, a pod of one tenant can reach the services of another. This rule lets only pods from the same namespace in:
+Kubernetes lets pods in different namespaces reach each other unless a network policy says otherwise. Add this rule for each tenant. It lets only pods from the same namespace in:
 
 ```sh
 for NAMESPACE in $(kubectl get namespaces -l krateo.io/tenant=true -o jsonpath='{.items[*].metadata.name}'); do

@@ -30,9 +30,9 @@ People in other groups, such as administrators, don't get a namespace this way.
 | Choice of services | A tenant can order only the kinds that you allow. | Krateo, from your list |
 | Quota | Pods, CPU, memory and volumes are limited per tenant. | Krateo, from your values |
 | Portal | Everybody sees only what they can read. The form offers a tenant only their own namespace. | Krateo |
-| Network | Pods of different tenants can't reach each other. | **You**, with a network policy |
+| Network | Limits which pods can reach the tenant's pods. | **You**, with a network policy |
 
-Tenants can't read Secrets, not even in their own namespace. They can't create pods, change their quota or give rights to others.
+With the rights shown in the [guide](./onboard-a-tenant.md), tenants can't read Secrets, not even in their own namespace. They can't create pods, change their quota or give rights to others.
 
 ## What a shared cluster doesn't separate
 
@@ -40,7 +40,7 @@ All tenants use the same Kubernetes API, the same nodes and the same kernel. If 
 
 ## Your part: the blueprints
 
-The border is only as good as the blueprints that you let tenants order. Krateo creates a composition's resources with the rights of its own controller, not with the tenant's. So a blueprint can create resources outside the tenant's namespace if it's written that way. Check this before you allow it.
+What a tenant can order is your choice. Check what a blueprint creates, and in which namespace, before you allow it.
 
 ## Next steps
 

@@ -26,7 +26,7 @@ The portal uses the same roles, in three ways:
 
 - **Changes** go to Kubernetes as the person who is signed in. Kubernetes decides whether they're allowed.
 - **What a person sees of Kubernetes** comes from a copy that the portal keeps in memory. Each person gets only what their roles and the page's own check allow.
-- **Data from other systems,** such as logs, metrics or costs, is read with a shared technical login. Kubernetes has no roles for it, so the page itself limits what each person sees.
+- **Data from other systems,** such as logs, metrics or costs, is read with a shared technical login. Kubernetes has no roles for it. So share such a page only with groups that may see everything it shows.
 
 This has two consequences:
 
@@ -50,9 +50,9 @@ Check a blueprint before you share it: what does it create, and in which namespa
 
 ## Secrets
 
-Passwords and keys belong in Kubernetes Secrets. Blueprints and providers refer to a Secret by its name, so the value doesn't appear in an order.
+Passwords and keys belong in Kubernetes Secrets. Blueprints and providers should refer to a Secret by its name, so that the value doesn't appear in an order. Check this before you share a blueprint.
 
-- Give people the built-in role `view` instead of `edit` or `admin` if they only need to look. It doesn't include Secrets.
+- Give people the built-in role `view` instead of `edit` or `admin` if they only need to look. In plain Kubernetes it doesn't include Secrets. Some clusters extend the built-in roles, so check this on yours.
 - Keep the right to read Secrets in `krateo-system` with your administrators. This namespace holds the platform's own credentials and those of the people who are signed in.
 - [Give a provider its credentials](../03-clouds/give-a-provider-its-credentials.md) shows how to store the credentials of a cloud or service.
 

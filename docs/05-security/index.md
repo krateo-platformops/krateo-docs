@@ -9,6 +9,7 @@ Sign-in, access requests, reviews, break-glass and audit, with Kubernetes RBAC a
 
 ## In this section
 
+- [Security model](./security-model.md)
 - [Add people and groups](./add-people-and-groups.md)
 - [Sign in with your identity provider](./sign-in-with-your-identity-provider.md)
 - [Run Krateo's own Keycloak](./identity-on-krateo-end-to-end.md)
@@ -16,7 +17,6 @@ Sign-in, access requests, reviews, break-glass and audit, with Kubernetes RBAC a
 - [Time-bound and break-glass access](./time-bound-and-break-glass-access.md)
 - [Governance, policy and access reviews](./governance-policy-and-access-reviews.md)
 - [Security, audit and compliance](./security-audit-and-compliance.md)
-- [Security model](./security-model.md)
 - [From sign-in to kubeconfig](./from-sign-in-to-kubeconfig.md)
 - [Grant break-glass access](./grant-break-glass-access.md)
 - [Run an access review](./run-an-access-review.md)

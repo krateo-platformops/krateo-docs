@@ -31,11 +31,29 @@ const headers = (extra = {}) => {
 const TRIES = 7;
 const WAIT_MS = Number(process.env.FETCH_WAIT_MS ?? 1000);
 
+// Never more than this many requests at once: more connections make the 503 more likely.
+const AT_ONCE = 8;
+let running = 0;
+const waiting = [];
+async function limited(url, init) {
+  if (running >= AT_ONCE) await new Promise((go) => waiting.push(go));
+  else running++;
+  try {
+    const res = await fetch(url, init);
+    // Read the body here, so that the connection is free before the next request starts.
+    const body = await res.arrayBuffer();
+    return new Response([204, 205, 304].includes(res.status) ? null : body, { status: res.status, statusText: res.statusText, headers: res.headers });
+  } finally {
+    const next = waiting.shift();
+    if (next) next(); else running--;
+  }
+}
+
 export async function fetchOk(url, opts = {}) {
   for (let attempt = 1; ; attempt++) {
     let problem;
     try {
-      const res = await fetch(url, { ...opts, headers: headers(opts.headers) });
+      const res = await limited(url, { ...opts, headers: headers(opts.headers) });
       if (res.ok) return res;
       if (res.status === 404) return null;
       if ((res.status === 403 || res.status === 429) && res.headers.get('x-ratelimit-remaining') === '0') {

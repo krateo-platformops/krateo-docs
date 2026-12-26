@@ -57,10 +57,15 @@ for SECRET in $(jq -r '.items[].spec.passwordRef.name' users.json | sort -u); do
     jq '{apiVersion, kind, type, data, metadata: {name: .metadata.name, namespace: .metadata.namespace}}' |
     kubectl --context $NEW create -f -
 done
-kubectl --context $NEW apply -f users.json
 ```
 
-If a Secret with the same name already exists on the new cluster, `create` stops with `already exists` and changes nothing. Then check who uses that Secret before you go on.
+If a Secret with the same name already exists on the new cluster, `create` stops with `already exists` and changes nothing. Don't go on then: the account would use the other Secret's password. First give your Secret a new name, also in `users.json`.
+
+When all Secrets are copied, create the accounts:
+
+```sh
+kubectl --context $NEW apply -f users.json
+```
 
 The passwords stay the same as on the old platform. Choose new ones when the move is done. Accounts that were created in Krateo have no second factor.
 

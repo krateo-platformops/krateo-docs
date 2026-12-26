@@ -63,7 +63,8 @@ Apply it:
 ```sh
 VERSION=$(helm list -n krateo-system -f '^installer$' -o json | sed -E 's/.*"chart":"installer-([^"]+)".*/\1/')
 helm upgrade installer oci://ghcr.io/krateo-platformops/charts/installer \
-  --version $VERSION --namespace krateo-system -f krateo-values.yaml
+  --version $VERSION --namespace krateo-system --timeout 30m \
+  -f krateo-values.yaml
 ```
 
 Wait until the portal has taken it over:

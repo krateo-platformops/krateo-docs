@@ -114,7 +114,8 @@ Do this at a quiet time: the database restarts once, and nobody can sign in whil
    ```sh
    VERSION=$(helm list -n krateo-system -f '^installer$' -o json | sed -E 's/.*"chart":"installer-([^"]+)".*/\1/')
    helm upgrade installer oci://ghcr.io/krateo-platformops/charts/installer \
-     --version $VERSION --namespace krateo-system -f krateo-values.yaml
+     --version $VERSION --namespace krateo-system --timeout 30m \
+     -f krateo-values.yaml
    ```
 
 4. Wait until the database has restarted with its backup helper, a second container in the same pod:
@@ -213,7 +214,8 @@ Somebody deleted an account or a group by mistake. You restore the database as i
 
    ```sh
    helm upgrade installer oci://ghcr.io/krateo-platformops/charts/installer \
-     --version $VERSION --namespace krateo-system -f krateo-values.yaml -f restore.yaml
+     --version $VERSION --namespace krateo-system --timeout 30m \
+     -f krateo-values.yaml -f restore.yaml
    until kubectl get cluster.postgresql.cnpg.io keycloak-db-restored -n krateo-system 2>/dev/null; do sleep 5; done
    kubectl wait cluster.postgresql.cnpg.io/keycloak-db-restored -n krateo-system \
      --for=condition=Ready --timeout=30m
@@ -230,7 +232,8 @@ Somebody deleted an account or a group by mistake. You restore the database as i
 
    ```sh
    helm upgrade installer oci://ghcr.io/krateo-platformops/charts/installer \
-     --version $VERSION --namespace krateo-system -f krateo-values.yaml -f restore.yaml
+     --version $VERSION --namespace krateo-system --timeout 30m \
+     -f krateo-values.yaml -f restore.yaml
    until kubectl get keycloak.k8s.keycloak.org keycloak -n krateo-system \
      -o jsonpath='{.spec.db.host}' | grep -q restored; do sleep 5; done
    kubectl rollout status statefulset/keycloak -n krateo-system --timeout=10m
@@ -310,7 +313,8 @@ You install Krateo on a new cluster and restore the database from the second buc
 
    ```sh
    helm install installer oci://ghcr.io/krateo-platformops/charts/installer \
-     --version <your version> --namespace krateo-system -f krateo-values.yaml -f recover.yaml
+     --version <your version> --namespace krateo-system --timeout 30m \
+     -f krateo-values.yaml -f recover.yaml
    until kubectl get keycloak.k8s.keycloak.org keycloak -n krateo-system 2>/dev/null; do sleep 5; done
    kubectl wait keycloak.k8s.keycloak.org/keycloak -n krateo-system --for=condition=Ready --timeout=60m
    ```
@@ -345,6 +349,10 @@ A backup that was never restored is only a hope. The `restoreCheck` feature rest
    componentValues:
      restore-check:
        enabled: true
+       networkPolicy:
+         keycloak:
+           operator:
+             namespace: krateo-system
        sets:
          keycloak:
            enabled: true
@@ -355,6 +363,8 @@ A backup that was never restored is only a hope. The `restoreCheck` feature rest
            source: {namespace: krateo-system, clusterName: keycloak-db}
            database: keycloak
    ```
+
+   `networkPolicy` lets Krateo's database operator reach the throwaway database. Without it, the test waits until its time runs out, and fails.
 
 3. Don't wait for Sunday. Run it once:
 

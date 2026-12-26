@@ -38,12 +38,19 @@ During an upgrade, the services that your teams ordered keep running. The portal
 
 ```sh
 helm upgrade installer oci://ghcr.io/krateo-platformops/charts/installer \
-  --version <new version> --namespace krateo-system -f krateo-values.yaml
+  --version <new version> --namespace krateo-system --timeout 30m \
+  -f krateo-values.yaml
 ```
 
 Always pass your values file, and don't use `--reuse-values`: it would bring back older settings.
 
 Helm returns after a few minutes. The components move to their new versions after that, one after another.
+
+:::warning[If Helm reports a failure, run the upgrade again]
+Near the end, Helm waits until the cluster serves the new version of the `Installer` resource. Without `--timeout 30m`, it gives up after 5 minutes, which can be too short. You then see `UPGRADE FAILED: post-upgrade hooks failed`.
+
+Run the same command again until Helm reports success. Until then the upgrade isn't complete, even if everything is ready: components can still have their old versions.
+:::
 
 ### Stop at 0.3.1053 on the way
 
@@ -87,27 +94,26 @@ Run the same upgrade with the older version number:
 
 ```sh
 helm upgrade installer oci://ghcr.io/krateo-platformops/charts/installer \
-  --version <previous version> --namespace krateo-system -f krateo-values.yaml
+  --version <previous version> --namespace krateo-system --timeout 30m \
+  -f krateo-values.yaml
 ```
 
 **Don't use `helm rollback`.** It reports success, but it doesn't change the `Installer` resource, so the platform stays on the new version.
 
 ### Go back past a release that added a component
 
-If a newer release added a component, going back past it takes two steps. If you go back directly, the installer refuses, names the component, and changes nothing.
-
-| Component added in | Go back through |
-|---|---|
-| 0.3.1014 | 0.3.1013 |
-| 0.3.1025 | 0.3.1024 |
-| 0.3.1034 | 0.3.1033 |
-| 0.3.1054 | 0.3.1053 |
+These releases added a component: 0.3.1014, 0.3.1025, 0.3.1034 and 0.3.1054.
 
 {/* installer sends one line for every later release that adds a component. Valid from 0.3.1013 on, not before. */}
 
-1. If you had switched the new component on, save what you need from it and switch its feature off. The first step removes the component with its data.
-2. Go back to the version in the right column, and wait until everything is ready.
-3. Go on to the older version.
+**If you switched the new component on, switch it off before you go back.** The installer doesn't stop you if you forget. It then uninstalls the component without asking.
+
+1. Save what you need from the component.
+2. Switch its feature off in `krateo-values.yaml`, and run the upgrade with the version that you have now.
+3. Wait until the component's resources are gone.
+4. Go back to the older version.
+
+**0.3.1014 needs a stop on the way.** From this release or a later one, go back to 0.3.1013 first, and wait until everything is ready. Then go on to the older version. If you skip 0.3.1013, the installer refuses and names the component, also if you never switched it on.
 
 Don't restart pods or nodes while the platform goes back.
 

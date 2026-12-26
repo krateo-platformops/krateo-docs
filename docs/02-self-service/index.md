@@ -10,6 +10,8 @@ This section is for the platform team. It shows how to turn your own Helm charts
 
 If you haven't yet, start with the [Quickstart](../01-get-started/quickstart.md), which publishes and orders a service from start to finish, and [How Krateo works](../01-get-started/how-krateo-works.md), which explains what happens behind it. This section builds on both.
 
+[Self-service and blueprints](./self-service-and-blueprints.md) gives you the overview: who does what, and what happens to an order.
+
 Each chapter starts with what everyone needs. Its **Advanced** pages cover features that you need only in some situations.
 
 ## Blueprints
@@ -40,10 +42,9 @@ A composition is one order of a blueprint. Krateo installs it as a Helm release 
 
 ## More
 
-These two pages are outlines, not written yet.
+This page is an outline, not written yet.
 
 - [Repositories and tags for compositions](./repositories-tags-and-tokens-for-compositions.md)
-- [Self-service and blueprints](./self-service-and-blueprints.md)
 
 ## Components
 

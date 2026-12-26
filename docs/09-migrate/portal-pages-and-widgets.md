@@ -7,7 +7,7 @@ type: how-to
 
 You need this page only if you wrote portal pages of your own. The pages that Krateo brings are already there in the new version.
 
-The portal has a new set of widgets. Buttons, rows and RESTActions of a Krateo 3 portal were accepted unchanged in our test. Pages, navigation and tables have to be rewritten.
+The portal has a new set of widgets. In our test, the cluster accepted the buttons, rows and RESTActions of a Krateo 3 portal unchanged. Pages, navigation and tables have to be rewritten.
 
 ## 1. Let the new cluster check your widgets
 
@@ -23,7 +23,7 @@ kubectl --context $OLD get $KINDS,restactions.templates.krateo.io -n $NAMESPACE 
 Then ask the new cluster about each one. Nothing is created:
 
 ```sh
-kubectl --context $NEW create namespace $NAMESPACE
+kubectl create namespace $NAMESPACE --dry-run=client -o yaml | kubectl --context $NEW apply -f -
 jq -c '.items[]' widgets.json | while read -r WIDGET; do
   echo "$WIDGET" | kubectl --context $NEW apply --dry-run=server -f - 2>&1 | grep -v '^ensure CRDs'
 done
@@ -132,6 +132,13 @@ spec:
 EOF
 ```
 
+The button on this page is still a `Button`, and the new cluster accepts the old one. But it also refers to a `pages` object, and these are gone. With this reference, the portal shows an error instead of the page. The button's action has a `path` of its own and doesn't need it, so remove it:
+
+```sh
+kubectl --context $NEW patch button.widgets.templates.krateo.io simple-guide-button -n krateo-system \
+  --type merge -p '{"spec":{"resourcesRefs":{"items":[]}}}'
+```
+
 [Build a portal page](../02-self-service/build-a-portal-page.md) shows a complete page with a table and a form in the new version.
 
 ## 3. Look for what the check doesn't find
@@ -139,7 +146,7 @@ EOF
 Some fields hold free text, so the cluster accepts the old values. Search your files for them:
 
 - **`widgetDataTemplate[].forPath`** with an old field name, such as `data` or `pageSize`. The widget then stays empty. This is easy to miss.
-- **`resourcesRefs.items[].resource`** and **`allowedResources`** with the plural of a widget that is gone, such as `panels` or `datagrids`. The new plurals are `cards`, `cols`, `tabs` and `listies`.
+- **`resourcesRefs.items[].resource`** and **`allowedResources`** with the plural of a widget that is gone, such as `pages`, `panels` or `datagrids`. One such reference is enough to replace the page with an error. The new plurals are `flexes`, `cards`, `cols`, `tabs` and `listies`.
 - **A `Flex` without `krateo.io/nav-path`** is accepted, but appears nowhere as a page.
 - **`payloadKey`** in an action is gone. The values are now sent without this extra level, so check what your API expects.
 

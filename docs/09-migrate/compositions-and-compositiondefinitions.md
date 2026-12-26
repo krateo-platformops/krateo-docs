@@ -50,7 +50,7 @@ Create the namespaces on the new cluster, then the blueprints:
 
 ```sh
 for NAMESPACE in $(jq -r '[.items[].metadata.namespace] | unique[]' blueprints.json); do
-  kubectl --context $NEW create namespace $NAMESPACE
+  kubectl create namespace $NAMESPACE --dry-run=client -o yaml | kubectl --context $NEW apply -f -
 done
 kubectl --context $NEW apply -f blueprints.json
 kubectl --context $NEW wait compositiondefinitions --all -A --for=condition=Ready --timeout=10m

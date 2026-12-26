@@ -34,11 +34,11 @@ Follow [Install for production](../01-get-started/install-for-production.md), an
 
 The kinds for accounts, LDAP, OAuth and OIDC still exist with the same names. If you connected your company's identity provider, set it up again with [Sign in with your identity provider](../05-security/sign-in-with-your-identity-provider.md), because the address of the portal has changed: the provider has to know the new one.
 
-Accounts that you created in Krateo itself can move. Set `OLD` and `NEW` to the contexts of the two clusters, and create `clean.jq` as shown in [Compositions and CompositionDefinitions](./compositions-and-compositiondefinitions.md#before-you-start). Then export the accounts without `admin`, which the new platform already has:
+Accounts that you created in Krateo itself can move. Set `OLD` and `NEW` to the contexts of the two clusters, and create `clean.jq` as shown in [Compositions and CompositionDefinitions](./compositions-and-compositiondefinitions.md#before-you-start). Then export the accounts, without `admin`, which the new platform already has, and without the demo account `cyberjoker`:
 
 ```sh
 kubectl --context $OLD get users.basic.authn.krateo.io -n krateo-system -o json |
-  jq '.items |= map(select(.metadata.name != "admin"))' | jq -f clean.jq > users.json
+  jq '.items |= map(select(.metadata.name | IN("admin", "cyberjoker") | not))' | jq -f clean.jq > users.json
 ```
 
 Each account refers to a Secret with its password. Copy these, too:

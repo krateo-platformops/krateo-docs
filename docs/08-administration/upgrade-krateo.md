@@ -72,13 +72,21 @@ Change only these components. Others still use the old spelling.
 
 ## Check the result
 
-1. The `Installer` resource is served in the new version:
+1. The status of the `installer` release is `deployed`:
+
+   ```sh
+   helm list -n krateo-system --filter '^installer$'
+   ```
+
+   If it's `failed`, run the upgrade again. In our test, everything was ready after a failed upgrade, but the components still had their old versions.
+
+2. The `Installer` resource is served in the new version:
 
    ```sh
    kubectl get crd installers.composition.krateo.io -o jsonpath='{.spec.versions[?(@.served)].name}'
    ```
 
-2. No component is withheld, and all are ready. The summary must say `withheld=0`:
+3. No component is withheld, and all are ready. The summary must say `withheld=0`:
 
    ```sh
    kubectl get configmap krateo-withheld-report -n krateo-system -o jsonpath='{.data.summary}{"\n"}'
@@ -86,7 +94,7 @@ Change only these components. Others still use the old spelling.
      -o custom-columns='NAME:.metadata.name,READY:.status.conditions[?(@.type=="Ready")].status,REASON:.status.conditions[?(@.type=="Ready")].reason'
    ```
 
-3. Sign in to the portal and open a page that your teams use.
+4. Sign in to the portal and open a page that your teams use.
 
 ## Go back to the previous version
 

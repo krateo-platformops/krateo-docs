@@ -15,6 +15,7 @@ import path from 'node:path';
 import yaml from 'js-yaml';
 import { GEN, readYaml, readJson, writeFile, rawFile, treePaths, summary, mapLimit, privateTerms } from './lib/util.mjs';
 import { readExamples, readFeatures, readKinds, readReasons, readRequires } from './lib/component-data.mjs';
+import { correct } from './lib/corrections.mjs';
 import { badge, featuresSection, testSummary } from './lib/features.mjs';
 import { cards, counts, table, text, wrap } from './lib/mdx.mjs';
 
@@ -24,6 +25,7 @@ const reg = readYaml('data/components.yaml');
 const areas = readYaml('data/capabilities.yaml').areas;
 const AREA = Object.fromEntries(areas.map((a) => [a.slug, a]));
 const pins = readJson('generated/pins.json');
+const corrections = readYaml('data/corrections.yaml') ?? [];
 
 // Which pages of a component's docs/ are published (see CONTRIBUTING.md, "Component docs"):
 //   - the standard reader pages below, at the top of docs/;
@@ -156,7 +158,9 @@ await mapLimit(reg.components, 8, async (c) => {
     const kept = [];
     const sources = await mapLimit(pages, 6, (pg) => rawFile(c.repo, tag, pg.src));
     for (const [i, pg] of pages.entries()) {
-      const [fm, body] = splitFrontmatter(sources[i].toString('utf8'));
+      const { text: source, unused } = correct(sources[i].toString('utf8'), corrections.filter((x) => x.repo === c.repo && x.page === pg.src));
+      for (const u of unused) console.warn(`${c.id}: correction no longer needed at ${tag}, remove it: ${u.from.slice(0, 60)}`);
+      const [fm, body] = splitFrontmatter(source);
       if (fm.publish === false || fm.internal === true || INTERNAL_TYPES.has(String(fm.type ?? '').toLowerCase())) continue;
       if (!pg.standard && fm.publish !== true) continue;
       if (privateHit(body + JSON.stringify(fm))) { r.withheld.push(pg.src); continue; }

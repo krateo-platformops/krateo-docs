@@ -1,0 +1,11 @@
+# Sentences on component pages that their component has withdrawn, but that are still in the release
+# this site is built from. `from` is replaced word for word by `to`. An entry whose text is no longer
+# in the release does nothing, and the build says so: remove it then.
+- repo: krateo-platformops/snowplow
+  page: docs/configuration.md
+  from: "Pre-sized for 50K compositions × 1000 users (informer + in-process L1 cache)."
+  to: "These are the default values. They have not been shown to be enough for 50,000 compositions and 1,000 users; measure with your own load."
+- repo: krateo-platformops/snowplow
+  page: docs/configuration.md
+  from: "paired run 23 (50K compositions × 1000 users, 4 cores) measured GC at ~40% of CPU under it, GC assist 28% of customer-path CPU."
+  to: "a load test with 4 cores measured GC at ~40% of CPU under it (GC assist 28% of the CPU spent on requests). The users in that test had no composition rows."

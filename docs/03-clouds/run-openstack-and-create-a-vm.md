@@ -42,7 +42,7 @@ If External Secrets is already running in your cluster, skip this command.
 ## 2. Publish the blueprint
 
 ```sh
-OPENSTACK=0.3.84
+OPENSTACK=0.3.85
 RELEASE=https://github.com/krateo-blueprints/krateo-openstack-blueprint/releases/download/$OPENSTACK
 kubectl create namespace openstack-system
 kubectl apply -f $RELEASE/compositiondefinition-openstack.yaml
@@ -61,7 +61,7 @@ Create one composition:
 ```sh
 kubectl create namespace openstack
 kubectl apply -f - <<'EOF'
-apiVersion: composition.krateo.io/v0-3-84
+apiVersion: composition.krateo.io/v0-3-85
 kind: Openstack
 metadata:
   name: openstack
@@ -191,5 +191,6 @@ kubectl delete namespace openstack
 
 ## Next steps
 
+- To reach the dashboard and the APIs from outside the cluster, a new installation can publish them over HTTPS with the setting `publicEndpoints`. It needs version 0.3.85 or later. The [README](https://github.com/krateo-blueprints/krateo-openstack-blueprint#readme) says what it was tested with, and what wasn't tested.
 - The [README of the blueprint](https://github.com/krateo-blueprints/krateo-openstack-blueprint#readme) covers all services, storage with Ceph, external networks and updates. For all 31 components that need no special hardware, plan 16 vCPUs, 64 GB of memory and at least 2 nodes, better 3.
 - [How Krateo connects to a cloud](./how-krateo-connects-to-a-cloud.md) explains how to manage networks and machines as Kubernetes resources.

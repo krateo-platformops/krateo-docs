@@ -56,6 +56,8 @@ As long as the old cluster exists, going back means:
 
 Data that was written on the new side in the meantime doesn't come along.
 
+We have tested moving accounts, blueprints, compositions, generated providers and portal pages. We haven't tested the way back, or moving data in databases and on volumes. Try both with something you can lose before you rely on them.
+
 ## Next step
 
 - [Move to the installer chart](./move-to-the-installer-chart.md)

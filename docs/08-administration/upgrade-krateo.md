@@ -122,7 +122,7 @@ Don't restart pods or nodes while the platform goes back.
 Going back has limits:
 
 - **Not every version can go back to every older one.** If a newer release changed how a component stores its resources, an older version may not be able to read or delete them. The component's upgrade notes say so.
-- **The Keycloak provider doesn't go back.** This concerns you if you use Krateo's Keycloak integration. An older installer release is still accepted, but the provider keeps its version and isn't reported as ready until the next upgrade. Sign-in goes on working. The steps you can't take back are 0.28.1, which arrives with installer 0.3.1030, and 0.32.1 with 0.3.1046.
+- **The Keycloak provider doesn't go back.** This concerns you if you use Krateo's Keycloak integration. An older installer release is still accepted, but the provider keeps its version. Until the next upgrade, `keycloak-config-kog` and therefore the `Installer` itself aren't reported as ready. Sign-in goes on working. When a step on this page says to wait until everything is ready, leave these two out. The steps you can't take back are 0.28.1, which arrives with installer 0.3.1030, and 0.32.1 with 0.3.1046.
 - **Go back soon, and one release at a time.** The further apart the versions are, the more has changed.
 - **Data isn't turned back.** What components wrote since the upgrade stays as it is.
 

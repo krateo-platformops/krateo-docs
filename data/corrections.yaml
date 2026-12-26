@@ -9,3 +9,23 @@
   page: docs/configuration.md
   from: "paired run 23 (50K compositions × 1000 users, 4 cores) measured GC at ~40% of CPU under it, GC assist 28% of customer-path CPU."
   to: "a load test with 4 cores measured GC at ~40% of CPU under it (GC assist 28% of the CPU spent on requests). The users in that test had no composition rows."
+- repo: krateo-platformops/cmp-usage-collector
+  page: docs/child-reader.md
+  from: "The same pod-level `max(requested, used)` of 60 s samples misses"
+  to: "Where pod metrics are served, the same pod-level `max(requested, used)` of 60 s samples misses"
+- repo: krateo-platformops/cmp-usage-collector
+  page: docs/design.md
+  from: "because every usage metric was measured."
+  to: "because every usage metric was read."
+- repo: krateo-platformops/cmp-usage-collector
+  page: docs/design.md
+  from: "cannot be measured afterwards"
+  to: "cannot be read afterwards"
+- repo: krateo-platformops/cmp-usage-collector
+  page: docs/design.md
+  from: "Nothing that was not measured is ever written."
+  to: "Nothing that was not read is ever written."
+- repo: krateo-platformops/cmp-usage-collector
+  page: docs/overview.md
+  from: "a number that was not measured."
+  to: "a number that it did not read."

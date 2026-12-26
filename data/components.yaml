@@ -55,7 +55,7 @@ components:
     capability: self-service
     summary: "The pages of the portal: marketplace, compositions, builders, alerts, incidents, settings and more, built only from widgets and RESTActions."
     pin: portal
-    charts: [portal, marketplace-page, compositions-page, blueprints-page, blueprint-onboarding-page, builders-page, resources-page, dashboard-page, search-page, settings-page, clusters-page, reviews-page, access-requests-page, audit-page, alerts-page, incidents-page, observability-page, service-desk-page, public-pages]
+    charts: [portal, marketplace-page, compositions-page, blueprints-page, blueprint-onboarding-page, builders-page, resources-page, dashboard-page, search-page, settings-page, clusters-page, reviews-page, access-requests-page, audit-page, alerts-page, incidents-page, observability-page, service-desk-page, groups-page, public-pages]
     alsoIn: [administration]
 
   - id: blueprint-render-service
@@ -172,7 +172,7 @@ components:
     summary: "Self-service tenancy: a child Krateo per tenant in a vcluster, plus platform charts for break-glass, backup copy, restore checks, tag policy, blueprint sandbox and announcements."
     dependsOn: [core-provider, observability, authn, github-provider]
     pin: tenant-onboarding
-    charts: [selfservice-status, child-platform-profile, child-platform-profile-crd, tenant-onboarding, tenant-access, tenant-capacity, tenant-placement, tenant-admission, trial-reaper, announcements, user-layouts, break-glass, backup-copy, restore-check, blueprint-contract, blueprint-rollout, blueprint-sandbox, git-provider-token]
+    charts: [selfservice-status, child-platform-profile, child-platform-profile-crd, tenant-onboarding, tenant-access, tenant-capacity, tenant-placement, tenant-admission, trial-reaper, announcements, user-layouts, break-glass, backup-copy, restore-check, blueprint-contract, blueprint-rollout, blueprint-sandbox, git-provider-token, github-property-definitions]
     alsoIn: [self-service, security, operations]
 
   # ---- Identity, security and governance

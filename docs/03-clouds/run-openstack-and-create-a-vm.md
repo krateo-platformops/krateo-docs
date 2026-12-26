@@ -42,7 +42,7 @@ If External Secrets is already running in your cluster, skip this command.
 ## 2. Publish the blueprint
 
 ```sh
-OPENSTACK=0.3.83
+OPENSTACK=0.3.84
 RELEASE=https://github.com/krateo-blueprints/krateo-openstack-blueprint/releases/download/$OPENSTACK
 kubectl create namespace openstack-system
 kubectl apply -f $RELEASE/compositiondefinition-openstack.yaml
@@ -61,23 +61,15 @@ Create one composition:
 ```sh
 kubectl create namespace openstack
 kubectl apply -f - <<'EOF'
-apiVersion: composition.krateo.io/v0-3-83
+apiVersion: composition.krateo.io/v0-3-84
 kind: Openstack
 metadata:
   name: openstack
   namespace: openstack
 spec:
   profile: identity
-  componentValues:
-    horizon:
-      network:
-        dashboard:
-          service:
-            type: ClusterIP
 EOF
 ```
-
-The last setting keeps the dashboard inside the cluster. By default it uses port 31000 on the nodes, and Krateo's portal may use this port already. Then the dashboard can't start.
 
 Krateo now installs five services, one after the other: the database, a cache, Keystone (sign-in), Glance (images) and Horizon (the dashboard). Each one starts when the services it needs are ready. So at first you see only some of them. In our test this took about 10 minutes. Wait until everything is ready:
 

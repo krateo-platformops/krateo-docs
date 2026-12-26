@@ -17,7 +17,7 @@ During an upgrade, the services that your teams ordered keep running. The portal
    helm list -n krateo-system
    ```
 
-   The column `CHART` shows it, for example `installer-0.3.1031`.
+   The column `CHART` shows it, for example `installer-0.3.1055`.
 
 2. Read what changes. The [releases of the installer](https://github.com/krateo-platformops/installer/releases) list it, and each component has its own notes in the [component catalog](/components).
 
@@ -44,6 +44,24 @@ helm upgrade installer oci://ghcr.io/krateo-platformops/charts/installer \
 Always pass your values file, and don't use `--reuse-values`: it would bring back older settings.
 
 Helm returns after a few minutes. The components move to their new versions after that, one after another.
+
+### Stop at 0.3.1053 on the way
+
+If you run a version before 0.3.1053, upgrade to 0.3.1053 first. [Check the result](#check-the-result), wait until everything is ready, and then go on. Later releases expect components that are already updated and running.
+
+On a platform that your teams rely on, go through the releases one by one, and try each on a test platform before.
+
+### Values that have a new name
+
+The upgrade refuses the old names before it changes anything. The message names the key, but not its replacement:
+
+| Since | Component | Old | New |
+|---|---|---|---|
+| 0.3.1034 | `identity-lifecycle` | `accessRequest.smtp.tenantId` | `accessRequest.smtp.token.url` and `accessRequest.smtp.token.scope` |
+| 0.3.1039 | `krateo-certificate-probe` | `networkPolicy.apiServerCidrs` | `networkPolicy.apiServerCIDRs` |
+| 0.3.1039 | `krateo-certificate-probe` | `networkPolicy.apiServerPort` | `networkPolicy.apiServerPorts`, a list |
+
+Change only these components. Others still use the old spelling.
 
 ## Check the result
 
@@ -82,6 +100,8 @@ If a newer release added a component, going back past it takes two steps. If you
 |---|---|
 | 0.3.1014 | 0.3.1013 |
 | 0.3.1025 | 0.3.1024 |
+| 0.3.1034 | 0.3.1033 |
+| 0.3.1054 | 0.3.1053 |
 
 {/* installer sends one line for every later release that adds a component. Valid from 0.3.1013 on, not before. */}
 
@@ -96,7 +116,7 @@ Don't restart pods or nodes while the platform goes back.
 Going back has limits:
 
 - **Not every version can go back to every older one.** If a newer release changed how a component stores its resources, an older version may not be able to read or delete them. The component's upgrade notes say so.
-- **The Keycloak provider doesn't go back below 0.28.1.** It arrives with 0.3.1030, if you use Krateo's Keycloak integration. An older release is still accepted, but this component stays at 0.28.1 and isn't reported as ready until the next upgrade. In our test, sign-in went on working.
+- **The Keycloak provider doesn't go back.** This concerns you if you use Krateo's Keycloak integration. An older installer release is still accepted, but the provider keeps its version and isn't reported as ready until the next upgrade. Sign-in goes on working. The steps you can't take back are 0.28.1, which arrives with installer 0.3.1030, and 0.32.1 with 0.3.1046.
 - **Go back soon, and one release at a time.** The further apart the versions are, the more has changed.
 - **Data isn't turned back.** What components wrote since the upgrade stays as it is.
 

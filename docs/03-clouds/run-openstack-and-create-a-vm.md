@@ -79,7 +79,7 @@ EOF
 
 The last setting keeps the dashboard inside the cluster. By default it uses port 31000 on the nodes, and Krateo's portal may use this port already. Then the dashboard can't start.
 
-Krateo now installs five services, one after the other: the database, a cache, Keystone (sign-in), Glance (images) and Horizon (the dashboard). Each one starts when the services it needs are ready. So at first you see only some of them. Wait until everything is ready:
+Krateo now installs five services, one after the other: the database, a cache, Keystone (sign-in), Glance (images) and Horizon (the dashboard). Each one starts when the services it needs are ready. So at first you see only some of them. In our test this took about 10 minutes. Wait until everything is ready:
 
 ```sh
 kubectl wait openstack/openstack -n openstack --for=condition=Ready --timeout=30m
@@ -105,7 +105,7 @@ Then open [http://localhost:8000](http://localhost:8000) and sign in as `admin`,
 
 ## 5. Prepare the nodes for virtual machines
 
-From here on you need nodes that can run virtual machines and their network:
+From here on you need more room: in our test, one machine with 16 vCPUs and 64 GB of memory was enough for Krateo, these services and one small VM. The nodes must also be able to run virtual machines and their network:
 
 - **The kernel module `openvswitch`** on these nodes. Ubuntu brings it; minimal container images of some providers don't.
 - **`/dev/kvm`** if the machines should be fast. Without it they run in software. That's enough for a try, but slow.
@@ -134,7 +134,7 @@ kubectl patch openstack openstack -n openstack --type=merge \
   -p '{"spec":{"enabled":["horizon","nova","neutron"]}}'
 ```
 
-The existing services keep running. Wait until the new ones are ready:
+The existing services keep running. In our test, the new ones were ready after 21 minutes. Wait for them:
 
 ```sh
 until kubectl get compositions -n openstack | grep -q nova; do sleep 10; done
@@ -191,7 +191,11 @@ kubectl delete pod openstack-client -n openstack
 kubectl delete openstack openstack -n openstack
 ```
 
-The database's volume and the generated passwords stay, so that you can install again with the same data. Delete both or none: the database accepts only its own passwords.
+The volumes and the generated passwords stay in the namespace. To delete them too, with all images and accounts, delete the namespace:
+
+```sh
+kubectl delete namespace openstack
+```
 
 ## Next steps
 

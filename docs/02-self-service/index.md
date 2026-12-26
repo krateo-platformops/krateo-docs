@@ -10,7 +10,7 @@ A catalog of approved services that teams order from a portal or with kubectl, v
 ## In this section
 
 - [Self-service and blueprints](./self-service-and-blueprints.md)
-- [Repositories, tags and tokens for compositions](./repositories-tags-and-tokens-for-compositions.md)
+- [Repositories and tags for compositions](./repositories-tags-and-tokens-for-compositions.md)
 - [Service catalog: blueprints, compositions and versions](./service-catalog-blueprints-compositions-and-versions.md)
 - [Portal model: widgets, RESTActions, live updates](./portal-model-widgets-restactions-live-updates.md)
 - [Your first golden path](./your-first-golden-path.md)

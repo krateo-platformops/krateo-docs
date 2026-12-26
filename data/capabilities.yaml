@@ -29,13 +29,13 @@ areas:
   - id: '1.2'
     title: Source control provisioning
     summary: >-
-      Repositories, custom properties and access tokens for a composition are created and rotated automatically.
-      Composition tags are written to GitHub repositories as custom properties.
+      A composition can have a Git repository of its own.
+      Its tags can be written to GitHub as custom properties. This is off by default.
     components: >-
       git-provider (the provider behind git-provider-token), git-provider-token, github-provider-kog with
       github-provider-kog-config, github-property-definitions (opt-in, shipped in krateo-selfservice-blueprint
       0.2.163: defines the organization's custom properties once, on the parent), app-with-repo-blueprint.
-    page: Repositories, tags and tokens for compositions
+    page: Repositories and tags for compositions
     pageSlug: repositories-tags-and-tokens-for-compositions
     note: 'Opt-in: writing tags to GitHub is off by default (self-service blueprint 0.2.163).'
 - slug: clouds

@@ -94,6 +94,15 @@ const config: Config = {
           },
         ] as [string, object]]
       : []),
+    // Guide pages that moved.
+    ['@docusaurus/plugin-client-redirects', {
+      redirects: [
+        {from: '/next/self-service/your-first-golden-path', to: '/next/self-service/blueprints/write-a-chart-for-krateo'},
+        {from: '/next/self-service/service-catalog-blueprints-compositions-and-versions', to: '/next/self-service/blueprints/publish-a-blueprint'},
+        {from: '/next/self-service/check-a-chart-before-publishing', to: '/next/self-service/blueprints/advanced/check-a-chart-before-publishing'},
+        {from: '/next/self-service/operate-compositions', to: '/next/self-service/compositions/create-modify-and-delete-a-composition'},
+      ],
+    }],
     './plugins/site-data/index.mjs',
     './plugins/llms-txt/index.mjs',
     ...(algolia ? [] : ['./plugins/local-search/index.mjs']),

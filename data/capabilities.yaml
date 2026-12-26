@@ -12,7 +12,6 @@ areas:
     summary: >-
       Users pick a blueprint in the portal, fill in a form and get a running composition. Platform teams
       publish blueprints as Helm charts, and the platform keeps each composition in step with its chart.
-      A blueprint passes a checked contract and a sandbox test before it is rolled out to tenants.
     components: >-
       core-provider, frontend, snowplow, krateo-marketplace-catalog (the catalogue of blueprints shown
       in the marketplace), blueprint-contract (checks that a blueprint declares what the platform needs),

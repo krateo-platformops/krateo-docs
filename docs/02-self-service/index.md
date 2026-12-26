@@ -40,9 +40,7 @@ A composition is one order of a blueprint. Krateo installs it as a Helm release 
 - [Write RESTActions](./write-restactions.md)
 - [Build forms, tables and actions](./build-forms-tables-and-actions.md)
 
-## More
-
-This page is an outline, not written yet.
+## Repositories and tags
 
 - [Repositories and tags for compositions](./repositories-tags-and-tokens-for-compositions.md)
 

@@ -31,6 +31,7 @@ export default function Home(): ReactNode {
   oci://ghcr.io/krateo-platformops/charts/installer \\
   --version ${installer} \\
   --namespace krateo-system --create-namespace \\
+  --timeout 30m \\
   --set bootstrap.coreProvider.enabled=true`}</CodeBlock>
             <p>Needs a cluster with Kubernetes 1.36 or later. To try it on your own machine, follow the <Link to="/next/get-started/quickstart">quickstart</Link>.</p>
           </div>

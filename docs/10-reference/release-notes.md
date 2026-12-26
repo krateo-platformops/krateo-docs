@@ -17,6 +17,7 @@ Krateo 4 is delivered in installer versions that start with `0.3.`. There's no i
 - **Optional features are switches** in the values file, such as announcements, tenant onboarding or a service desk. See [Choose what to install](../08-administration/choose-what-to-install.md).
 - **A new portal.** Pages are built from new widgets, and a page enters the menu through its own annotations. You can register a blueprint and order from it without leaving the portal. See the [quickstart](../01-get-started/quickstart.md).
 - **Logs, metrics, traces and Kubernetes events in one database**, ClickHouse, with summaries, alerts and service levels in the portal. See the [Observability data model](../06-operations/observability-data-model.md).
+- **An audit trail with a page of its own.** It holds sign-ins, and changes made in the portal once you switch on their recording. See [Query the audit trail](../05-security/query-the-audit-trail.md).
 
 ### What stops working
 

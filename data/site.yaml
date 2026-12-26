@@ -1,6 +1,6 @@
 # What the site is built against. The release workflow changes installerVersion;
 # everything else follows from the installer's own pins at that tag.
-installerVersion: "0.3.1031"
+installerVersion: "0.3.1055"
 installerRepo: krateo-platformops/installer
 pinsPath: chart/files/component-pins.yaml
 chartPath: chart/Chart.yaml

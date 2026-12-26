@@ -132,7 +132,7 @@ spec:
 EOF
 ```
 
-The button on this page is still a `Button`, and the new cluster accepts the old one. But it also refers to a `pages` object, and these are gone. With this reference, the portal shows an error instead of the page. The button's action has a `path` of its own and doesn't need it, so remove it:
+The button on this page is still a `Button`, and the new cluster accepts the old one. But it also refers to a `pages` object, and these are gone. With this reference, the portal shows an error instead of the page, also if the page has other widgets. The button's action has a `path` of its own and doesn't need it, so remove it:
 
 ```sh
 kubectl --context $NEW patch button.widgets.templates.krateo.io simple-guide-button -n krateo-system \
@@ -154,7 +154,7 @@ Actions that change something now always ask for a confirmation.
 
 ## 4. Check your pages
 
-Open each page in the new portal, once as an administrator and once with the account of an ordinary user. A page appears in the sidebar only for people who may list `Flex` objects in its namespace.
+Open each page in the new portal, once as an administrator and once with the account of an ordinary user. A page appears in the sidebar only for people who may list `Flex` objects in its namespace. They also need the right to read the widgets on it: if a button is missing for an ordinary user, that's usually why.
 
 ## Next steps
 

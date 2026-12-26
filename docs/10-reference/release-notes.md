@@ -7,7 +7,7 @@ type: reference
 
 This page sums up each major version. The changes of every single version are in the [releases of the installer](https://github.com/krateo-platformops/installer/releases) and on each component's page in the [catalog](/components).
 
-## 4.0.0
+## Krateo 4
 
 Krateo 4 is delivered in installer versions that start with `0.3.`. There's no installer version `4.0.0` yet, so always name the full installer version when you install, upgrade or report a problem. [Upgrade Krateo](../08-administration/upgrade-krateo.md) shows how to find yours.
 
@@ -21,7 +21,7 @@ Krateo 4 is delivered in installer versions that start with `0.3.`. There's no i
 ### What stops working
 
 - **There's no upgrade in place from Krateo 3.** You move to a new cluster. See [Plan the migration](../09-migrate/plan-the-migration.md).
-- **Kubernetes 1.36 or later is required.**
+- **Kubernetes 1.36 or later is required.** On an older cluster, Helm refuses to install Krateo.
 - **`krateoctl` isn't needed any more.** The installer chart and Helm replace it. See [krateoctl](./krateoctl.md).
 - **Many widgets are gone or have changed**, among them `Page`, `Panel`, `DataGrid` and `NavMenu`. You rewrite your portal pages. See [Portal pages and widgets](../09-migrate/portal-pages-and-widgets.md).
 - **The FinOps kinds of Krateo 3 no longer exist**, such as `ExporterScraperConfig` and `FocusConfig`. See [Cost management](../07-cost/index.md).
@@ -30,7 +30,7 @@ Krateo 4 is delivered in installer versions that start with `0.3.`. There's no i
 
 Read [Upgrade Krateo](../08-administration/upgrade-krateo.md) first. It lists the versions that need a step from you, and says which ones you can go back from.
 
-## 3.0.0
+## Krateo 3
 
 - **PostgreSQL instead of etcd for events.** Krateo's own etcd was overloaded by the events of the cluster.
 - **Services of their own for events and resources**, so that long lists no longer have to be read from every namespace.
@@ -41,7 +41,7 @@ To move from 2.7, follow the [migration guide](/how-to-guides/migrate-krateo/mig
 
 Full text: [Release 3.0.0](/release-notes/release-note-3.0.0), [versions of the components](/release-notes/matrix)
 
-## 2.7.0
+## Krateo 2.7
 
 - **More stable updates of compositions**, and names of Helm releases that no longer collide.
 - **A new generator for CRDs** in `oasgen-provider`, with nested fields and paging.

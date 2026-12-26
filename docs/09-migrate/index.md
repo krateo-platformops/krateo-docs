@@ -5,7 +5,7 @@ sidebar_position: 1
 sidebar_label: Overview
 ---
 
-Move a Krateo 3 installation to Krateo 4.0.0, and update the compositions and portal pages it runs.
+Move from Krateo 3 to a new cluster with Krateo 4, one service after the other.
 
 ## In this section
 

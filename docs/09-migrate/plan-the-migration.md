@@ -16,7 +16,7 @@ A second cluster has advantages, too. Your teams keep working on the old platfor
 | Blueprints (CompositionDefinitions) | Export, and apply on the new cluster | Small |
 | Compositions | Export, and apply on the new cluster. Krateo creates their resources there | Small |
 | Generated providers (RestDefinitions) | Export, and apply. The kinds they generate may get another version | Small |
-| Things outside the cluster, such as repositories and cloud resources | They stay where they are. The new platform finds them and takes over | Order matters |
+| Things outside the cluster, such as repositories and cloud resources | They stay where they are. The new platform can take them over, if its provider recognizes them | Check each provider first |
 | Portal pages | Most widgets have changed. You rewrite the pages | The largest part |
 | RESTActions | Unchanged in our test | Small |
 | People and their rights | Set up sign-in again, then apply your roles | Depends on you |
@@ -35,6 +35,8 @@ A second cluster has advantages, too. Your teams keep working on the old platfor
 ## What to be careful with
 
 **Never let both platforms manage the same thing outside the cluster.** If a repository or a database in a cloud is described on both, each platform changes it to what its own description says. And if you delete the composition on the old platform, the real thing is deleted, although the new platform needs it. [The guide](./compositions-and-compositiondefinitions.md#3-hand-over-what-is-outside-the-cluster) stops the old controllers first.
+
+**Check how each provider recognizes its resources.** If it can't find an existing one, it creates a second. The same guide shows how to check this before you start.
 
 **Don't clean up the old platform by deleting compositions.** Stop its controllers, and delete the whole cluster at the end.
 

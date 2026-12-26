@@ -1,6 +1,6 @@
 ---
 title: Cost model
-description: 'Outline: What is measured, How prices apply, Rollups per tenant, composition and tag.'
+description: 'Outline: How prices apply, Costs per tenant.'
 sidebar_position: 3
 type: explanation
 status: draft
@@ -10,9 +10,7 @@ status: draft
 This page is an outline. It isn't written yet.
 :::
 
-## What is measured
-
 ## How prices apply
 
-## Rollups per tenant, composition and tag
+## Costs per tenant
 

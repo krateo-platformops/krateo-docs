@@ -19,7 +19,7 @@ During an upgrade, the services that your teams ordered keep running. The portal
 
    The column `CHART` shows it, for example `installer-0.3.1055`.
 
-2. Read what changes. The [releases of the installer](https://github.com/krateo-platformops/installer/releases) list it, and each component has its own notes in the [component catalog](/components). From 0.3.1071 on, each release starts with what you need to do (**For whoever updates**) and whether you can go back (**Way back**). Read these for every version between yours and the new one.
+2. Read what changes. The [releases of the installer](https://github.com/krateo-platformops/installer/releases) list it, and each component has its own notes in the [component catalog](/components). From 0.3.1003 on, each release starts with what you need to do (**For whoever updates**) and whether you can go back (**Way back**). Read these for every version between yours and the new one.
 
 3. Have your values file ready. It must be the one your platform runs with, including `bootstrap.coreProvider.enabled: true` from the installation. To see what was applied last, run `helm get values installer -n krateo-system`.
 

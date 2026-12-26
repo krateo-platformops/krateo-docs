@@ -18,10 +18,10 @@ There's no automatic conversion. Start with an empty values file and take over o
 | In Krateo 3 | In Krateo 4 |
 |---|---|
 | `--type nodeport` or `loadbalancer` | `exposure.type: NodePort` or `LoadBalancer` |
-| `--type ingress` | `exposure.type: Gateway`, with the Gateway API |
+| `--type ingress` | `exposure.type: Gateway`, with the Gateway API. Also set `exposure.gatewayRef.name` and `exposure.baseDomain` or `exposure.hosts`. Without them no addresses are created, and you see no error. See [Install for production](../01-get-started/install-for-production.md) |
 | Values of a component in `krateo-overrides.yaml` | `componentValues.<component>`. Many keys have changed, so compare them with the component's page in the [catalog](/components) |
-| Profiles that switch parts on or off | `features`. See [Choose what to install](../08-administration/choose-what-to-install.md) |
-| The Secrets `jwt-sign-key`, `krateo-db` and `krateo-db-user` | Don't copy them. The new platform doesn't share keys or a database with the old one |
+| Profiles that switch parts on or off | `features`. Also list every feature that you change in `valuesOwnedFeatures`. See [Choose what to install](../08-administration/choose-what-to-install.md) |
+| The Secrets `jwt-sign-key`, `krateo-db`, `krateo-db-user`, and all whose names end in `-clientconfig` | Don't copy them. The new platform creates its own keys, certificates and database |
 | The FinOps components with `ExporterScraperConfig`, `FocusConfig` and other kinds | These kinds no longer exist. See [Cost management](../07-cost/index.md) |
 
 The history of events and the cost data of the old platform don't move. Export what you have to keep.

@@ -5,7 +5,7 @@ sidebar_position: 2
 type: explanation
 ---
 
-You move from Krateo 3 to Krateo 4 on a **new cluster**. An upgrade in place, on the cluster that runs Krateo 3, isn't supported: Krateo 4 is installed in another way, and it doesn't take over what `krateoctl` installed.
+You move from Krateo 3 to Krateo 4 on a **new cluster**. There's no upgrade in place, on the cluster that runs Krateo 3: Krateo 4 is installed in another way, and it doesn't take over what `krateoctl` installed.
 
 A second cluster has advantages, too. Your teams keep working on the old platform while you set up the new one. You move one service after the other. And until you switch the old platform off, you can go back.
 

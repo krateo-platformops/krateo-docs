@@ -353,10 +353,6 @@ A backup that was never restored is only a hope. The `restoreCheck` feature rest
    componentValues:
      restore-check:
        enabled: true
-       networkPolicy:
-         keycloak:
-           operator:
-             namespace: krateo-system
        sets:
          keycloak:
            enabled: true
@@ -368,21 +364,21 @@ A backup that was never restored is only a hope. The `restoreCheck` feature rest
            database: keycloak
    ```
 
-   `networkPolicy` lets Krateo's database operator reach the throwaway database. Without it, the test waits until its time runs out, and fails.
-
-   The throwaway database also has to reach the Kubernetes API, by default on port 6443. Look up the port and the addresses of your cluster's API server:
+   The throwaway database has to reach the Kubernetes API, by default on port 6443. Look up the port and the addresses of your cluster's API server:
 
    ```sh
    kubectl get endpointslices -n default -l kubernetes.io/service-name=kubernetes \
      -o jsonpath='{.items[0].ports[0].port} {.items[*].endpoints[*].addresses[*]}{"\n"}'
    ```
 
-   If it isn't 6443, set it as `apiServerPorts` next to `operator`. For port 443 you also have to name every address that the command prints, each with `/32`:
+   If it isn't 6443, add the port under `restore-check`. For port 443 you also have to name every address that the command prints, each with `/32`:
 
    ```yaml
-   apiServerEgress: address
-   apiServerCIDRs: ["<address>/32"]
-   apiServerPorts: [443]
+   networkPolicy:
+     keycloak:
+       apiServerEgress: address
+       apiServerCIDRs: ["<address>/32"]
+       apiServerPorts: [443]
    ```
 
    We haven't tried other ports than 6443 on a managed cluster yet. So run the test once by hand, as in the next step.

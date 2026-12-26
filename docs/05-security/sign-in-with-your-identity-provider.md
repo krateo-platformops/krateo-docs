@@ -127,7 +127,7 @@ This only hides the form. The accounts still exist and keep working. Keep `admin
 | **Access not granted**, for one person | none of their groups is in `allowedGroups` | add them to a group, or the group to the list |
 | **Access not granted**, for everybody | the provider doesn't send `groups` in the ID token | check the mapper or the scopes |
 | **Sign-in unavailable** | the user name belongs to another account, such as a local one, or it's reserved, as `admin` is | use another name at the provider |
-| **Not available to you** after signing in | the portal isn't open for the group | [open the portal for the group](./add-people-and-groups.md#2-open-the-portal-for-the-group) |
+| **This portal isn't open to your account yet** after signing in | the portal isn't open for the group | [open the portal for the group](./add-people-and-groups.md#2-open-the-portal-for-the-group) |
 | Another error | the reason is in the log | `kubectl logs -n krateo-system deploy/authn --since=10m` |
 
 ## Next steps

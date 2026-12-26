@@ -16,7 +16,7 @@ kubectl explain table.spec.widgetData --api-version=widgets.templates.krateo.io/
 kubectl explain table.spec.widgetData.columns --api-version=widgets.templates.krateo.io/v1beta1
 ```
 
-The [frontend component page](/components/self-service/frontend) has the same reference with examples.
+These descriptions are shortened. The [frontend component page](/components/self-service/frontend) has the full reference with examples.
 
 ## Fields that all widgets share
 

@@ -12,12 +12,12 @@ When something goes wrong, or an auditor asks, you want to know who did what, an
 
 | Trail | What it shows | Who switches it on |
 |---|---|---|
-| Krateo's audit trail | Sign-ins to Krateo, and changes made in the portal once you switch on their recording | Sign-ins: on by default. Portal changes: you, in Krateo's values file |
+| Krateo's audit trail | Sign-ins to Krateo, and changes made in the portal | On by default in new installations. You can switch off the records of portal changes in Krateo's values file |
 | Kubernetes' audit log | Requests to the Kubernetes API, also those from `kubectl` and from controllers | Your infrastructure provider or cluster administrator |
 
 You need both. Krateo's trail is easier to read, and it has a page of its own in the portal. Kubernetes' log also covers people who go around the portal. How much it records depends on the audit policy of your cluster.
 
-[Query the audit trail](./query-the-audit-trail.md) shows how to switch on the recording, search the records and save them as a file.
+[Query the audit trail](./query-the-audit-trail.md) shows how to search the records, save them as a file, and switch the records of portal changes off.
 
 ## The audit seal
 

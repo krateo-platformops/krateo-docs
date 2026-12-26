@@ -132,7 +132,7 @@ spec:
 EOF
 ```
 
-The button on this page is still a `Button`, and the new cluster accepts the old one. But it also refers to a `pages` object, and these are gone. With this reference, the portal shows an error instead of the page, also if the page has other widgets. The button's action has a `path` of its own and doesn't need it, so remove it:
+The button on this page is still a `Button`, and the new cluster accepts the old one. But it also refers to a `pages` object, and these are gone. The button's action has a `path` of its own and doesn't need this reference, so remove it:
 
 ```sh
 kubectl --context $NEW patch button.widgets.templates.krateo.io simple-guide-button -n krateo-system \
@@ -146,7 +146,7 @@ kubectl --context $NEW patch button.widgets.templates.krateo.io simple-guide-but
 Some fields hold free text, so the cluster accepts the old values. Search your files for them:
 
 - **`widgetDataTemplate[].forPath`** with an old field name, such as `data` or `pageSize`. The widget then stays empty. This is easy to miss.
-- **`resourcesRefs.items[].resource`** and **`allowedResources`** with the plural of a widget that is gone, such as `pages`, `panels` or `datagrids`. One such reference is enough to replace the page with an error. The new plurals are `flexes`, `cards`, `cols`, `tabs` and `listies`.
+- **`resourcesRefs.items[].resource`** and **`allowedResources`** with the plural of a widget that is gone, such as `pages`, `panels` or `datagrids`. Before frontend 1.8.243, one such reference can replace the whole page with an error. From that version on, the other widgets on the page are still shown. The new plurals are `flexes`, `cards`, `cols`, `tabs` and `listies`.
 - **A `Flex` without `krateo.io/nav-path`** is accepted, but appears nowhere as a page.
 - **`payloadKey`** in an action is gone. The values are now sent without this extra level, so check what your API expects.
 

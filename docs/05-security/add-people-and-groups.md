@@ -5,7 +5,7 @@ sidebar_position: 1.5
 type: how-to
 ---
 
-A new installation has one account, `admin`, and only the group `admins` can use the portal. Somebody in another group can sign in, but the portal only says **Not available to you** until you open it for that group. This guide adds a person, opens the portal for their group, and lets the group order one service.
+A new installation has one account, `admin`, and only the group `admins` can use the portal. Somebody in another group can sign in, but the portal only says **This portal isn't open to your account yet** until you open it for that group. This guide adds a person, opens the portal for their group, and lets the group order one service.
 
 You need the cluster from the [quickstart](../01-get-started/quickstart.md) with the `golden-path` blueprint published, or your own installation with a blueprint in place of it. Run the commands as somebody with full rights on the cluster.
 

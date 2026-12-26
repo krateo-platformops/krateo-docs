@@ -263,6 +263,10 @@ Somebody deleted an account or a group by mistake. You restore the database as i
    kubectl get backups.postgresql.cnpg.io -n krateo-system
    ```
 
+   Run the last command again until the first backup says `completed`. Until then the restored database has no full backup of its own, so don't rely on restoring it.
+
+   Don't name the schedule `keycloak-db-restored-objectstore`. Krateo uses this name itself later, and the upgrade would be refused. If that happens, delete the object that you created, and run the upgrade again.
+
 6. Put the contents of `restore.yaml` into your `krateo-values.yaml`, so that the next upgrade keeps them. In both `prefix` lines of the copy job, change `keycloak-db` to `keycloak-db-restored`, and apply the file.
 
 ## Case 2: the cluster is gone
@@ -365,6 +369,23 @@ A backup that was never restored is only a hope. The `restoreCheck` feature rest
    ```
 
    `networkPolicy` lets Krateo's database operator reach the throwaway database. Without it, the test waits until its time runs out, and fails.
+
+   The throwaway database also has to reach the Kubernetes API, by default on port 6443. Look up the port and the addresses of your cluster's API server:
+
+   ```sh
+   kubectl get endpointslices -n default -l kubernetes.io/service-name=kubernetes \
+     -o jsonpath='{.items[0].ports[0].port} {.items[*].endpoints[*].addresses[*]}{"\n"}'
+   ```
+
+   If it isn't 6443, set it as `apiServerPorts` next to `operator`. For port 443 you also have to name every address that the command prints, each with `/32`:
+
+   ```yaml
+   apiServerEgress: address
+   apiServerCIDRs: ["<address>/32"]
+   apiServerPorts: [443]
+   ```
+
+   We haven't tried other ports than 6443 on a managed cluster yet. So run the test once by hand, as in the next step.
 
 3. Don't wait for Sunday. Run it once:
 

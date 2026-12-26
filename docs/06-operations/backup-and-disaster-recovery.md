@@ -36,7 +36,6 @@ If your people sign in with your company's identity provider and you don't run K
 You need:
 
 - **A running Krateo with the `keycloak` feature.** See [Choose what to install](../08-administration/choose-what-to-install.md).
-- **A gateway of the platform:** the `ingress` or the `agentGateway` feature. Without one, cert-manager doesn't start, and the backups need it.
 - **Two buckets in an object store that speaks the S3 protocol, outside the cluster.** Put the second one in another location or another account. Switch on *Object Lock* for it, with a default retention such as 35 days. Then nobody can delete a copy during this time, not even somebody who has stolen a key.
 - **Four keys for the buckets,** each with only the rights it needs:
 
@@ -115,7 +114,8 @@ Do this at a quiet time: the database restarts once, and nobody can sign in whil
    ```sh
    VERSION=$(helm list -n krateo-system -f '^installer$' -o json | sed -E 's/.*"chart":"installer-([^"]+)".*/\1/')
    helm upgrade installer oci://ghcr.io/krateo-platformops/charts/installer \
-     --version $VERSION --namespace krateo-system -f krateo-values.yaml
+     --version $VERSION --namespace krateo-system --timeout 30m \
+     -f krateo-values.yaml
    ```
 
 4. Wait until the database has restarted with its backup helper, a second container in the same pod:
@@ -214,7 +214,8 @@ Somebody deleted an account or a group by mistake. You restore the database as i
 
    ```sh
    helm upgrade installer oci://ghcr.io/krateo-platformops/charts/installer \
-     --version $VERSION --namespace krateo-system -f krateo-values.yaml -f restore.yaml
+     --version $VERSION --namespace krateo-system --timeout 30m \
+     -f krateo-values.yaml -f restore.yaml
    until kubectl get cluster.postgresql.cnpg.io keycloak-db-restored -n krateo-system 2>/dev/null; do sleep 5; done
    kubectl wait cluster.postgresql.cnpg.io/keycloak-db-restored -n krateo-system \
      --for=condition=Ready --timeout=30m
@@ -231,7 +232,8 @@ Somebody deleted an account or a group by mistake. You restore the database as i
 
    ```sh
    helm upgrade installer oci://ghcr.io/krateo-platformops/charts/installer \
-     --version $VERSION --namespace krateo-system -f krateo-values.yaml -f restore.yaml
+     --version $VERSION --namespace krateo-system --timeout 30m \
+     -f krateo-values.yaml -f restore.yaml
    until kubectl get keycloak.k8s.keycloak.org keycloak -n krateo-system \
      -o jsonpath='{.spec.db.host}' | grep -q restored; do sleep 5; done
    kubectl rollout status statefulset/keycloak -n krateo-system --timeout=10m
@@ -267,7 +269,7 @@ Somebody deleted an account or a group by mistake. You restore the database as i
 
 You install Krateo on a new cluster and restore the database from the second bucket. In our test with a very small database, everybody could sign in again 5 to 6 minutes after the installation started. A large database takes longer.
 
-1. Create the new cluster, with a gateway as before. Then create the namespace, the two saved Secrets, and one with the restore key:
+1. Create the new cluster. Then create the namespace, the two saved Secrets, and one with the restore key:
 
    ```sh
    kubectl create namespace krateo-system
@@ -311,7 +313,8 @@ You install Krateo on a new cluster and restore the database from the second buc
 
    ```sh
    helm install installer oci://ghcr.io/krateo-platformops/charts/installer \
-     --version <your version> --namespace krateo-system -f krateo-values.yaml -f recover.yaml
+     --version <your version> --namespace krateo-system --timeout 30m \
+     -f krateo-values.yaml -f recover.yaml
    until kubectl get keycloak.k8s.keycloak.org keycloak -n krateo-system 2>/dev/null; do sleep 5; done
    kubectl wait keycloak.k8s.keycloak.org/keycloak -n krateo-system --for=condition=Ready --timeout=60m
    ```
@@ -346,6 +349,10 @@ A backup that was never restored is only a hope. The `restoreCheck` feature rest
    componentValues:
      restore-check:
        enabled: true
+       networkPolicy:
+         keycloak:
+           operator:
+             namespace: krateo-system
        sets:
          keycloak:
            enabled: true
@@ -356,6 +363,8 @@ A backup that was never restored is only a hope. The `restoreCheck` feature rest
            source: {namespace: krateo-system, clusterName: keycloak-db}
            database: keycloak
    ```
+
+   `networkPolicy` lets Krateo's database operator reach the throwaway database. Without it, the test waits until its time runs out, and fails.
 
 3. Don't wait for Sunday. Run it once:
 

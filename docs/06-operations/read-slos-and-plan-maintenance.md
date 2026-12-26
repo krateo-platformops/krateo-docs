@@ -53,7 +53,7 @@ node-upgrade   Active   20s           10m      false   Upgrade of the worker nod
 
 `LATE` can also say `true`, if a second passed between the start and the creation. That makes no difference.
 
-From now on, alerts that fire open no incident. Only alerts with `maintenancePolicy: Ignore` in their `spec` still do: set it on alerts that planned work can't cause and that you never want to miss. The window applies to the whole cluster, so keep it short.
+From now on, most alerts that fire open no incident. Alerts with `maintenancePolicy: Ignore` in their `spec` still do. Some of the default alerts have it, for example those for volumes that are filling up and for certificates that expire soon. Set it on your own alerts if planned work can't cause them and you never want to miss them. The window applies to the whole cluster, so keep it short.
 
 ## End the downtime
 
@@ -64,7 +64,7 @@ kubectl patch maintenancewindow node-upgrade --type merge \
   -p "{\"spec\":{\"end\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}}"
 ```
 
-**Don't forget this step.** An open window goes on suppressing incidents until somebody closes it.
+**Don't forget this step.** An open window goes on suppressing incidents until somebody closes it. After 24 hours, the alert **A maintenance window has been open too long** reminds you.
 
 The window then changes to `Settling`: for another 10 minutes, Krateo gives the platform time to calm down. After that it's `Ended`. Each alert follows a little later, because it has to look at a period without the downtime first. An alert that looks at the last hour is back an hour after that.
 

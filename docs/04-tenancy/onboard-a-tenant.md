@@ -26,9 +26,6 @@ features:
   tenantOnboarding: true
 valuesOwnedFeatures: [tenantOnboarding]
 componentValues:
-  authn:
-    exactUsernames:
-      enabled: true
   tenant-onboarding:
     tenantRole:
       compositionResources: [goldenpaths]
@@ -66,7 +63,6 @@ If the file already has one of these keys, for example `valuesOwnedFeatures`, ad
 
 | Setting | What it does |
 | --- | --- |
-| `authn.exactUsernames` | Tenant onboarding needs the exact user name of each sign-in, so switch this on. |
 | `tenantRole.compositionResources` | The kinds that tenants can order, in the plural. Everything else is refused. |
 | `role.rules` | What tenants can read in their own namespace. Never add Secrets here. |
 | `resourceQuota.hard` | How much each tenant can use. |
@@ -81,7 +77,8 @@ Apply the file:
 ```sh
 VERSION=$(helm list -n krateo-system -f '^installer$' -o json | sed -E 's/.*"chart":"installer-([^"]+)".*/\1/')
 helm upgrade installer oci://ghcr.io/krateo-platformops/charts/installer \
-  --version $VERSION --namespace krateo-system -f krateo-values.yaml
+  --version $VERSION --namespace krateo-system --timeout 30m \
+  -f krateo-values.yaml
 ```
 
 Wait until the rule for tenants is ready and the portal is open for them. This takes a few minutes:

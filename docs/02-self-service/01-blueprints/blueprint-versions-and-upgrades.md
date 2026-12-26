@@ -88,6 +88,20 @@ kubectl get goldenpaths -A
 
 The approval names one version. The next time you change the chart version, approve that one too.
 
+### If kubectl can't find your compositions
+
+`kubectl` remembers for a while which versions exist. After a version is gone, it may still ask for that one. Then `kubectl get` fails with an error such as `Unable to list "composition.krateo.io/v1-1-0, Resource=goldenpaths"`.
+
+:::caution
+`kubectl delete goldenpaths --all` can answer `No resources found` in this case, although your compositions still exist and keep running.
+:::
+
+This command makes `kubectl` read the list again:
+
+```sh
+kubectl api-resources --api-group=composition.krateo.io
+```
+
 ## When the new schema drops a field
 
 A new chart version can remove or rename a value. A composition that still sets the old field loses it when it moves: the new API version doesn't have it, so Kubernetes drops it. Krateo records a `CompositionFieldsPruned` warning event on the composition, and saves the dropped values in its annotation `krateo.io/pruned-fields`. If they are too large to save, the event says so, and you restore them from your own copy of the manifest:

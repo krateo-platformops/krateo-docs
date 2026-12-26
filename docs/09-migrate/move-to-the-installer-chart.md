@@ -41,18 +41,30 @@ kubectl --context $OLD get users.basic.authn.krateo.io -n krateo-system -o json 
   jq '.items |= map(select(.metadata.name | IN("admin", "cyberjoker") | not))' | jq -f clean.jq > users.json
 ```
 
-Each account refers to a Secret with its password. Copy these, too:
+The accounts bring their groups along, and a group can have other rights on the new platform than on the old one. List who is in which group:
 
 ```sh
-for SECRET in $(jq -r '.items[].spec.passwordRef.name' users.json); do
+jq -r '.items[] | "\(.metadata.name): \(.spec.groups // [] | join(", "))"' users.json
+```
+
+Edit `users.json`: take out the accounts that you no longer need, and the groups that somebody shouldn't have on the new platform. Look first at everybody who is in an administrators' group. Groups that start with `system:` are refused at sign-in.
+
+Each account refers to a Secret with its password in `krateo-system`. Copy these, too:
+
+```sh
+for SECRET in $(jq -r '.items[].spec.passwordRef.name' users.json | sort -u); do
   kubectl --context $OLD get secret $SECRET -n krateo-system -o json |
     jq '{apiVersion, kind, type, data, metadata: {name: .metadata.name, namespace: .metadata.namespace}}' |
-    kubectl --context $NEW apply -f -
+    kubectl --context $NEW create -f -
 done
 kubectl --context $NEW apply -f users.json
 ```
 
-The groups come along with the accounts, but not what the groups may do. Apply your own Roles and RoleBindings on the new cluster, and check them: [People, groups and roles](../05-security/identity-single-sign-on-and-roles.md) explains what the portal needs.
+If a Secret with the same name already exists on the new cluster, `create` stops with `already exists` and changes nothing. Then check who uses that Secret before you go on.
+
+The passwords stay the same as on the old platform. Choose new ones when the move is done. Accounts that were created in Krateo have no second factor.
+
+What the groups may do doesn't come along. Apply your own Roles and RoleBindings on the new cluster, and check them: [People, groups and roles](../05-security/identity-single-sign-on-and-roles.md) explains what the portal needs.
 
 ## Check the result
 

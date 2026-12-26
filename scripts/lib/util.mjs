@@ -27,16 +27,29 @@ const headers = (extra = {}) => {
   return h;
 };
 
+// GitHub's file server answers 503 for up to a minute when it's overloaded, so wait longer after each try.
+const TRIES = 7;
+const WAIT_MS = Number(process.env.FETCH_WAIT_MS ?? 1000);
+
 export async function fetchOk(url, opts = {}) {
   for (let attempt = 1; ; attempt++) {
-    const res = await fetch(url, { ...opts, headers: headers(opts.headers) });
-    if (res.ok) return res;
-    if (res.status === 404) return null;
-    if ((res.status === 403 || res.status === 429) && res.headers.get('x-ratelimit-remaining') === '0') {
-      throw new Error(`GitHub API rate limit reached (${url}). Set GITHUB_TOKEN, e.g. GITHUB_TOKEN=$(gh auth token).`);
+    let problem;
+    try {
+      const res = await fetch(url, { ...opts, headers: headers(opts.headers) });
+      if (res.ok) return res;
+      if (res.status === 404) return null;
+      if ((res.status === 403 || res.status === 429) && res.headers.get('x-ratelimit-remaining') === '0') {
+        return Promise.reject(new Error(`GitHub API rate limit reached (${url}). Set GITHUB_TOKEN, e.g. GITHUB_TOKEN=$(gh auth token).`));
+      }
+      problem = `${res.status} ${res.statusText}`;
+      // Other 4xx answers don't change by asking again.
+      if (res.status < 500 && res.status !== 408 && res.status !== 429 && attempt >= 3) throw new Error(`${problem} for ${url}`, { cause: 'final' });
+    } catch (e) {
+      if (e.cause === 'final') throw e;
+      problem = `${e.message}${e.cause?.code ? ` (${e.cause.code})` : ''}`;
     }
-    if (attempt >= 3) throw new Error(`${res.status} ${res.statusText} for ${url}`);
-    await new Promise((r) => setTimeout(r, 1000 * attempt));
+    if (attempt >= TRIES) throw new Error(`${problem} for ${url}`);
+    await new Promise((r) => setTimeout(r, WAIT_MS * 2 ** (attempt - 1) * (0.75 + Math.random() / 2)));
   }
 }
 

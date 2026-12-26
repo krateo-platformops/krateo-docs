@@ -17,7 +17,7 @@ During an upgrade, the services that your teams ordered keep running. The portal
    helm list -n krateo-system
    ```
 
-   The column `CHART` shows it, for example `installer-0.3.1055`.
+   The column `CHART` shows it, for example `installer-0.3.1080`.
 
 2. Read what changes. The [releases of the installer](https://github.com/krateo-platformops/installer/releases) list it, and each component has its own notes in the [component catalog](/components). From 0.3.1003 on, each release starts with what you need to do (**For whoever updates**) and whether you can go back (**Way back**). Read these for every version between yours and the new one.
 

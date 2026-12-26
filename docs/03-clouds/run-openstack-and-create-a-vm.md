@@ -141,7 +141,7 @@ until kubectl get compositions -n openstack | grep -q nova; do sleep 10; done
 kubectl wait compositions --all -n openstack --for=condition=Ready --timeout=45m
 ```
 
-If your nodes have `/dev/kvm`, add `"compute":{"virtType":"kvm"}` to `spec`.
+If your nodes have `/dev/kvm`, add `"compute":{"virtType":"kvm"}` to `spec`. Every node with the label `openstack-compute-node` then needs `/dev/kvm`.
 
 ## 7. Create a network and a VM
 
@@ -199,5 +199,5 @@ kubectl delete namespace openstack
 
 ## Next steps
 
-- The [README of the blueprint](https://github.com/krateo-blueprints/krateo-openstack-blueprint#readme) covers all services, storage with Ceph, external networks and updates. For all 32 services plan 16 vCPUs, 64 GB of memory and at least 3 nodes.
+- The [README of the blueprint](https://github.com/krateo-blueprints/krateo-openstack-blueprint#readme) covers all services, storage with Ceph, external networks and updates. For all 31 components that need no special hardware, plan 16 vCPUs, 64 GB of memory and at least 2 nodes, better 3.
 - [How Krateo connects to a cloud](./how-krateo-connects-to-a-cloud.md) explains how to manage networks and machines as Kubernetes resources.

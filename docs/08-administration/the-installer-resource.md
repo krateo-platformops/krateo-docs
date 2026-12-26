@@ -39,7 +39,7 @@ kubectl get installers installer -n krateo-system \
 
 ## It's a composition like any other
 
-Krateo installs itself with its own mechanism. The installer chart is registered with a [CompositionDefinition](../02-self-service/service-catalog-blueprints-compositions-and-versions.md), and the `Installer` resource is a composition of it. The components are compositions too. This lists them all, with their state:
+Krateo installs itself with its own mechanism. The installer chart is registered with a [CompositionDefinition](../02-self-service/01-blueprints/publish-a-blueprint.md), and the `Installer` resource is a composition of it. The components are compositions too. This lists them all, with their state:
 
 ```sh
 kubectl get compositions -n krateo-system \

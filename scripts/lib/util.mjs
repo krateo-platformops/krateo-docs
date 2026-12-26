@@ -49,7 +49,7 @@ async function limited(url, init) {
   }
 }
 
-export async function fetchOk(url, opts = {}) {
+export async function fetchOk(url, opts = {}, tries = TRIES) {
   for (let attempt = 1; ; attempt++) {
     let problem;
     try {
@@ -66,14 +66,25 @@ export async function fetchOk(url, opts = {}) {
       if (e.cause === 'final') throw e;
       problem = `${e.message}${e.cause?.code ? ` (${e.cause.code})` : ''}`;
     }
-    if (attempt >= TRIES) throw new Error(`${problem} for ${url}`);
+    if (attempt >= tries) throw new Error(`${problem} for ${url}`);
     await new Promise((r) => setTimeout(r, WAIT_MS * 2 ** (attempt - 1) * (0.75 + Math.random() / 2)));
   }
 }
 
+const RAW_URL = process.env.RAW_URL ?? 'https://raw.githubusercontent.com';
+
 /** Raw file from a public repo at a ref. Returns null on 404. */
 export async function rawFile(repo, ref, filePath) {
-  const res = await fetchOk(`https://raw.githubusercontent.com/${repo}/${encodeURIComponent(ref)}/${filePath}`);
+  let res;
+  try {
+    res = await fetchOk(`${RAW_URL}/${repo}/${encodeURIComponent(ref)}/${filePath}`, {}, 4);
+  } catch (e) {
+    // The file server and the API fail independently. The API has an hourly limit, so it's only the second choice.
+    console.warn(`warning: ${e.message}; asking the GitHub API instead`);
+    res = await fetchOk(`https://api.github.com/repos/${repo}/contents/${filePath.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(ref)}`, {
+      headers: { Accept: 'application/vnd.github.raw+json' },
+    });
+  }
   return res ? Buffer.from(await res.arrayBuffer()) : null;
 }
 

@@ -47,9 +47,19 @@ Always pass your values file, and don't use `--reuse-values`: it would bring bac
 Helm returns after a few minutes. The components move to their new versions after that, one after another.
 
 :::warning[If Helm reports a failure, run the upgrade again]
-Near the end, Helm waits until the cluster serves the new version of the `Installer` resource. Without `--timeout 30m`, it gives up after 5 minutes, which can be too short. You then see `UPGRADE FAILED: post-upgrade hooks failed`.
+Near the end, Helm waits until the platform has taken over the new version. Without `--timeout 30m`, it gives up after 5 minutes, which can be too short. You then see `UPGRADE FAILED: post-upgrade hooks failed`.
 
-Run the same command again until Helm reports success. Until then the upgrade isn't complete, even if everything is ready: components can still have their old versions.
+What happens next depends on the version you're upgrading to:
+
+- **0.3.1072 or later:** the upgrade goes on in the cluster. Wait until this command prints nothing and [the platform is ready](#check-the-result):
+
+  ```sh
+  kubectl get installers.composition.krateo.io installer -n krateo-system \
+    -o jsonpath='{.metadata.annotations.krateo\.io/update-unfinished}'
+  ```
+
+  Then run the same upgrade again, so that Helm records it as successful. If the text is still there after 20 minutes, the upgrade has stopped. The text says what to do.
+- **Before 0.3.1072:** the upgrade stops halfway. Run the same command again until Helm reports success. Until then components can still have their old versions, even if everything is ready.
 :::
 
 ### Stop at 0.3.1053 on the way
@@ -105,6 +115,8 @@ helm upgrade installer oci://ghcr.io/krateo-platformops/charts/installer \
   --version <previous version> --namespace krateo-system --timeout 30m \
   -f krateo-values.yaml
 ```
+
+First read the paragraph **Way back** in the [releases of the installer](https://github.com/krateo-platformops/installer/releases), for every version that you go back over. Some need a step before, such as taking a value out of your file.
 
 **Don't use `helm rollback`.** It reports success, but it doesn't change the `Installer` resource, so the platform stays on the new version.
 

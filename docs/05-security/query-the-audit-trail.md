@@ -1,6 +1,6 @@
 ---
 title: Query the audit trail
-description: Switch on the records of portal changes, search them on the Audit page, and query them with SQL.
+description: See what Krateo records, search the records on the Audit page, and query them with SQL.
 sidebar_position: 12
 type: how-to
 ---
@@ -12,15 +12,19 @@ The audit trail tells you who changed what through Krateo, when, and with which 
 - You need Krateo with its observability components, as in the [quickstart](../01-get-started/quickstart.md).
 - For the setting and the queries you need `kubectl` and `helm`, with administrator rights in Krateo's namespace, `krateo-system`.
 
-## Switch on the records of portal changes
+## What is recorded
 
-In a default installation, the trail holds sign-ins only. Changes and exports that people make in the portal are added once you switch them on. Add this to the values file of your installation:
+The trail holds sign-ins, and changes and exports that people make in the portal. You don't have to set anything for this. It needs the Audit page and the observability components, which are part of the default installation.
+
+This is the default from installer 0.3.1080 on. If you upgrade from an earlier version, the records of portal changes start with the upgrade, unless you had already switched them on. Earlier changes aren't added.
+
+To switch the records of portal changes off, add this to the values file of your installation. Keep the quotes, or the installer refuses the value:
 
 ```yaml title="krateo-values.yaml"
 componentValues:
   snowplow:
     env:
-      OTEL_LOGS_ENABLED: "true"
+      OTEL_LOGS_ENABLED: "false"
 ```
 
 If the file already has `componentValues`, add only the lines below it. Then apply the file, with the version you have installed:
@@ -32,14 +36,12 @@ helm upgrade installer oci://ghcr.io/krateo-platformops/charts/installer \
   -f krateo-values.yaml --timeout 30m
 ```
 
-Check that the setting has arrived. It can take a minute until this prints `true`:
+An upgrade doesn't change a value that you have set. To see which one applies, run this command. It can take a minute until it shows a change:
 
 ```sh
 kubectl get configmap snowplow -n krateo-system \
   -o jsonpath='{.data.OTEL_LOGS_ENABLED}{"\n"}'
 ```
-
-Changes made before that aren't added later.
 
 ## Search in the portal
 
@@ -110,7 +112,7 @@ To save the result as a file, replace `PrettyCompact` with `CSVWithNames` and ad
 ## What isn't in the trail
 
 - Changes made directly in Kubernetes, for example with `kubectl`. For those, use the audit log of the Kubernetes API server, which your infrastructure provider or your cluster administrator switches on.
-- What people only looked at. Reading leaves no record, except for exports.
+- What people only looked at. Opening a page leaves no record; exports do.
 
 A missing record is no proof that nothing happened. For investigations, also use the audit log of the Kubernetes API server.
 

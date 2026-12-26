@@ -22,7 +22,7 @@ Krateo reaches that infrastructure through Kubernetes and other standard interfa
 | Backups | Can schedule database backups and copy them to a second location | Runs the jobs | The storage for both copies, in places that don't fail together |
 | Availability | Puts its components back when they drift | Restarts failed workloads and moves them to healthy nodes | Several zones, spare nodes, and a control plane with an agreed uptime |
 | Monitoring | Collects logs, metrics and traces from the cluster, and raises alerts | Reports the state of workloads and nodes | Monitoring of what is under the cluster: hardware, network and the control plane, if you don't run it |
-| Cost | Measures usage per tenant, applies your price list, shows and exports it | Reports what workloads request and use | The prices, and the bill for what's outside the cluster |
+| Cost | Applies your price list, and shows and exports the costs of each tenant | Reports what workloads request and use | The prices, and the bill for what's outside the cluster |
 | Where data is kept | Keeps its own data in the cluster | Runs workloads on the nodes you give it | The country and data center of the nodes, volumes and backups |
 
 Some of Krateo's part is optional: tenants, cost and backups, for example, are features that you switch on.

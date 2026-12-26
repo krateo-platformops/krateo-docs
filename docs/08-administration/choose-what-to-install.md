@@ -21,7 +21,7 @@ Each feature is a switch in the values file. Some do nothing until you configure
 | `breakGlass` | Emergency access for a limited time, approved by a second person | The roles that may be requested |
 | `announcements` | Notices to all users or to one tenant, with a page for administrators | |
 | `serviceDesk` | A ticket queue and a page to raise a ticket | The groups that may use it |
-| `showback` | Usage and cost for each tenant | A price list |
+| `showback` | Costs for each tenant | A price list |
 | `tenantOnboarding` | A namespace, a role and a quota for each new tenant | The tenant groups |
 | `cloudnativePg` | The operator for PostgreSQL databases | |
 | `cnpgBackups` | Backups of these databases to object storage | `cloudnativePg` or `keycloak`, and cert-manager |

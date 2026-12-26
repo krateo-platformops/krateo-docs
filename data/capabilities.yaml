@@ -184,13 +184,12 @@ areas:
     pageSlug: backup-and-disaster-recovery
 - slug: cost
   title: Cost management
-  summary: Usage measured and rated against price lists, shown back per tenant, composition and tag.
+  summary: Costs from your own price list, shown for each tenant.
   subAreas:
   - id: '6.1'
     title: Usage, cost and showback
     summary: >-
-      Krateo collects usage from the platform, rates it with a price list and shows cost per tenant and
-      per composition.
+      Costs from your own price list, shown for each tenant.
     components: cmp-usage-collector, showback, krateo-llm-usage-writer, frontend (cost pages).
     page: Usage, cost and showback
     pageSlug: usage-cost-and-showback

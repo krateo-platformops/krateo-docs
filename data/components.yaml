@@ -249,7 +249,7 @@ components:
     title: showback
     repo: krateo-platformops/showback
     capability: cost
-    summary: "Rates measured usage against price lists and serves cost per tenant, composition and tag."
+    summary: "Applies price lists and serves the costs of each tenant."
     dependsOn: [observability, core-provider]
     pin: showback
     charts: [showback]

@@ -1,6 +1,6 @@
 ---
 title: Usage, cost and showback
-description: Krateo collects usage from the platform, rates it with a price list and shows cost per tenant and per composition..
+description: Costs from your own price list, shown for each tenant.
 sidebar_position: 2
 type: explanation
 status: draft
@@ -11,7 +11,7 @@ capability: '6.1'
 This page is an outline. It isn't written yet.
 :::
 
-Krateo collects usage from the platform, rates it with a price list and shows cost per tenant and per composition.
+Costs from your own price list, shown for each tenant.
 
 ## Components
 

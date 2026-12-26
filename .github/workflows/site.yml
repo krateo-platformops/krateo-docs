@@ -94,7 +94,14 @@ jobs:
           echo "${VALE_SHA256}  vale.tar.gz" | sha256sum -c -
           tar xzf vale.tar.gz vale
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
-      - run: vale sync
+      # Vale gets its style package from GitHub's file server, which sometimes answers 503.
+      - name: Get the style package
+        run: |
+          for wait in 5 15 30 60 0; do
+            vale sync && exit 0
+            sleep "$wait"
+          done
+          exit 1
       # Suggestions are listed in the log; only a broken setup fails the job.
       - run: vale --no-exit docs README.md CONTRIBUTING.md
 

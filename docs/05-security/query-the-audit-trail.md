@@ -14,9 +14,7 @@ The audit trail tells you who changed what through Krateo, when, and with which 
 
 ## What is recorded
 
-The trail holds sign-ins, and changes and exports that people make in the portal. You don't have to set anything for this. It needs the Audit page and the observability components, which are part of the default installation.
-
-This is the default from installer 0.3.1080 on. If you upgrade from an earlier version, the records of portal changes start with the upgrade, unless you had already switched them on. Earlier changes aren't added.
+In a new installation from installer 0.3.1080 on, the trail holds sign-ins, and changes that people make in the portal. You don't have to set anything for this. It needs the Audit page and the observability components, which are part of the default installation.
 
 To switch the records of portal changes off, add this to the values file of your installation. Keep the quotes, or the installer refuses the value:
 
@@ -36,7 +34,7 @@ helm upgrade installer oci://ghcr.io/krateo-platformops/charts/installer \
   -f krateo-values.yaml --timeout 30m
 ```
 
-An upgrade doesn't change a value that you have set. To see which one applies, run this command. It can take a minute until it shows a change:
+In an existing installation, a value that you set yourself stays. To see which value applies, run this command. It can take a minute until it shows a change:
 
 ```sh
 kubectl get configmap snowplow -n krateo-system \
@@ -112,7 +110,7 @@ To save the result as a file, replace `PrettyCompact` with `CSVWithNames` and ad
 ## What isn't in the trail
 
 - Changes made directly in Kubernetes, for example with `kubectl`. For those, use the audit log of the Kubernetes API server, which your infrastructure provider or your cluster administrator switches on.
-- What people only looked at. Opening a page leaves no record; exports do.
+- What people only looked at. Opening a page leaves no record.
 
 A missing record is no proof that nothing happened. For investigations, also use the audit log of the Kubernetes API server.
 

@@ -20,6 +20,8 @@ The site publishes these pages from a component's `docs/` folder:
 
 To keep a page off the site, set `publish: false`. Change logs, release process notes and design records stay in the component repo unless you opt them in.
 
+If a component withdraws a sentence that is still in its released docs, add it to [`data/corrections.yaml`](data/corrections.yaml) until the site uses a release without it.
+
 A page that contains a private term is withheld, and the Site workflow's summary lists it. Links to it go to GitHub instead.
 
 [`tools/okf/test/fixture/docs`](tools/okf/test/fixture/docs) is a complete example of the files described below.

@@ -257,7 +257,7 @@ components:
     title: Usage collector
     repo: krateo-platformops/cmp-usage-collector
     capability: cost
-    summary: "Samples what each tenant uses and sends it to showback."
+    summary: "Collects the resource figures of each tenant and sends them to showback."
     pin: cmp-usage-collector
     charts: [cmp-usage-collector, krateo-llm-usage-writer]
 

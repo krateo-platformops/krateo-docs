@@ -34,7 +34,9 @@ Follow [Install for production](../01-get-started/install-for-production.md), an
 
 The kinds for accounts, LDAP, OAuth and OIDC still exist with the same names. If you connected your company's identity provider, set it up again with [Sign in with your identity provider](../05-security/sign-in-with-your-identity-provider.md), because the address of the portal has changed: the provider has to know the new one.
 
-Accounts that you created in Krateo itself can move. Set `OLD` and `NEW` to the contexts of the two clusters, and create `clean.jq` as shown in [Compositions and CompositionDefinitions](./compositions-and-compositiondefinitions.md#before-you-start). Then export the accounts, without `admin`, which the new platform already has, and without the demo account `cyberjoker`:
+Accounts that you created in Krateo itself can move. Don't carry over the account of anybody who will sign in with your identity provider.
+
+Set `OLD` and `NEW` to the contexts of the two clusters, and create `clean.jq` as shown in [Compositions and CompositionDefinitions](./compositions-and-compositiondefinitions.md#before-you-start). Then export the accounts, without `admin`, which the new platform already has, and without the demo account `cyberjoker`:
 
 ```sh
 kubectl --context $OLD get users.basic.authn.krateo.io -n krateo-system -o json |
@@ -67,13 +69,21 @@ When all Secrets are copied, create the accounts:
 kubectl --context $NEW apply -f users.json
 ```
 
-The passwords stay the same as on the old platform. Choose new ones when the move is done. Accounts that were created in Krateo have no second factor.
+The passwords stay the same as on the old platform. Choose new ones when the move is done. If you need a second factor, use your company's identity provider for sign-in.
 
 What the groups may do doesn't come along. Apply your own Roles and RoleBindings on the new cluster, and check them: [People, groups and roles](../05-security/identity-single-sign-on-and-roles.md) explains what the portal needs.
 
 ## Check the result
 
-Sign in to the new portal with one of the accounts. It shows no services yet.
+After about a minute, look at the accounts. `NAMEAVAILABLE` must be `True` for each of them:
+
+```sh
+kubectl --context $NEW get users.basic.authn.krateo.io -n krateo-system
+```
+
+If it says `False`, that account can't sign in. Leave it out of the export.
+
+Then sign in to the new portal with one of the accounts. It shows no services yet.
 
 ## Next step
 

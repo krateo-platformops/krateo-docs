@@ -176,7 +176,19 @@ To publish a blueprint from the portal instead of with `kubectl`, follow the [Qu
 
 ## Remove a blueprint
 
-Deleting a CompositionDefinition removes the kind, its controller **and every composition of that kind**, with everything their charts installed. Two things stay: objects that the chart marks `helm.sh/resource-policy: keep`, and the releases of compositions whose [deletion policy](../02-compositions/advanced/management-and-deletion-policies.md) is `orphan`. If some compositions are still on an older version, move or delete them first, then delete the blueprint.
+Deleting a CompositionDefinition removes the kind, its controller and the compositions on its current chart version, with everything their charts installed. Three things stay: objects that the chart marks `helm.sh/resource-policy: keep`, usually the volume claims that a StatefulSet made from its `volumeClaimTemplates`, and the releases of compositions whose [deletion policy](../02-compositions/advanced/management-and-deletion-policies.md) is `orphan`.
+
+:::danger[This deletes what people ordered]
+Deleting a CompositionDefinition also deletes the compositions on its current chart version, in all namespaces, and uninstalls their releases. **Their data goes too:** a volume claim that belongs to a release is deleted with it, and depending on the StorageClass, its volume as well. This can't be undone.
+
+Compositions on an older chart version keep running, but nothing looks after them any more, and the definition stays in deletion. Move or delete them first.
+
+List what exists, and back up what you need:
+
+```sh
+kubectl get goldenpaths -A
+```
+:::
 
 ```sh
 kubectl delete compositiondefinition golden-path -n demo-system

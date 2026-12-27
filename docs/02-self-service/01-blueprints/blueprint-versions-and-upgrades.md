@@ -357,7 +357,11 @@ kubectl delete goldenpath first-game new-game -n demo-system
 kubectl patch compositiondefinition golden-path -n demo-system --type merge -p '{"spec":{"chart":{"version":"1.2.0"}}}'
 ```
 
-If you don't need the blueprint any more, delete it instead. This also deletes every game that was ordered from it. If some games are still on an older version, move or delete them first, then delete the blueprint.
+If you don't need the blueprint any more, you can delete it instead.
+
+:::danger[This deletes what people ordered]
+This also deletes the games on the blueprint's current version, in all namespaces, with their data. It can't be undone. Games on an older version keep running, but nothing looks after them any more: move or delete them first. [Remove a blueprint](./publish-a-blueprint.md#remove-a-blueprint) has the details.
+:::
 
 ```sh
 kubectl delete compositiondefinition golden-path -n demo-system

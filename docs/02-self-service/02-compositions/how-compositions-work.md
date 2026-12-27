@@ -114,7 +114,7 @@ Krateo does this in two steps because `helm uninstall` alone deletes custom reso
 To keep what a composition created when you delete it, see [Management and deletion policies](./advanced/management-and-deletion-policies.md).
 
 :::warning
-Deleting a blueprint deletes its compositions too. [Remove a blueprint](../01-blueprints/publish-a-blueprint.md#remove-a-blueprint) says what stays, and what to do first.
+Deleting a blueprint deletes its compositions and their data too. [Remove a blueprint](../01-blueprints/publish-a-blueprint.md#remove-a-blueprint) says what stays, and what to do first.
 :::
 
 ## Which controller reconciles a composition

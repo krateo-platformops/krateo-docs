@@ -147,7 +147,11 @@ Replace the token in the Secret `spoke-access`. Krateo notices it by itself, wit
 
 ## Disconnect the spoke
 
-Delete in this order, so that Krateo can still reach the spoke while it cleans up:
+Delete in this order, so that Krateo can still reach the spoke while it cleans up.
+
+:::danger[This deletes what people ordered]
+Deleting the CompositionDefinition also deletes the compositions made from it, with their data. List them first, and back up what you need: `kubectl --context hub get goldenpaths -A`
+:::
 
 ```sh
 kubectl --context hub delete goldenpath my-game -n spoke-apps

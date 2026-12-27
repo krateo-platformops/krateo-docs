@@ -42,7 +42,7 @@ If External Secrets is already running in your cluster, skip this command.
 ## 2. Publish the blueprint
 
 ```sh
-OPENSTACK=0.3.85
+OPENSTACK=0.3.86
 RELEASE=https://github.com/krateo-blueprints/krateo-openstack-blueprint/releases/download/$OPENSTACK
 kubectl create namespace openstack-system
 kubectl apply -f $RELEASE/compositiondefinition-openstack.yaml
@@ -61,7 +61,7 @@ Create one composition:
 ```sh
 kubectl create namespace openstack
 kubectl apply -f - <<'EOF'
-apiVersion: composition.krateo.io/v0-3-85
+apiVersion: composition.krateo.io/v0-3-86
 kind: Openstack
 metadata:
   name: openstack

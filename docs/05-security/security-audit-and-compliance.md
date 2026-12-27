@@ -26,7 +26,7 @@ With the feature `auditWorm` switched on, the platform keeps a second copy of th
 Know its limits:
 
 - The Audit page reads the original records, not the sealed copy.
-- The seal doesn't protect against someone who has full control of the database.
+- The seal doesn't protect against someone who has write access to the audit tables in the database.
 
 [Choose what to install](../08-administration/choose-what-to-install.md) shows how to switch a feature on.
 

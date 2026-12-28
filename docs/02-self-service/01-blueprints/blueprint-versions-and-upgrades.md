@@ -46,7 +46,7 @@ With the default policy, each composition is then upgraded to chart 1.2.0 by the
 
 ## Choose an upgrade policy
 
-`spec.upgradePolicy` decides what happens to existing compositions. A new order uses the version named in its `apiVersion`. Use the current one: older versions stay available only while compositions still use them.
+When you change the chart version, `spec.upgradePolicy` decides what happens to the compositions that already exist:
 
 | Policy | Existing compositions |
 |---|---|
@@ -56,15 +56,17 @@ With the default policy, each composition is then upgraded to chart 1.2.0 by the
 
 With `Manual` or `Paused`, the old version's controller keeps running, so compositions on the old version are still kept in their declared state.
 
-### Change a composition while two versions are served
+The policy doesn't affect new orders: each one uses the version in its `apiVersion`. Order with the current version, because Krateo stops serving an older one as soon as no composition uses it.
 
-While two versions are served, a change made through another version moves the composition to that version. So name the composition's own version when you change it, here `v1-1-0`:
+### Change a composition that stays on the old version
+
+With `Manual` or `Paused`, `my-game` can stay on `v1-1-0` after you publish chart 1.2.0, while `v1-2-0` is the current version. To change it, name its version in the command:
 
 ```sh
 kubectl -n demo-system patch goldenpaths.v1-1-0.composition.krateo.io my-game --type merge -p '{"spec":{"office":{"pet":"robot"}}}'
 ```
 
-The same goes for `kubectl annotate` and `kubectl edit`.
+`goldenpaths.v1-1-0.composition.krateo.io` means "the GoldenPath compositions, at version `v1-1-0`". With only `goldenpath my-game`, `kubectl` picks a version by itself, and a change sent through `v1-2-0` moves `my-game` to `v1-2-0`, without your approval. The same goes for `kubectl annotate` and `kubectl edit`.
 
 ### Approve a move by hand
 

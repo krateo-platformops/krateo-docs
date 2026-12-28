@@ -16,7 +16,7 @@ The service is [The Golden Path](https://github.com/krateo-platformops/golden-pa
 
 You need:
 
-- [Docker](https://docs.docker.com/get-docker/), with about 4 CPUs and 12 GB of memory free for it
+- [Docker](https://docs.docker.com/get-docker/), with about 4 CPUs and 16 GB of memory free for it
 - [kind](https://kind.sigs.k8s.io/docs/user/quick-start/#installation), to run Kubernetes in Docker
 - [kubectl](https://kubernetes.io/docs/tasks/tools/)
 - [Helm](https://helm.sh/docs/intro/install/) 3.8 or later
@@ -40,6 +40,8 @@ kind create cluster --name krateo --image kindest/node:v1.36.1 --config kind.yam
 ```
 
 Keep the three workers, also on a small machine. Krateo's components reserve more CPU than they use, and kind counts your machine's CPUs once for each node. With a single node, some components may never start.
+
+kind counts your machine's memory once for each node too, so Kubernetes can't tell when the machine runs out of it. That's why Docker needs the full 16 GB.
 
 ## Install Krateo
 
@@ -70,26 +72,18 @@ Install the installer chart. It installs the rest of Krateo:
 
 ## Wait for Krateo to be ready
 
-The installer installs Krateo's components one after another, and lists the ones that are still to come in a report. Wait until none is left, and then until every component is `Ready`. This takes about 10 minutes:
+The installer installs Krateo's components one after another. Wait until it and every component report `Ready`. This takes about 10 minutes:
 
-{/* Keep all three commands and their order. `kubectl wait --all` only knows the objects that exist when it starts, and the Installer
-can be Ready before later components exist (seen with 0.3.1015 in 3 of 5 installs). `withheld=0` has to come first. */}
+{/* The Installer can report Ready before its later components exist (seen with 0.3.1015 in 3 of 5 installs), and `kubectl wait --all`
+only waits for the objects that exist when it starts. The sentence after the commands covers that case. A single condition that means
+"everything is installed" belongs in the installer; the page can then wait for it with one command. */}
 
 ```sh
-until kubectl get configmap krateo-withheld-report -n krateo-system \
-  -o jsonpath='{.data.summary}' 2>/dev/null | grep -q ' withheld=0 '; do sleep 5; done
 kubectl wait installers --all -n krateo-system --for=condition=Ready --timeout=15m
 kubectl wait compositions --all -n krateo-system --for=condition=Ready --timeout=15m
 ```
 
-Run all the commands, in this order. The installer can report `Ready` too early, while components are still missing, so waiting for that alone isn't enough. The first command prints nothing until it's done. The others print `condition met` for each resource.
-
-If you're still waiting after 20 minutes, press Ctrl+C. The report says which components are missing and why, and the list of pods shows what is still starting:
-
-```sh
-kubectl get configmap krateo-withheld-report -n krateo-system -o yaml
-kubectl get pods -n krateo-system
-```
+Both commands print `condition met` for each resource. The installer can still be adding components when they finish: if the portal doesn't open in the next step, wait a few minutes and run the two commands again. `kubectl get pods -n krateo-system` shows what is still starting.
 
 ## Open the portal
 

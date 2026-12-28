@@ -15,7 +15,7 @@ The [quickstart](./quickstart.md) runs Krateo on your own machine. This page ins
 - **Kubernetes 1.36 or later.** Krateo relies on `MutatingAdmissionPolicy`, which is generally available from 1.36.
 - **Helm 3.8 or later.**
 - **A default StorageClass.** The observability stack keeps its data on persistent volumes.
-- **Enough room.** In our test, four nodes with 4 CPUs and 16 GiB each were enough for 50 people and 400 compositions. [What Krateo needs from your infrastructure](./what-krateo-needs-from-your-infrastructure.md#size) says what exactly we tested, and what we didn't.
+- **Enough room.** About 4 CPUs and 16 GB of memory for the default install.
 - **What your exposure needs**, from the next step: a load balancer controller, which managed clusters have, or the Gateway API and a Gateway controller.
 
 ## Choose exposure
@@ -109,23 +109,22 @@ With these values the portal is at `https://portal.example.com`, and the others 
 
 ## Watch it converge
 
-The installer installs the components one after another, and lists the ones that are still to come in a report. Wait until none is left, and then until every component is `Ready`:
+The installer installs the components one after another. Wait until it and every component report `Ready`:
 
-{/* Keep all three commands and their order. `kubectl wait --all` only knows the objects that exist when it starts, and the Installer
-can be Ready before later components exist (seen with 0.3.1015 in 3 of 5 installs). `withheld=0` has to come first. */}
+{/* The Installer can report Ready before its later components exist (seen with 0.3.1015 in 3 of 5 installs), and `kubectl wait --all`
+only waits for the objects that exist when it starts. The sentence after the commands covers that case. A single condition that means
+"everything is installed" belongs in the installer; the page can then wait for it with one command. */}
 
 ```sh
-until kubectl get configmap krateo-withheld-report -n krateo-system \
-  -o jsonpath='{.data.summary}' 2>/dev/null | grep -q ' withheld=0 '; do sleep 5; done
 kubectl wait installers --all -n krateo-system --for=condition=Ready --timeout=15m
 kubectl wait compositions --all -n krateo-system --for=condition=Ready --timeout=15m
 ```
 
-Run all the commands, in this order. The installer can report `Ready` too early, while components are still missing, so waiting for that alone isn't enough.
+The installer can still be adding components when the commands finish. If a component you expect is missing, wait a few minutes and run them again.
 
 If you switched on optional features, the last command can time out although everything is installed: a few components contain nothing that Krateo can check. They show `Unknown` with the reason `ZeroEvidence`, and you can ignore them.
 
-If a component needs something your cluster doesn't have, the first command never ends. Press Ctrl+C, and read in the report which component is missing and why:
+If a component never appears, it needs something your cluster doesn't have. This report says which component, and why:
 
 ```sh
 kubectl get configmap krateo-withheld-report -n krateo-system -o yaml

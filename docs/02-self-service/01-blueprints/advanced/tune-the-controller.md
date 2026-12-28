@@ -58,7 +58,7 @@ Every controller is a pod. Each pod reserves memory and counts against the node'
 
 ### Put blueprints in a pool
 
-Each blueprint names the pool it joins, in `spec.controller.pool`. This example puts the Quickstart's game into a pool named `team-apps`. If golden-path 1.2.0 is already published, the command only adds the pool to it.
+Each blueprint names the pool it joins in `spec.controller.pool`. This example puts the Quickstart's game into a pool named `team-apps`. If golden-path 1.2.0 is already published, the command only adds the pool to it.
 
 ```sh
 kubectl apply -f - <<'EOF'

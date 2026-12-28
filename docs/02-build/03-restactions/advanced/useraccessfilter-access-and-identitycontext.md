@@ -1,17 +1,18 @@
 ---
-title: userAccessFilter, access and identityContext
-description: List across namespaces and keep only what each person may see, ask what the caller may do, and use the caller's name and groups safely.
+title: userAccessFilter, access, identityContext and exportJwt
+description: List across namespaces and keep only what each person may see, ask what the caller may do, use the caller's name and groups safely, and forward the caller's token.
 sidebar_position: 1
 type: how-to
 ---
 
-A RESTAction's calls to Kubernetes run as the person who asked, so RBAC already decides what each person gets. Three situations need more than that:
+A RESTAction's calls to Kubernetes run with the identity of the user making the call, so RBAC already decides what each user gets. Three situations need more than that:
 
 - a list across namespaces, for people who have access to only some of them: `userAccessFilter`;
 - a page that should disable a button the person isn't allowed to use: `access`;
-- data that belongs to one person, such as their own settings: `identityContext`.
+- data that belongs to one person, such as their own settings: `identityContext`;
+- a call to snowplow at an address other than its own, which needs the caller's token: `exportJwt`.
 
-The examples run with the script from [Write a RESTAction](../write-a-restaction.md#before-you-start). They need games in a second namespace, `team-a`, that `viewer` may read:
+The examples use the `restaction` helper function from [Write a RESTAction](../write-a-restaction.md#before-you-start). They need games in a second namespace, `team-a`, that `viewer` may read:
 
 ```sh
 kubectl create namespace team-a
@@ -44,7 +45,7 @@ spec:
     path: /apis/composition.krateo.io/v1-0-0/goldenpaths
     filter: '[.games.items[] | {namespace: .metadata.namespace, name: .metadata.name}]'
 EOF
-./restaction.sh all-games viewer
+restaction all-games viewer
 ```
 
 ```
@@ -87,7 +88,7 @@ spec:
       resource: goldenpaths
     filter: '[.games.items[] | {namespace: .metadata.namespace, name: .metadata.name}]'
 EOF
-./restaction.sh all-my-games viewer
+restaction all-my-games viewer
 ```
 
 ```
@@ -103,7 +104,7 @@ X-Snowplow-Stage-Outcomes: []
 }
 ```
 
-`./restaction.sh all-my-games` returns all three games to `admin`: `my-game` and `second-game` in `demo-system`, and `team-a-game`.
+`restaction all-my-games` returns all three games to `admin`: `my-game` and `second-game` in `demo-system`, and `team-a-game`.
 
 | Field | What it does |
 |---|---|
@@ -147,7 +148,7 @@ spec:
       name: team-a-game
     filter: '.canDelete[0].allowed'
 EOF
-./restaction.sh game-permissions viewer
+restaction game-permissions viewer
 ```
 
 ```
@@ -174,7 +175,7 @@ The answer helps the page, but it isn't the protection: Kubernetes still checks 
 
 ## Use the caller's name and groups with identityContext
 
-Some data belongs to one person, such as their settings. To find it, the RESTAction needs to know who's asking.
+Some data belongs to one person, such as their settings. To find it, the RESTAction needs the identity of the user making the call.
 
 A widget gets the caller's identity by declaring `identityContext: [username]`, `[groups]` or both. Snowplow then gives the widget's RESTAction `.username` and `.groups`, taken from the caller's sign-in token. Values that the browser sends under those names are replaced, so a person can't pass someone else's name through the page.
 
@@ -222,8 +223,8 @@ EOF
 Run the widget as each person:
 
 ```sh
-./restaction.sh paragraphs/my-settings
-./restaction.sh paragraphs/my-settings viewer
+restaction paragraphs/my-settings
+restaction paragraphs/my-settings viewer
 ```
 
 ```
@@ -243,7 +244,7 @@ X-Snowplow-Stage-Outcomes: [{"name":"settings","ok":false,"reason":"Forbidden"}]
 Use the name only to find data, never to decide what someone may see. Someone who calls the RESTAction directly, without the widget, can send any name as [extras](./extras-pagination-errors-and-caching.md#extras-the-inputs-of-a-restaction):
 
 ```sh
-./restaction.sh my-settings viewer '{"username":"admin"}'
+restaction my-settings viewer '{"username":"admin"}'
 ```
 
 ```
@@ -256,9 +257,62 @@ X-Snowplow-Stage-Outcomes: [{"name":"settings","ok":false,"reason":"Forbidden"}]
 }
 ```
 
-What keeps the data safe is that the stage runs as the caller, so Kubernetes refuses to return `admin`'s ConfigMap to `viewer`. Don't use this pattern in a stage with an `endpointRef` or a `userAccessFilter`: those don't run as the caller.
+What keeps the data safe is that the stage runs as the caller, so Kubernetes refuses to return `admin`'s ConfigMap to `viewer`.
+
+So don't use this pattern in a stage with an `endpointRef` or a `userAccessFilter`. Those stages don't run as the caller, so nothing would stop `viewer` from reading `admin`'s data by sending `admin` as the name.
 
 A username isn't always a valid object name: an email address, for example, isn't. Turn it into one with `sha256`, a jq function snowplow adds, such as `"settings-" + (.username | sha256 | .[0:16])`.
+
+## Forward the caller's token with exportJwt
+
+A stage with an `endpointRef` sends the endpoint's credentials. Set `exportJwt: true` to send the Krateo JWT of the user making the call instead, as `Authorization: Bearer <token>`. It replaces the Secret's `token`, if the Secret has one.
+
+It exists for one case: running another RESTAction through snowplow's `/call` when snowplow is reached at an address other than its own in-cluster Service. This example reaches snowplow at the Service's IP address:
+
+```sh
+kubectl -n demo-system create secret generic snowplow-by-ip \
+  --from-literal=server-url=http://$(kubectl -n krateo-system get service snowplow -o jsonpath='{.spec.clusterIP}'):8081
+kubectl apply -f - <<'EOF'
+apiVersion: templates.krateo.io/v1
+kind: RESTAction
+metadata:
+  name: games-by-ip
+  namespace: demo-system
+spec:
+  api:
+  - name: games
+    path: /call?apiVersion=templates.krateo.io/v1&resource=restactions&namespace=demo-system&name=games
+    endpointRef:
+      name: snowplow-by-ip
+      namespace: demo-system
+    exportJwt: true
+    filter: '.games.status.games'
+EOF
+restaction games-by-ip
+```
+
+```
+HTTP/1.1 200 OK
+X-Snowplow-Stage-Outcomes: []
+{
+  "games": [
+    {
+      "name": "my-game",
+      "ready": "True"
+    },
+    {
+      "name": "second-game",
+      "ready": "True"
+    }
+  ]
+}
+```
+
+Snowplow runs `games` as `admin`, the user making the call, and the stage's filter takes the result from the RESTAction that `/call` returns. Without `exportJwt`, the call reaches snowplow with no token, and fails with `401`.
+
+**This does exactly what a stage with [`resolve: true`](../write-a-restaction.md#call-another-restaction) does**: it runs `games` with the identity of the user making the call, and returns its result. For a RESTAction in the same cluster, use `resolve: true`, which needs no endpoint. When `server-url` is snowplow's own in-cluster address, such as `http://snowplow.krateo-system.svc.cluster.local:8081`, snowplow also sends the caller's token by itself, without `exportJwt`.
+
+Send the token only to services you trust with it. Snowplow never caches the answer of such a call, because it depends on the user making the call.
 
 ## Caching and identity
 

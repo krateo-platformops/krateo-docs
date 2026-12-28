@@ -7,7 +7,7 @@ type: how-to
 
 The portal runs RESTActions through snowplow, Krateo's portal backend. You can call snowplow yourself, with `curl`, to see exactly what a RESTAction returns, and to try changes before anyone sees them.
 
-The commands on this page use `curl` and [jq](https://jqlang.org/). The script from [Write a RESTAction](../write-a-restaction.md#before-you-start) signs in and runs a RESTAction for you. This page shows the calls it makes, and the others snowplow offers.
+The commands on this page use `curl` and [jq](https://jqlang.org/). The `restaction` helper function from [Write a RESTAction](../write-a-restaction.md#before-you-start) signs in and runs a RESTAction for you. This page shows the calls it makes, and the others snowplow offers.
 
 ## Reach snowplow and sign in
 

@@ -7,9 +7,7 @@ type: how-to
 
 A **RESTAction** is a Krateo custom resource that describes HTTP calls and how to shape their results. The portal uses RESTActions to get the data its pages show, through **snowplow**, Krateo's backend.
 
-Snowplow takes a RESTAction and a JWT that carries the identity of the person asking. By default it calls the Kubernetes API server as that person, with the permissions they would have with `kubectl`. It can also call any other HTTP API, as [Call an external API](./call-an-external-api.md) shows. It then processes the responses with the RESTAction's optional jq filters, and returns the result. Nothing is stored in the cluster.
-
-This chapter builds RESTActions around the games ordered in the [Quickstart](../../01-get-started/quickstart.md).
+Snowplow takes a RESTAction and a JWT that carries the identity of the user making the call. By default it calls the Kubernetes API server as that user, with the permissions they would have with `kubectl`. It can also call any other HTTP API, as [Call an external API](./call-an-external-api.md) shows. It then processes the responses with the RESTAction's optional jq filters, and returns the result. Nothing is stored in the cluster.
 
 ## Before you start
 
@@ -74,35 +72,32 @@ subjects:
 EOF
 ```
 
-Write the script that runs a RESTAction. It signs in as `admin` or `viewer`, asks snowplow to run the RESTAction, and prints the HTTP status, the stages that failed and the result:
+To run the examples, define a helper function, `restaction`, in your terminal. It isn't part of Krateo: it signs in as `admin` or `viewer`, asks snowplow to run a RESTAction, and prints the HTTP status, the stages that failed and the result. It takes the name of a RESTAction in `demo-system` (or `<plural>/<name>` for a widget), the user (`admin` if left out), and optional extras as JSON:
 
 ```sh
-cat > restaction.sh <<'EOF'
-#!/bin/sh
-# Runs a RESTAction or a widget of demo-system through snowplow, as admin or viewer, and prints the result.
-# Usage: ./restaction.sh <name> [admin|viewer] [extras as JSON]
-# <name> is the name of a RESTAction, or <plural>/<name> for a widget, such as paragraphs/my-settings.
-case $1 in
-  */*) api=widgets.templates.krateo.io/v1beta1 resource=${1%/*} name=${1#*/} ;;
-  *) api=templates.krateo.io/v1 resource=restactions name=$1 ;;
-esac
-user=${2:-admin}
-extras=${3:-'{}'}
-password=$(kubectl -n krateo-system get secret "$user-password" -o jsonpath='{.data.password}' | base64 -d)
-token=$(curl -s -u "$user:$password" http://localhost:31001/basic/login | jq -r .accessToken)
-body=$(mktemp)
-headers=$(mktemp)
-curl -s -G -o "$body" -D "$headers" -H "Authorization: Bearer $token" http://localhost:31002/call \
-  -d apiVersion=$api -d resource=$resource -d namespace=demo-system -d name="$name" \
-  --data-urlencode "extras=$extras"
-tr -d '\r' < "$headers" | grep -i -e '^HTTP/' -e '^x-snowplow-stage-outcomes'
-jq 'if .kind == "Status" then . elif .kind == "RESTAction" then .status else .status.widgetData end' "$body"
-rm -f "$body" "$headers"
-EOF
-chmod +x restaction.sh
+restaction() {
+  local api resource name
+  case $1 in
+    */*) api=widgets.templates.krateo.io/v1beta1 resource=${1%/*} name=${1#*/} ;;
+    *) api=templates.krateo.io/v1 resource=restactions name=$1 ;;
+  esac
+  local user=${2:-admin}
+  local extras=${3:-'{}'}
+  local password=$(kubectl -n krateo-system get secret "$user-password" -o jsonpath='{.data.password}' | base64 -d)
+  local token=$(curl -s -u "$user:$password" http://localhost:31001/basic/login | jq -r .accessToken)
+  local body=$(mktemp) headers=$(mktemp)
+  curl -s -G -o "$body" -D "$headers" -H "Authorization: Bearer $token" http://localhost:31002/call \
+    -d apiVersion=$api -d resource=$resource -d namespace=demo-system -d name="$name" \
+    --data-urlencode "extras=$extras"
+  tr -d '\r' < "$headers" | grep -i -e '^HTTP/' -e '^x-snowplow-stage-outcomes'
+  jq 'if .kind == "Status" then . elif .kind == "RESTAction" then .status else .status.widgetData end' "$body"
+  rm -f "$body" "$headers"
+}
 ```
 
-Order a second game, so that lists have more than one item:
+The function lasts until you close the terminal. In a new terminal, paste it again.
+
+Order a second game, so that the lists of GoldenPath compositions in the examples have more than one item:
 
 ```sh
 kubectl apply -f - <<'EOF'
@@ -116,11 +111,13 @@ EOF
 kubectl -n demo-system wait goldenpath second-game --for=condition=Ready --timeout=5m
 ```
 
-Everything this chapter creates is in the Quickstart's cluster. Deleting the cluster, as in the Quickstart's last step, removes it all.
+Everything this chapter creates is in the cluster you created in the [Quickstart](../../01-get-started/quickstart.md#create-the-cluster). Deleting the cluster, as in the Quickstart's [last step](../../01-get-started/quickstart.md#clean-up), removes it all.
 
 ## A first RESTAction
 
-A RESTAction has a list of **stages** under `spec.api`. Each stage makes one HTTP call. By default the call goes to the Kubernetes API server of the cluster Krateo runs on, as a `GET`.
+A RESTAction has a list of **stages** under `spec.api`. A stage is one HTTP call, together with the jq filter that shapes its response. By default the call goes to the Kubernetes API server of the cluster Krateo runs on, as a `GET`.
+
+This RESTAction has one stage, which lists the GoldenPath compositions in `demo-system` and returns the name and the `Ready` status of each:
 
 ```sh
 kubectl apply -f - <<'EOF'
@@ -148,10 +145,10 @@ EOF
 Run it:
 
 ```sh
-./restaction.sh games
+restaction games
 ```
 
-Snowplow answers with the RESTAction, its `status` holding the result of each stage under the stage's name. The script prints only the `status`:
+Snowplow answers with the RESTAction, its `status` holding the result of each stage under the stage's name. The function prints only the `status`:
 
 ```
 HTTP/1.1 200 OK
@@ -186,9 +183,51 @@ X-Snowplow-Stage-Outcomes: []
 | `resolve` | Runs the RESTAction that `path` points to, and returns its result. See [Call another RESTAction](#call-another-restaction). |
 | `endpointRef` | Calls another API instead of the Kubernetes API server. See [Call an external API](./call-an-external-api.md). |
 | `continueOnError`, `errorKey` | What happens when the call fails. See [Errors](./advanced/extras-pagination-errors-and-caching.md#errors). |
-| `userAccessFilter`, `access` | Filter a list by the caller's permissions, or ask what the caller may do. See [userAccessFilter, access and identityContext](./advanced/useraccessfilter-access-and-identitycontext.md). |
+| `userAccessFilter`, `access` | Filter a list by the caller's permissions, or ask what the caller may do. See [userAccessFilter, access, identityContext and exportJwt](./advanced/useraccessfilter-access-and-identitycontext.md). |
 
-`spec.filter`, next to `spec.api`, is a last jq expression over the results of all stages. When it's set, its output becomes the whole `status`.
+## Shape the whole result: spec.filter
+
+A stage's `filter` sees only that stage's response. `spec.filter`, next to `spec.api`, runs once after every stage has finished, and sees the results of all of them, each under its stage name, as they are after the stages' own filters. Its output **replaces the whole `status`**: a stage's result that `spec.filter` doesn't return is no longer in the answer.
+
+This RESTAction has the same stage as `games`, and a `spec.filter` that turns the list into a summary:
+
+```sh
+kubectl apply -f - <<'EOF'
+apiVersion: templates.krateo.io/v1
+kind: RESTAction
+metadata:
+  name: games-overview
+  namespace: demo-system
+spec:
+  api:
+  - name: games
+    path: /apis/composition.krateo.io/v1-0-0/namespaces/demo-system/goldenpaths
+    filter: >-
+      [.games.items[] | {
+        name: .metadata.name,
+        ready: ([.status.conditions[]? | select(.type == "Ready") | .status][0] // "Unknown")
+      }]
+  filter: '{total: (.games | length), ready: [.games[] | select(.ready == "True") | .name]}'
+EOF
+restaction games-overview
+```
+
+```
+HTTP/1.1 200 OK
+X-Snowplow-Stage-Outcomes: []
+{
+  "ready": [
+    "my-game",
+    "second-game"
+  ],
+  "total": 2
+}
+```
+
+1. The stage's filter turns the API's response into the list of `{name, ready}` objects, as in `games`.
+2. `spec.filter` reads that list at `.games`, and returns a new object. The `status` is that object: the list under `games` is gone from the answer.
+
+Without `spec.filter`, the `status` holds every stage's result, as in the first example. Use `spec.filter` to combine the results of several stages into one, or to return only what a page needs.
 
 ## Use values from other stages
 
@@ -214,7 +253,7 @@ spec:
     path: ${ "/apis/" + .blueprint.group + "/" + .blueprint.version + "/namespaces/demo-system/" + .blueprint.resource }
     filter: '[.games.items[] | .metadata.name]'
 EOF
-./restaction.sh blueprint-games
+restaction blueprint-games
 ```
 
 ```
@@ -238,9 +277,22 @@ X-Snowplow-Stage-Outcomes: []
 
 ### Each value is one path segment
 
-Snowplow adds every value that a `${ }` expression puts in the `path` as exactly one path segment, and escapes it. That's why the example splits the API version: `composition.krateo.io/v1-0-0` contains a `/`, so it can't be one segment.
+A path is a list of segments separated by `/`. `/apis/composition.krateo.io/v1-0-0/namespaces/demo-system/goldenpaths` has six: `apis`, `composition.krateo.io`, `v1-0-0`, `namespaces`, `demo-system` and `goldenpaths`.
 
-A value that contains a `/`, or that is empty, isn't allowed. The stage then makes no call, and fails with the reason `InvalidPath`. So data can't change which resource a call reaches: a stage with `path: ${ "/api/v1/namespaces/demo-system/configmaps/" + .name }` reads one ConfigMap, and never lists them all because `.name` happens to be empty.
+In a `${ }` expression, the text in quotes, such as `"/apis/"`, is used as it is. Each value that comes from data, such as `.blueprint.group` or an [extra](./advanced/extras-pagination-errors-and-caching.md#extras-the-inputs-of-a-restaction), must fill **exactly one segment**:
+
+- It can't contain a `/`. That's why the example splits the API version: `composition.krateo.io/v1-0-0` is two segments, so the example takes `.blueprint.group` and `.blueprint.version` separately and writes the `/` between them as text.
+- It can't be empty.
+
+When a value breaks either rule, the stage makes no call, and fails with the reason `InvalidPath`.
+
+The rule stops data from changing which resource a call reaches. Take a stage that reads one ConfigMap, named by the extra `name`:
+
+```yaml
+path: ${ "/api/v1/namespaces/demo-system/configmaps/" + .name }
+```
+
+If `name` were empty and the call went ahead, the path would be `/api/v1/namespaces/demo-system/configmaps/`, which lists every ConfigMap in the namespace. Snowplow refuses the call instead.
 
 ## Run a stage once per item
 
@@ -265,7 +317,7 @@ spec:
     path: ${ "/apis/apps/v1/namespaces/demo-system/deployments?labelSelector=krateo.io/composition-name=" + .name }
     filter: '[.deployments.items[] | {game: .metadata.labels["krateo.io/composition-name"], readyReplicas: (.status.readyReplicas // 0)}]'
 EOF
-./restaction.sh game-deployments
+restaction game-deployments
 ```
 
 ```
@@ -320,7 +372,7 @@ spec:
     filter: '.games.status.games'
   filter: '{total: (.games | length), ready: ([.games[]? | select(.ready == "True")] | length)}'
 EOF
-./restaction.sh game-summary
+restaction game-summary
 ```
 
 ```
@@ -332,16 +384,16 @@ X-Snowplow-Stage-Outcomes: []
 }
 ```
 
-With `resolve: true`, snowplow doesn't return the stored RESTAction: it runs it, as the same person, and returns the RESTAction with its `status`, as `/call` would. So the stage's filter finds the result of the inner stage `games` at `.games.status.games`. Without `resolve`, the stage returns the RESTAction as it is stored, like `kubectl get`.
+With `resolve: true`, snowplow doesn't return the stored RESTAction: it runs it, as the same user, and returns the RESTAction with its `status`, as `/call` would. So the stage's filter finds the result of the inner stage `games` at `.games.status.games`. Without `resolve`, the stage returns the RESTAction as it is stored, like `kubectl get`.
 
 ## Who the calls run as
 
-By default, when a stage calls the Kubernetes API server, snowplow makes the call **as the person who asked**. Snowplow uses the Kubernetes identity Krateo gave that person when they signed in, so Kubernetes RBAC decides what each person gets. The same RESTAction returns different results to people with different permissions.
+By default, when a stage calls the Kubernetes API server, snowplow makes the call **with the identity of the user making the call**. The portal sends the user's Krateo JWT with each request to snowplow. Snowplow reads the user from it and calls Kubernetes with the credentials Krateo issued for that user when they signed in, so Kubernetes RBAC decides what each user gets. The same RESTAction returns different results to users with different permissions.
 
 `viewer` may read the RESTAction, but not list games:
 
 ```sh
-./restaction.sh games viewer
+restaction games viewer
 ```
 
 ```
@@ -367,9 +419,9 @@ X-Snowplow-Stage-Outcomes: [{"name":"games","ok":false,"reason":"Forbidden"}]
 
 The stage fails, and its error is in the result instead of the games. [Errors](./advanced/extras-pagination-errors-and-caching.md#errors) explains how to handle it.
 
-A RESTAction that another one runs makes its calls as the same person. `game-summary` runs `games` as `viewer`, so `./restaction.sh game-summary viewer` counts no games: `{"ready": 0, "total": 0}`.
+A RESTAction that another one runs makes its calls as the same user. `game-summary` runs `games` as `viewer`, so `restaction game-summary viewer` counts no games: `{"ready": 0, "total": 0}`.
 
-So a person who reads a RESTAction needs:
+So a user who reads a RESTAction needs:
 
 - `get` on the RESTAction itself;
 - the permissions of each call it makes, such as `list` on `goldenpaths` in `demo-system`. [Test a RESTAction](./advanced/test-a-restaction.md#list-the-permissions-a-restaction-needs) shows how to list them.
@@ -383,5 +435,5 @@ A blueprint can use a RESTAction too, to give its compositions a custom status. 
 ## Next steps
 
 - [Call an external API](./call-an-external-api.md)
-- [userAccessFilter, access and identityContext](./advanced/useraccessfilter-access-and-identitycontext.md)
+- [userAccessFilter, access, identityContext and exportJwt](./advanced/useraccessfilter-access-and-identitycontext.md)
 - [Test a RESTAction](./advanced/test-a-restaction.md)

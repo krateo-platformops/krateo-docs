@@ -5,15 +5,15 @@ sidebar_position: 2
 type: how-to
 ---
 
-The examples run with the script from [Write a RESTAction](../write-a-restaction.md#before-you-start).
+The examples use the `restaction` helper function from [Write a RESTAction](../write-a-restaction.md#before-you-start).
 
 ## Extras: the inputs of a RESTAction
 
 The RESTActions so far take no input: each call returns the same data. Think of a RESTAction as a function in a programming language. Often it needs parameters, such as the namespace selected on a page or the name of the row a person clicked. Those parameters are **extras**: a JSON object sent with the call. Portal pages send extras for you, from the page's address or from the row a person clicked. See [Add a page to the portal](../../04-portal-pages/add-a-page-to-the-portal.md).
 
-Each key of the extras becomes a value the RESTAction can read. This RESTAction returns one game, the one named by the extra `name`:
+Each key of the extras becomes a value the RESTAction can read. This RESTAction returns one game, the one named by the extra `name`. The highlighted lines show where `name` is sent, with the call, and where it's read, in the stage's `path`:
 
-```sh
+```sh {10,14}
 kubectl apply -f - <<'EOF'
 apiVersion: templates.krateo.io/v1
 kind: RESTAction
@@ -27,7 +27,7 @@ spec:
     filter: '{name: .game.metadata.name, company: .game.spec.company.name, pet: .game.spec.office.pet}'
   filter: '.game'
 EOF
-./restaction.sh game admin '{"name":"second-game"}'
+restaction game admin '{"name":"second-game"}'
 ```
 
 ```
@@ -40,14 +40,9 @@ X-Snowplow-Stage-Outcomes: []
 }
 ```
 
-Without extras, `./restaction.sh game` returns `my-game`: `//` gives `.name` a default. Snowplow also runs RESTActions in the background, without any extras, to keep its cache fresh, so give each value a default like this.
+Without extras, `restaction game` returns `my-game`: `//` gives `.name` a default. Snowplow also runs RESTActions in the background, without any extras, to keep its cache fresh, so give each value a default like this.
 
-Where extras appear:
-
-- **In `${ }` templates and in `spec.filter`**, as top-level keys: `.name`.
-- **In a stage's `filter`**, under `.extras`: `.extras.name`. The stage's own response is under its name, next to it.
-
-An extras key can't have the name of a stage, of an `errorKey` or `slice`. Snowplow refuses such a call with `400`, so that a caller can't replace the result of a stage. `./restaction.sh game admin '{"game":"x"}'` is refused, because `game` is the name of a stage.
+An extras key can't have the name of a stage, of an `errorKey` or `slice`. Snowplow refuses such a call with `400`, so that a caller can't replace the result of a stage. `restaction game admin '{"game":"x"}'` is refused, because `game` is the name of a stage.
 
 ## Pagination
 
@@ -74,7 +69,7 @@ A call without `page` and `perPage` gets no `.slice`, so the filter above return
 
 ## Errors
 
-When a call fails, snowplow records the error and goes on with the other stages. The error goes under the stage's `errorKey`, `error` if you don't set one. It holds the status the API returned, with its HTTP code, reason and message. Give each stage its own `errorKey`, so that the page can tell which call failed.
+When a call fails, snowplow records the error and goes on with the other stages, so a page can still show what the other calls returned. The error goes under the stage's `errorKey`, `error` if you don't set one. It holds the status the API returned, with its HTTP code, reason and message. Give each stage its own `errorKey`, so that the page can tell which call failed.
 
 This RESTAction reads the games and a ConfigMap, `game-settings`, that doesn't exist:
 
@@ -92,10 +87,9 @@ spec:
     filter: '[.games.items[] | .metadata.name]'
   - name: settings
     path: /api/v1/namespaces/demo-system/configmaps/game-settings
-    continueOnError: true
     errorKey: settingsError
 EOF
-./restaction.sh games-and-theme
+restaction games-and-theme
 ```
 
 ```
@@ -125,7 +119,16 @@ X-Snowplow-Stage-Outcomes: [{"name":"settings","ok":false,"reason":"NotFoundForR
 
 The games are there, and the failed call is under `settingsError`.
 
-`continueOnError` decides what the whole answer is when `spec.filter` has nothing to return because of a failed stage. This RESTAction's filter fails when the ConfigMap is missing, since `ascii_upcase` can't read `null`:
+### continueOnError
+
+A failed stage never stops the others, with or without `continueOnError`. What `continueOnError: true` says is that the RESTAction can do without this stage's result. It changes two things:
+
+- **The status code of the answer, when the RESTAction has a `spec.filter`.** If `spec.filter` fails, or returns nothing, after a stage without `continueOnError` failed, snowplow takes the failed stage as the cause: the whole answer is that stage's error, such as `404`, instead of a result. With `continueOnError: true` on the stage, the stage isn't taken as the cause, and the answer is the filter's own outcome.
+- **Write stages.** A write stage (`POST`, `PUT`, `PATCH` or `DELETE`) whose `dependsOn` stage failed isn't sent. With `continueOnError: true` on the write stage, it's sent anyway.
+
+Without `spec.filter`, the answer is the stages' results and errors, as in the example above, and its status code is `200` whatever failed. There, `continueOnError` changes nothing for read stages.
+
+This RESTAction's `spec.filter` fails when the ConfigMap is missing, since `ascii_upcase` can't read `null`:
 
 ```sh
 kubectl apply -f - <<'EOF'
@@ -141,7 +144,7 @@ spec:
     errorKey: settingsError
   filter: '.settings.data.theme | ascii_upcase'
 EOF
-./restaction.sh theme
+restaction theme
 ```
 
 ```
@@ -157,20 +160,18 @@ X-Snowplow-Stage-Outcomes: [{"name":"settings","ok":false,"reason":"NotFound"}]
 }
 ```
 
-The whole answer is the failed stage's `404`. With `continueOnError: true` on the stage, the same call answers `500`, because the filter failed:
+The whole answer is the failed stage's `404`. With `continueOnError: true` on the stage, the same call answers `500`: the filter failed, and no stage is taken as the cause. In short:
 
 | | `spec.filter` returns a value | `spec.filter` returns nothing or fails |
 |---|---|---|
 | A stage **without** `continueOnError` failed | `200`, with the error under its `errorKey` | The failed stage's status, such as `404` or `403` |
 | No such stage failed | `200` | `200` with `status: null` if nothing was returned; `500` if the filter failed |
 
-A RESTAction without `spec.filter` counts as returning a value: its result is the stages' results and errors, as in the first example. So set `continueOnError: true` on stages whose failure the page can handle, for example by showing an empty list, and leave it off where a failure should make the whole answer fail.
-
-For write stages, a stage whose `dependsOn` stage failed isn't sent. Set `continueOnError: true` on the write stage itself to send it anyway.
+So, in a RESTAction with a `spec.filter`, set `continueOnError: true` on the stages whose failure the page can handle, for example by showing an empty list, and leave it off where a failure should make the whole answer fail.
 
 ### The stage-outcome header
 
-Every answer of a RESTAction carries the header `X-Snowplow-Stage-Outcomes`, which the script prints. It lists, as JSON, each stage that didn't succeed, with a reason. `[]` means every stage succeeded. Reasons include `Forbidden`, `NotFound`, `NotFoundForRequester` (an object that snowplow already knew doesn't exist), `Unauthorized`, `InvalidPath`, `Timeout`, `Error` and `Skipped` (a write not sent because its dependency failed). Check this header when you call a RESTAction from a script: the HTTP status stays `200` when a stage with `continueOnError` fails.
+Every answer of a RESTAction carries the header `X-Snowplow-Stage-Outcomes`, which the script prints. It lists, as JSON, each stage that didn't succeed, with a reason. `[]` means every stage succeeded. Reasons include `Forbidden`, `NotFound`, `NotFoundForRequester` (an object that snowplow already knew doesn't exist), `Unauthorized`, `InvalidPath`, `Timeout`, `Error` and `Skipped` (a write not sent because its dependency failed). Check this header when you call a RESTAction from a script: the HTTP status is often `200` even when a stage failed.
 
 ## jq functions snowplow adds
 
@@ -202,7 +203,7 @@ spec:
         health: ([.pods.items[].status.phase | normalize_health] | worst_health)
       }
 EOF
-./restaction.sh game-pods
+restaction game-pods
 ```
 
 ```
@@ -219,39 +220,14 @@ X-Snowplow-Stage-Outcomes: []
 
 Each game's pod requests `10m` of CPU and `16Mi` of memory, so two games make `20` millicores and `33554432` bytes. `normalize_health` turns each pod's phase, `Running`, into `OK`.
 
-## What gets cached
+## Caching
 
-Snowplow keeps the answers of RESTActions in a cache and keeps them up to date. When a Kubernetes object that a RESTAction read changes, snowplow runs the RESTAction again in the background, and open portal pages fetch the new answer. Pages load fast, and you don't need to tune anything for most RESTActions.
-
-To see it, read a ConfigMap, change it, and read it again:
-
-```sh
-kubectl -n demo-system create configmap message --from-literal=text=hello
-kubectl apply -f - <<'EOF'
-apiVersion: templates.krateo.io/v1
-kind: RESTAction
-metadata:
-  name: message
-  namespace: demo-system
-spec:
-  api:
-  - name: message
-    path: /api/v1/namespaces/demo-system/configmaps/message
-    filter: '.message.data.text'
-EOF
-./restaction.sh message
-kubectl -n demo-system patch configmap message -p '{"data":{"text":"goodbye"}}'
-./restaction.sh message
-```
-
-The first call returns `"message": "hello"`, the second `"message": "goodbye"`: the cached answer changed with the ConfigMap.
-
-Some answers are never cached, so each call runs the RESTAction again:
+Snowplow caches the answers of RESTActions, so that portal pages load fast. You don't need to manage the cache. Some answers are never cached, so each call runs the RESTAction again:
 
 - **An answer that used an external API.** Snowplow can't know when another system's data changes.
 - **An error answer.**
 
-[httpbin.org](https://httpbin.org)'s `/uuid` returns a new random ID on each call, which makes the difference visible:
+[httpbin.org](https://httpbin.org)'s `/uuid` returns a new random ID on each call, which shows that the answer isn't cached:
 
 ```sh
 kubectl -n demo-system create secret generic httpbin-public --from-literal=server-url=https://httpbin.org
@@ -270,13 +246,13 @@ spec:
       namespace: demo-system
     filter: '.uuid.uuid'
 EOF
-./restaction.sh uuid
-./restaction.sh uuid
+restaction uuid
+restaction uuid
 ```
 
 Each call returns another ID, such as `"uuid": "3ec6dcbd-1751-4f64-9feb-e246e62030c9"` and then `"uuid": "3398ee9e-58be-4413-9ba9-ed36ddc0b205"`.
 
-A widget can allow its external data to be cached for a short time, with the annotation `krateo.io/external-cache-ttl-seconds`. The value is a number of seconds, at most 120. It applies only when every external call of the widget's RESTAction used an endpoint with its own credentials, not `exportJwt`, so that the answer doesn't depend on who asked. Use it for data that changes slowly, such as a list of versions. This widget shows the ID from `uuid`, and keeps it for a minute:
+A widget can allow its external data to be cached for a short time, with the annotation `krateo.io/external-cache-ttl-seconds`. The value is a number of seconds, at most 120. It applies only when every external call of the widget's RESTAction used an endpoint with its own credentials, not `exportJwt`, so that the answer doesn't depend on the user making the call. Use it for data that changes slowly, such as a list of versions. This widget shows the ID from `uuid`, and keeps it for a minute:
 
 ```sh
 kubectl apply -f - <<'EOF'
@@ -297,11 +273,11 @@ spec:
   - forPath: text
     expression: ${ .uuid }
 EOF
-./restaction.sh paragraphs/uuid
-./restaction.sh paragraphs/uuid
+restaction paragraphs/uuid
+restaction paragraphs/uuid
 ```
 
-Both calls return the same ID for a minute. The cache follows the RBAC binding that gives the caller access, as [Caching and identity](./useraccessfilter-access-and-identitycontext.md#caching-and-identity) explains, so `./restaction.sh paragraphs/uuid viewer` gets an ID of its own.
+Both calls return the same ID for a minute. The cache follows the RBAC binding that gives the caller access, as [Caching and identity](./useraccessfilter-access-and-identitycontext.md#caching-and-identity) explains, so `restaction paragraphs/uuid viewer` gets an ID of its own.
 
 How the cache works is described in [How snowplow serves the portal](../../07-under-the-hood/how-snowplow-serves-the-portal.md).
 

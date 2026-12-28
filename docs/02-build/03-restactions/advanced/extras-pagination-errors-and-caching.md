@@ -11,10 +11,9 @@ The examples use the `restaction` helper function from [Write a RESTAction](../w
 
 The RESTActions so far take no input: each call returns the same data. Think of a RESTAction as a function in a programming language. Often it needs parameters, such as the namespace selected on a page or the name of the row a person clicked. Those parameters are **extras**: a JSON object sent with the call. Portal pages send extras for you, from the page's address or from the row a person clicked. See [Add a page to the portal](../../04-portal-pages/add-a-page-to-the-portal.md).
 
-Each key of the extras becomes a value the RESTAction can read. This RESTAction returns one game, the one named by the extra `name`. The highlighted lines show where `name` is sent, with the call, and where it's read, in the stage's `path`:
+Each key of the extras becomes a value the RESTAction can read. This RESTAction returns one game, the one named by the extra `name`. The highlighted text shows where `name` is sent, with the call, and where it's read, in the stage's `path`:
 
-```sh {10,14}
-kubectl apply -f - <<'EOF'
+<pre className="code-with-marks"><code>{`kubectl apply -f - <<'EOF'
 apiVersion: templates.krateo.io/v1
 kind: RESTAction
 metadata:
@@ -23,12 +22,12 @@ metadata:
 spec:
   api:
   - name: game
-    path: ${ "/apis/composition.krateo.io/v1-0-0/namespaces/demo-system/goldenpaths/" + (.name // "my-game") }
+    path: \${ "/apis/composition.krateo.io/v1-0-0/namespaces/demo-system/goldenpaths/" + (`}<mark>.name</mark>{` // "my-game") }
     filter: '{name: .game.metadata.name, company: .game.spec.company.name, pet: .game.spec.office.pet}'
   filter: '.game'
 EOF
-restaction game admin '{"name":"second-game"}'
-```
+restaction game admin '{"`}<mark>name</mark>{`":"second-game"}'`}</code></pre>
+
 
 ```
 HTTP/1.1 200 OK
@@ -118,6 +117,8 @@ X-Snowplow-Stage-Outcomes: [{"name":"settings","ok":false,"reason":"NotFoundForR
 ```
 
 The games are there, and the failed call is under `settingsError`.
+
+{/* INTERNAL: provisional section. The name continueOnError is misleading (stages always continue; the flag marks a failure as tolerated), and https://github.com/krateo-platformops/snowplow/issues/2052 proposes a rename. Revisit this section when that is settled. */}
 
 ### continueOnError
 

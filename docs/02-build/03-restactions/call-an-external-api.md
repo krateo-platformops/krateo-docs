@@ -182,7 +182,7 @@ Snowplow sends the token as `Authorization: Bearer <token>`. Without a valid tok
 By default, a stage calls the Kubernetes API server with the identity of the user making the call. An endpoint with a ServiceAccount's token calls it with that fixed identity instead. This example shows everyone how many games there are, including users who may not list them.
 
 :::warning[This bypasses the caller's RBAC]
-Through this endpoint, every user who may read the RESTAction gets what the ServiceAccount may see, whatever their own Kubernetes permissions. Use it only for data that all those users may see, and give the ServiceAccount no more rights than the RESTAction needs.
+Through this endpoint, every user who may read the RESTAction gets what the ServiceAccount may see, whatever their own Kubernetes permissions. It can be used for data that every user who reads the RESTAction is meant to see, such as a count of objects.
 :::
 
 Create a ServiceAccount with a token, and allow it to list games:

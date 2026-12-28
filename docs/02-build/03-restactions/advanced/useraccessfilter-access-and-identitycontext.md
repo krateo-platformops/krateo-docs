@@ -5,12 +5,12 @@ sidebar_position: 1
 type: how-to
 ---
 
-A RESTAction's calls to Kubernetes run with the identity of the user making the call, so RBAC already decides what each user gets. Three situations need more than that:
+A RESTAction's calls to Kubernetes run with the identity of the user making the call, so RBAC already decides what each user gets. Four situations need more than that:
 
 - a list across namespaces, for people who have access to only some of them: `userAccessFilter`;
 - a page that should disable a button the person isn't allowed to use: `access`;
 - data that belongs to one person, such as their own settings: `identityContext`;
-- a call to snowplow at an address other than its own, which needs the caller's token: `exportJwt`.
+- a call to snowplow at another address, with the caller's token: `exportJwt`.
 
 The examples use the `restaction` helper function from [Write a RESTAction](../write-a-restaction.md#before-you-start). They need games in a second namespace, `team-a`, that `viewer` may read:
 
@@ -263,11 +263,9 @@ So don't use this pattern in a stage with an `endpointRef` or a `userAccessFilte
 
 A username isn't always a valid object name: an email address, for example, isn't. Turn it into one with `sha256`, a jq function snowplow adds, such as `"settings-" + (.username | sha256 | .[0:16])`.
 
-## Forward the caller's token with exportJwt
+## exportJwt
 
-A stage with an `endpointRef` sends the endpoint's credentials. Set `exportJwt: true` to send the Krateo JWT of the user making the call instead, as `Authorization: Bearer <token>`. It replaces the Secret's `token`, if the Secret has one.
-
-It exists for one case: running another RESTAction through snowplow's `/call` when snowplow is reached at an address other than its own in-cluster Service. This example reaches snowplow at the Service's IP address:
+With `exportJwt: true`, a stage with an `endpointRef` sends the Krateo JWT of the user making the call instead of the endpoint's credentials. That way a RESTAction can call another one through snowplow's `/call` at any address of snowplow. This example calls it at the Service's IP address:
 
 ```sh
 kubectl -n demo-system create secret generic snowplow-by-ip \
@@ -291,28 +289,7 @@ EOF
 restaction games-by-ip
 ```
 
-```
-HTTP/1.1 200 OK
-X-Snowplow-Stage-Outcomes: []
-{
-  "games": [
-    {
-      "name": "my-game",
-      "ready": "True"
-    },
-    {
-      "name": "second-game",
-      "ready": "True"
-    }
-  ]
-}
-```
-
-Snowplow runs `games` as `admin`, the user making the call, and the stage's filter takes the result from the RESTAction that `/call` returns. Without `exportJwt`, the call reaches snowplow with no token, and fails with `401`.
-
-**This does exactly what a stage with [`resolve: true`](../write-a-restaction.md#call-another-restaction) does**: it runs `games` with the identity of the user making the call, and returns its result. For a RESTAction in the same cluster, use `resolve: true`, which needs no endpoint. When `server-url` is snowplow's own in-cluster address, such as `http://snowplow.krateo-system.svc.cluster.local:8081`, snowplow also sends the caller's token by itself, without `exportJwt`.
-
-Send the token only to services you trust with it. Snowplow never caches the answer of such a call, because it depends on the user making the call.
+It returns the same games as `restaction games`, the same result as a stage with [`resolve: true`](../write-a-restaction.md#call-another-restaction), which needs no endpoint.
 
 ## Caching and identity
 

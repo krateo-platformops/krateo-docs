@@ -294,6 +294,8 @@ path: ${ "/api/v1/namespaces/demo-system/configmaps/" + .name }
 
 If `name` were empty and the call went ahead, the path would be `/api/v1/namespaces/demo-system/configmaps/`, which lists every ConfigMap in the namespace. Snowplow refuses the call instead.
 
+A `/` is refused for the same reason. If `name` were `x/../../secrets/admin-password`, the path would lead to `/api/v1/namespaces/demo-system/secrets/admin-password`, and the stage would read a Secret instead of a ConfigMap, with its own credentials when it has an `endpointRef`. Snowplow can't escape the `/` as `%2F` either: the Kubernetes API server and most HTTP servers turn `%2F` back into a `/`.
+
 ## Run a stage once per item
 
 Add `iterator` to `dependsOn` to run the stage once for each item of a list. Inside the stage, `.` is the current item. This RESTAction finds each game's Deployment, and reports its ready replicas:

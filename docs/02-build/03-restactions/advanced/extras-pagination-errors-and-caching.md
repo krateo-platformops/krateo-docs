@@ -13,7 +13,7 @@ The RESTActions so far take no input: each call returns the same data. Think of 
 
 Each key of the extras becomes a value the RESTAction can read. This RESTAction returns one game, the one named by the extra `name`. The highlighted text shows where `name` is sent, with the call, and where it's read, in the stage's `path`:
 
-<pre className="code-with-marks"><code>{`kubectl apply -f - <<'EOF'
+export const extrasExample = [`kubectl apply -f - <<'EOF'
 apiVersion: templates.krateo.io/v1
 kind: RESTAction
 metadata:
@@ -22,11 +22,13 @@ metadata:
 spec:
   api:
   - name: game
-    path: \${ "/apis/composition.krateo.io/v1-0-0/namespaces/demo-system/goldenpaths/" + (`}<mark>.name</mark>{` // "my-game") }
+    path: \${ "/apis/composition.krateo.io/v1-0-0/namespaces/demo-system/goldenpaths/" + (`, ` // "my-game") }
     filter: '{name: .game.metadata.name, company: .game.spec.company.name, pet: .game.spec.office.pet}'
   filter: '.game'
 EOF
-restaction game admin '{"`}<mark>name</mark>{`":"second-game"}'`}</code></pre>
+restaction game admin '{"`, `":"second-game"}'`];
+
+<pre className="code-with-marks"><code>{extrasExample[0]}<mark>.name</mark>{extrasExample[1]}<mark>name</mark>{extrasExample[2]}</code></pre>
 
 
 ```

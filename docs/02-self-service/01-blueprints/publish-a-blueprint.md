@@ -194,8 +194,6 @@ kubectl get goldenpaths -A
 kubectl delete compositiondefinition golden-path -n demo-system
 ```
 
-After that, a small Lease named `<version>.<plural>.composition.krateo.io` stays in Krateo's namespace, for example `v1-2-0.goldenpaths.composition.krateo.io`. It has no effect.
-
 The one exception is another CompositionDefinition of the same kind: the kind and its compositions then stay, with that blueprint. To stop changes without deleting anything, pause the blueprint's compositions instead: see [Pause and resume](../02-compositions/pause-and-resume.md).
 
 ## Next steps

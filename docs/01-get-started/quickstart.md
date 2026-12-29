@@ -75,7 +75,7 @@ Install the installer chart. It installs the rest of Krateo:
 The installer installs Krateo's components one after another. Wait until it and every component report `Ready`. This takes about 10 minutes:
 
 {/* The Installer can report Ready before its later components exist (seen with 0.3.1015 in 3 of 5 installs), and `kubectl wait --all`
-only waits for the objects that exist when it starts. The sentence after the commands covers that case. A single condition that means
+only waits for the objects that exist when it starts. The withheld check after the commands covers that case. A single condition that means
 "everything is installed" belongs in the installer; the page can then wait for it with one command. */}
 
 ```sh
@@ -83,7 +83,13 @@ kubectl wait installers --all -n krateo-system --for=condition=Ready --timeout=1
 kubectl wait compositions --all -n krateo-system --for=condition=Ready --timeout=15m
 ```
 
-Both commands print `condition met` for each resource. The installer can still be adding components when they finish: if the portal doesn't open in the next step, wait a few minutes and run the two commands again. `kubectl get pods -n krateo-system` shows what is still starting.
+Both commands print `condition met` for each resource. The installer can still be adding components when they finish. Check that none is left to come:
+
+```sh
+kubectl get configmap krateo-withheld-report -n krateo-system -o jsonpath='{.data.summary}'
+```
+
+When none is left, the output includes `withheld=0`. Otherwise, wait a few minutes and run the two `kubectl wait` commands again. `kubectl get pods -n krateo-system` shows what is still starting.
 
 ## Open the portal
 

@@ -123,6 +123,10 @@ A composition's name can have at most 44 characters. For the names built from th
 
 So the plural kind and the API version together may have **at most 51 characters**: 63, less the two dashes and `controller`. The plural kind is about as long as the chart's name: `golden-path` gives `goldenpaths`, 11 characters. The API version is `v` and the version with dashes for dots: `1.0.0-rc.1` gives `v1-0-0-rc-1`, 11 characters. With a version of that length, keep the chart's name under about 40 characters.
 
+## Optional: the blueprint contract
+
+The [blueprint contract](https://github.com/krateo-platformops/blueprint-contract-spec) describes what a blueprint declares and how it works together with the platform: sign-in, roles, usage, health, events, tags and support requests. A chart doesn't need it to be published as a blueprint. If you want to adopt it, start with the README, then read [the interfaces at run time](https://github.com/krateo-platformops/blueprint-contract-spec/blob/main/docs/interfaces.md) and [the schema](https://github.com/krateo-platformops/blueprint-contract-spec/tree/main/schemas/v2).
+
 ## Next steps
 
 - [Publish a blueprint](./publish-a-blueprint.md)

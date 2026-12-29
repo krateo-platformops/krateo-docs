@@ -60,7 +60,7 @@ If an expression gives no result, the field is left as it was. Write an expressi
 
 ## Read live data with a RESTAction
 
-`.spec` and `.helm` only say what was ordered. To show what is actually running, such as a Service's address or the ready replicas of a Deployment, the blueprint can name a [RESTAction](../../write-restactions.md) in `spec.apiRef`. The controller runs it for each composition on every pass, and its result is under `.api`, by the names of its steps.
+`.spec` and `.helm` only say what was ordered. To show what is actually running, such as a Service's address or the ready replicas of a Deployment, the blueprint can name a [RESTAction](../../04-restactions/write-a-restaction.md) in `spec.apiRef`. The controller runs it for each composition on every pass, and its result is under `.api`, by the names of its steps.
 
 Krateo passes each run three values about the composition: `compositionName`, `compositionNamespace` and `compositionId`. Use them to read only that composition's objects. This RESTAction lists the Deployments of one composition by the label Krateo puts on everything a chart creates:
 
@@ -368,5 +368,5 @@ kubectl delete restaction game-status -n demo-system
 
 ## Next steps
 
-- [Write RESTActions](../../write-restactions.md)
+- [Write a RESTAction](../../04-restactions/write-a-restaction.md)
 - [How compositions work](../../02-compositions/how-compositions-work.md): how Krateo decides `Ready` from what a chart creates

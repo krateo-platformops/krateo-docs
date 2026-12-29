@@ -51,7 +51,7 @@ The condition that says whether a resource has reached the state it describes. I
 
 ## RESTAction
 
-A resource that describes one or more HTTP calls and how to combine their answers. Widgets get their data from it. See [Write RESTActions](../02-self-service/write-restactions.md).
+A resource that describes one or more HTTP calls and how to combine their answers. Widgets get their data from it. See [Write a RESTAction](../02-self-service/04-restactions/write-a-restaction.md).
 
 ## RestDefinition
 

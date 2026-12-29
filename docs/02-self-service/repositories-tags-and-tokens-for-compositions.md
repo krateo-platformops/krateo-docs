@@ -1,7 +1,7 @@
 ---
 title: Repositories and tags for compositions
 description: Offer a blueprint that creates a GitHub repository with each order, and write a composition's tags to that repository.
-sidebar_position: 3
+sidebar_position: 9
 type: how-to
 capability: '1.2'
 ---

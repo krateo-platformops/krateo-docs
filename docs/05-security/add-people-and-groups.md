@@ -138,4 +138,4 @@ The answers are `yes`, `no` and `no`. Then reload the portal as Robin: the game 
 ## Next steps
 
 - [Choose what to install](../08-administration/choose-what-to-install.md) explains the values file.
-- [Build a portal page](../02-self-service/build-a-portal-page.md) adds a page of your own.
+- [Build a portal page](../02-self-service/03-portal-pages/build-a-portal-page.md) adds a page of your own.

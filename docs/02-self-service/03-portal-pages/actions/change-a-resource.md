@@ -1,0 +1,127 @@
+---
+title: Change a resource
+description: A button that changes one field of a resource, with an Undo button in the message that follows.
+sidebar_position: 2
+type: how-to
+---
+
+A `rest` action with the verb `PATCH` changes a resource. This ConfigMap holds a setting, and the button turns it on:
+
+```sh
+kubectl apply -f - <<'EOF'
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shop-settings
+  namespace: action-demo
+data:
+  maintenance: "off"
+  color: blue
+---
+apiVersion: widgets.templates.krateo.io/v1beta1
+kind: Button
+metadata:
+  name: demo-button
+  namespace: action-demo
+spec:
+  widgetData:
+    label: Turn on maintenance
+    icon: fa-wrench
+    clickActionId: turn-on
+    actions:
+      rest:
+        - id: turn-on
+          type: rest
+          headers: []
+          resourceRefId: settings
+          payload:
+            data:
+              maintenance: "on"
+          successMessage: The shop is in maintenance.
+          undo:
+            restore:
+              - {name: data.maintenance, value: "off"}
+  resourcesRefs:
+    items:
+      - id: settings
+        apiVersion: v1
+        resource: configmaps
+        name: shop-settings
+        namespace: action-demo
+        verb: PATCH
+EOF
+```
+
+- The entry in `resourcesRefs` needs the `name` of the resource, because it exists already.
+- `payload` has only the fields to change. The others stay as they are, here `color`. With the verb `PUT`, the payload replaces the whole resource instead.
+- `undo` adds an **Undo** button to the message after the change. `restore` lists the fields to put back, with their old values.
+
+Click **Turn on maintenance** on the [demo page](./index.md#set-up-the-demo-page) and confirm. For ten seconds, the message has the **Undo** button:
+
+![A message that the shop is in maintenance, with an Undo button](./img/change.png)
+
+**Undo** sends a request like the first one, with the old value, so the portal asks for a confirmation again.
+
+## Take the old value from the cluster
+
+The example knows the old value, because the setting is either on or off. Usually it has to come from the resource. Read it with a RESTAction, and fill `restore` with a template:
+
+```sh
+kubectl apply -f - <<'EOF'
+apiVersion: templates.krateo.io/v1
+kind: RESTAction
+metadata:
+  name: shop-settings
+  namespace: action-demo
+spec:
+  api:
+    - name: settings
+      path: /api/v1/namespaces/action-demo/configmaps/shop-settings
+      filter: .settings.data
+---
+apiVersion: widgets.templates.krateo.io/v1beta1
+kind: Button
+metadata:
+  name: demo-button
+  namespace: action-demo
+spec:
+  apiRef:
+    name: shop-settings
+    namespace: action-demo
+  widgetData:
+    label: Paint the shop green
+    icon: fa-paintbrush
+    clickActionId: paint
+    actions:
+      rest:
+        - id: paint
+          type: rest
+          headers: []
+          resourceRefId: settings
+          payload:
+            data:
+              color: green
+          successMessage: The shop is green.
+          undo:
+            restore: []
+  widgetDataTemplate:
+    - forPath: actions.rest[0].undo.restore
+      expression: '${ [ {name: "data.color", value: .settings.color} ] }'
+  resourcesRefs:
+    items:
+      - id: settings
+        apiVersion: v1
+        resource: configmaps
+        name: shop-settings
+        namespace: action-demo
+        verb: PATCH
+EOF
+```
+
+## Check that the change took effect
+
+Kubernetes sometimes accepts a request but ignores a part of it, for example a field that the resource type doesn't have. `verify` checks the answer with an expression. If the result isn't `true`, the portal warns the user that the change didn't take effect:
+
+```yaml
+verify: ${ .response.data.maintenance == "on" }
+```

@@ -21,6 +21,7 @@ Sign-in, access requests, reviews, break-glass and audit, with Kubernetes RBAC a
 - [Grant break-glass access](./grant-break-glass-access.md)
 - [Run an access review](./run-an-access-review.md)
 - [Query the audit trail](./query-the-audit-trail.md)
+- [Give users access to a portal page](./give-users-access-to-a-portal-page.md) (not reviewed yet)
 
 ## Components
 

@@ -17,7 +17,7 @@ During an upgrade, the services that your teams ordered keep running. The portal
    helm list -n krateo-system
    ```
 
-   The column `CHART` shows it, for example `installer-0.3.1080`.
+   The column `CHART` shows it, for example `installer-0.3.1095`.
 
 2. Read what changes. The [releases of the installer](https://github.com/krateo-platformops/installer/releases) list it, and each component has its own notes in the [component catalog](/components). From 0.3.1003 on, each release starts with what you need to do (**For whoever updates**) and whether you can go back (**Way back**). Read these for every version between yours and the new one.
 
@@ -67,6 +67,19 @@ What happens next depends on the version you're upgrading to:
 If you run a version before 0.3.1053, upgrade to 0.3.1053 first. [Check the result](#check-the-result), wait until everything is ready, and then go on. Later releases expect components that are already updated and running.
 
 On a platform that your teams rely on, go through the releases one by one, and try each on a test platform before.
+
+### Releases that need a step from you
+
+| Release | What to do |
+|---|---|
+| 0.3.1081 | Before you go on to 0.3.1082, wait until the Job `marketplace-catalog-parts-<hash>` is `Complete`. The platform reports ready without waiting for it. If you go on too early, the list in the Marketplace is missing for a while. |
+| 0.3.1095 | Before you upgrade, check your `User`, `LDAPConfig`, `OAuthConfig` and `OIDCConfig` resources. Each may refer only to a Secret in the namespace of `authn`, usually `krateo-system`, and the reference must name that namespace. Otherwise Krateo refuses the sign-in. During the upgrade, `authn-crd` has to be ready in its new version before `authn` moves: the [release notes](https://github.com/krateo-platformops/installer/releases/tag/0.3.1095) say how. |
+
+To see the Job of 0.3.1081:
+
+```sh
+kubectl get jobs -n krateo-system | grep marketplace-catalog-parts
+```
 
 ### Values that have a new name
 

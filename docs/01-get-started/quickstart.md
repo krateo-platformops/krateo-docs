@@ -119,7 +119,7 @@ You can do the steps in the portal or with `kubectl`.
 
 The game isn't listed in the Marketplace, so open its install page directly:
 
-1. Open [http://localhost:31000/marketplace/golden-path/install](http://localhost:31000/marketplace/golden-path/install).
+1. Open [http://localhost:31000/marketplace/golden-path/install](http://localhost:31000/marketplace/golden-path/install). The page notes that golden-path isn't in the Marketplace catalog. You can go on.
 2. Leave **Name** as `golden-path`. In **Namespace**, select `demo-system`.
 3. Open the **Chart source** section. In **Chart URL**, enter `oci://ghcr.io/krateo-platformops/charts`, and in **Chart version**, enter `1.2.0`. Leave **Chart name** as `golden-path`: Krateo adds it to the URL.
 4. Select **Install blueprint**. The portal shows the exact resource it's about to create. Select **Confirm create**.

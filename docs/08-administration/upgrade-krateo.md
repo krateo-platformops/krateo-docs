@@ -62,15 +62,55 @@ What happens next depends on the version you're upgrading to:
 - **Before 0.3.1072:** the upgrade stops halfway. Run the same command again until Helm reports success. Until then components can still have their old versions, even if everything is ready.
 :::
 
+### Wait between two upgrades
+
+After an upgrade, Krateo keeps the previous version for up to ten minutes, also when all components are already ready. Don't start the next upgrade before it's gone. Wait until this command shows only the version you've just installed:
+
+```sh
+kubectl get crd installers.composition.krateo.io \
+  -o jsonpath='{.spec.versions[?(@.served==true)].name}{"\n"}'
+```
+
+If you start too early, the next upgrade fails after about 20 minutes with `post-upgrade hooks failed`. The command above then goes on showing two versions, and running the same upgrade again doesn't help. Your platform keeps working. To get out:
+
+1. Run the upgrade with the **newer of the two versions that the command shows**. `v0-3-1081` means 0.3.1081.
+2. Wait until the command shows only that version.
+3. Run the upgrade with the version you want.
+
 ### Stop at 0.3.1053 on the way
 
 If you run a version before 0.3.1053, upgrade to 0.3.1053 first. [Check the result](#check-the-result), wait until everything is ready, and then go on. Later releases expect components that are already updated and running.
 
-On a platform that your teams rely on, go through the releases one by one, and try each on a test platform before.
+On a platform that your teams rely on, go through the releases one by one, [wait after each](#wait-between-two-upgrades), and try each on a test platform before.
 
-### Check your sign-in settings before 0.3.1095
+### Upgrade the sign-in in two steps with 0.3.1095
 
 From 0.3.1095 on, a `User`, `LDAPConfig`, `OAuthConfig` or `OIDCConfig` may refer only to a Secret in the namespace of `authn`, usually `krateo-system`, and the reference must name that namespace. Otherwise Krateo refuses the sign-in. Check yours before you upgrade.
+
+The resources for sign-in have to be updated before `authn` itself:
+
+1. Find out which version of `authn` you run:
+
+   ```sh
+   kubectl get compositiondefinition authn -n krateo-system -o jsonpath='{.spec.chart.version}{"\n"}'
+   ```
+
+2. Keep `authn` at this version for now. Add it to `krateo-values.yaml`, for example:
+
+   ```yaml
+   components:
+     - name: authn
+       version: 0.100.0
+   ```
+
+3. Upgrade to 0.3.1095, and wait until `authn-crd` shows its new version and `True`:
+
+   ```sh
+   kubectl get compositiondefinition authn-crd -n krateo-system \
+     -o custom-columns='VERSION:.spec.chart.version,READY:.status.conditions[?(@.type=="Ready")].status'
+   ```
+
+4. Take the entry out of the file again, and run the same upgrade once more. `authn` then moves to its new version.
 
 ### Values that have a new name
 
@@ -97,8 +137,10 @@ Change only these components. Others still use the old spelling.
 2. The `Installer` resource is served in the new version:
 
    ```sh
-   kubectl get crd installers.composition.krateo.io -o jsonpath='{.spec.versions[?(@.served)].name}'
+   kubectl get crd installers.composition.krateo.io -o jsonpath='{.spec.versions[?(@.served==true)].name}{"\n"}'
    ```
+
+   For up to ten minutes, the command shows the previous version, too.
 
 3. No component is withheld, and all are ready. The summary must say `withheld=0`:
 

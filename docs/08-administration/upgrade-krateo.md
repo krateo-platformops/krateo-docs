@@ -68,18 +68,9 @@ If you run a version before 0.3.1053, upgrade to 0.3.1053 first. [Check the resu
 
 On a platform that your teams rely on, go through the releases one by one, and try each on a test platform before.
 
-### Releases that need a step from you
+### Check your sign-in settings before 0.3.1095
 
-| Release | What to do |
-|---|---|
-| 0.3.1081 | Before you go on to 0.3.1082, wait until the Job `marketplace-catalog-parts-<hash>` is `Complete`. The platform reports ready without waiting for it. If you go on too early, the list in the Marketplace is missing for a while. |
-| 0.3.1095 | Before you upgrade, check your `User`, `LDAPConfig`, `OAuthConfig` and `OIDCConfig` resources. Each may refer only to a Secret in the namespace of `authn`, usually `krateo-system`, and the reference must name that namespace. Otherwise Krateo refuses the sign-in. During the upgrade, `authn-crd` has to be ready in its new version before `authn` moves: the [release notes](https://github.com/krateo-platformops/installer/releases/tag/0.3.1095) say how. |
-
-To see the Job of 0.3.1081:
-
-```sh
-kubectl get jobs -n krateo-system | grep marketplace-catalog-parts
-```
+From 0.3.1095 on, a `User`, `LDAPConfig`, `OAuthConfig` or `OIDCConfig` may refer only to a Secret in the namespace of `authn`, usually `krateo-system`, and the reference must name that namespace. Otherwise Krateo refuses the sign-in. Check yours before you upgrade.
 
 ### Values that have a new name
 

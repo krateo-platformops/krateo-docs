@@ -62,11 +62,24 @@ What happens next depends on the version you're upgrading to:
 - **Before 0.3.1072:** the upgrade stops halfway. Run the same command again until Helm reports success. Until then components can still have their old versions, even if everything is ready.
 :::
 
+### Wait between two upgrades
+
+After an upgrade, wait about five minutes before you start the next one. Krateo first has to retire the previous version, also when all components are already ready. Wait until this command shows only the version you've just installed:
+
+```sh
+kubectl get crd installers.composition.krateo.io \
+  -o jsonpath='{.spec.versions[?(@.served==true)].name}{"\n"}'
+```
+
+If you start too early, the next upgrade fails after about 20 minutes with `post-upgrade hooks failed`, and the platform stays on the version it has.
+
+<!-- WAY OUT: only after both tests -->
+
 ### Stop at 0.3.1053 on the way
 
 If you run a version before 0.3.1053, upgrade to 0.3.1053 first. [Check the result](#check-the-result), wait until everything is ready, and then go on. Later releases expect components that are already updated and running.
 
-On a platform that your teams rely on, go through the releases one by one, and try each on a test platform before.
+On a platform that your teams rely on, go through the releases one by one, [wait after each](#wait-between-two-upgrades), and try each on a test platform before.
 
 ### Check your sign-in settings before 0.3.1095
 
@@ -97,8 +110,10 @@ Change only these components. Others still use the old spelling.
 2. The `Installer` resource is served in the new version:
 
    ```sh
-   kubectl get crd installers.composition.krateo.io -o jsonpath='{.spec.versions[?(@.served)].name}'
+   kubectl get crd installers.composition.krateo.io -o jsonpath='{.spec.versions[?(@.served==true)].name}{"\n"}'
    ```
+
+   For about five minutes, the command shows the previous version, too.
 
 3. No component is withheld, and all are ready. The summary must say `withheld=0`:
 

@@ -31,11 +31,11 @@ In the form, it's a text field with the label **Team**, the description as a hel
 - The portal adds two fields at the top: the name of the composition, and its namespace. The list has only the namespaces in which the user may create the composition.
 - `if` and `then` don't change the form: it always shows all the fields. An order that breaks such a condition is refused later, by Krateo or by Helm.
 
-[Write a chart for Krateo](../write-a-chart-for-krateo.md#add-a-values-schema) explains how to write the schema.
+[Write a chart for Krateo](../write-a-chart-for-krateo.md#add-a-values-schema) explains the basics of the schema.
 
 ## Offer choices from the cluster
 
-A field can get its choices from a RESTAction. This RESTAction returns the companies of the games that exist already:
+A field can get its choices from a [RESTAction](../../04-restactions/write-a-restaction.md), a resource that collects data from the cluster. This one returns the companies of the games that exist already:
 
 ```sh
 kubectl apply -f - <<'EOF'
@@ -158,4 +158,5 @@ Without this ConfigMap, the portal builds the form from the new kind instead. Th
 
 ## Next steps
 
+- [Custom status and health](./custom-status-and-health.md)
 - [Write your own order form](../../03-portal-pages/advanced/write-your-own-order-form.md)

@@ -1,7 +1,7 @@
 ---
 title: Use a private registry
 description: Publish a chart that sits behind a sign-in, with a username and password Secret or with the cluster's image pull Secret.
-sidebar_position: 3
+sidebar_position: 4
 type: how-to
 ---
 
@@ -110,9 +110,9 @@ You can rotate the credentials at any time, and you should do it regularly: repl
 
 ## Who may publish blueprints
 
-Publishing a blueprint is a job for the platform team. Give `create` and `update` on `compositiondefinitions` only to people you trust like an administrator.
+Publishing a blueprint is a job for the platform team. Give `create` and `update` on `compositiondefinitions` only to users you trust like an administrator.
 
 ## Next steps
 
-- [Pin a chart by digest](./advanced/pin-a-chart-by-digest.md): make sure the registry can't hand you a different chart under the same version
 - [Blueprint versions and upgrades](./blueprint-versions-and-upgrades.md)
+- [Pin a chart by digest](./advanced/pin-a-chart-by-digest.md): make sure the registry can't hand you a different chart under the same version

@@ -5,11 +5,9 @@ sidebar_position: 3
 type: how-to
 ---
 
-Pinning protects you from a compromised supply chain: if someone takes over the registry, or a publishing account, they can't slip their own chart into your cluster under a version you already trust.
-
 A chart version in an OCI registry is a tag, and a tag can be moved: whoever can push to the registry can publish different content under `1.2.0`. A blueprint that names the chart by version would then install the new content on its next fetch.
 
-`spec.chart.digest` names one exact build instead. With it set, Krateo fetches the chart by digest and checks that what it receives hashes to it. It works only with `oci://` URLs.
+`spec.chart.digest` names one exact build instead. Krateo fetches the chart by digest, and checks that what it receives matches it. So nobody who takes over the registry or a publishing account can slip their own chart into your cluster under a version that you trust. It works only with `oci://` URLs.
 
 ## Find the digest
 
@@ -28,7 +26,7 @@ Digest: sha256:386aec1db6d4e937f4fd090b8bf93240417108bec236dd8df1872c19d2588ef5
 
 Keep `version` and add `digest`:
 
-```sh
+```sh {11}
 kubectl apply -f - <<'EOF'
 apiVersion: core.krateo.io/v1alpha1
 kind: CompositionDefinition
@@ -55,7 +53,12 @@ EOF
 
 In the first two cases, a blueprint that worked before keeps serving what it already had.
 
-## Things to know
+## Pinned blueprints and pools
 
-- **A pinned blueprint always gets a controller of its own,** even if it asks for a [pool](./tune-the-controller.md). It goes back to the pool when you remove the digest. The reason is `ChartDigestNotEnforceable` above: Krateo must be able to stop the controller of a pinned blueprint, and stopping a pool would stop every other blueprint in it.
-- **The digest can be added, changed or removed at any time.** Whether your blueprints must carry one is up to your own rules, for example a policy on CompositionDefinitions.
+A pinned blueprint always gets a controller of its own, even if it asks for a [pool](./controller-pools.md). It goes back to the pool when you remove the digest. The reason is `ChartDigestNotEnforceable` above: Krateo must be able to stop the controller of a pinned blueprint, and stopping a pool would stop every other blueprint in it.
+
+You can add, change or remove the digest at any time.
+
+## Next steps
+
+- [Tune the controller](./tune-the-controller.md)

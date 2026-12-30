@@ -19,10 +19,12 @@ Each chapter starts with what everyone needs. Its **Advanced** pages cover featu
 A blueprint is a Helm chart that Krateo offers as a service.
 
 - [Write a chart for Krateo](./01-blueprints/write-a-chart-for-krateo.md)
+- [Name the objects of a chart](./01-blueprints/name-the-objects-of-a-chart.md)
 - [Publish a blueprint](./01-blueprints/publish-a-blueprint.md)
 - [Use a private registry](./01-blueprints/use-a-private-registry.md)
 - [Blueprint versions and upgrades](./01-blueprints/blueprint-versions-and-upgrades.md)
-- Advanced: [Shape the order form of a blueprint](./01-blueprints/advanced/shape-the-order-form-of-a-blueprint.md), [Custom status and health](./01-blueprints/advanced/custom-status-and-health.md), [Check a chart before publishing](./01-blueprints/advanced/check-a-chart-before-publishing.md), [Pin a chart by digest](./01-blueprints/advanced/pin-a-chart-by-digest.md), [Tune the controller](./01-blueprints/advanced/tune-the-controller.md)
+- [Upgrade policies](./01-blueprints/upgrade-policies.md)
+- Advanced: [Shape the order form of a blueprint](./01-blueprints/advanced/shape-the-order-form-of-a-blueprint.md), [Custom status and health](./01-blueprints/advanced/custom-status-and-health.md), [Check a chart before publishing](./01-blueprints/advanced/check-a-chart-before-publishing.md), [Pin a chart by digest](./01-blueprints/advanced/pin-a-chart-by-digest.md), [Tune the controller](./01-blueprints/advanced/tune-the-controller.md), [Controller pools](./01-blueprints/advanced/controller-pools.md)
 
 ## Compositions
 

@@ -43,7 +43,7 @@ Krateo has no permission system of its own. Whether somebody can order a bluepri
 
 ## New versions
 
-A blueprint is a chart, so it has versions. When you publish a new one, you decide whether existing compositions move to it by themselves, one by one after your approval, or not at all. See [Blueprint versions and upgrades](./01-blueprints/blueprint-versions-and-upgrades.md).
+A blueprint is a chart, so it has versions. When you publish a new one, you decide whether existing compositions move to it by themselves, after your approval, or not at all. See [Blueprint versions and upgrades](./01-blueprints/blueprint-versions-and-upgrades.md).
 
 ## Next steps
 

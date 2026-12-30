@@ -63,7 +63,7 @@ The schema describes every value a person may set. This is the schema of a small
 A few rules make the schema work well with Krateo:
 
 - **Every value a person may set is a property.** Values that are left out of the schema can't be set in an order.
-- **Give each property a `title` and a `description`.** The portal's order form shows them as the field's label and help text.
+- **Give each property a `title` and a `description`.** The portal's order form shows them as the field's label and help text. [Shape the order form of a blueprint](./advanced/shape-the-order-form-of-a-blueprint.md) shows what else you can change.
 - **Use constraints.** `enum`, `minimum`, `maximum`, `pattern` and `required` become validation rules on the new kind, so a wrong value is refused when someone orders, not later when Helm installs the chart.
 - **Keep `values.yaml` and the schema's defaults the same.** For every field that has a `default` in the schema, Krateo takes the value from `values.yaml`, because that is what Helm uses. A field without one isn't shown in an order's `spec`. A `default` in the schema whose key is missing from `values.yaml` is dropped. When they disagree, the blueprint's `SchemaDefaultsMatchValues` condition names each path.
 - **Allow `global`.** Krateo passes the chart a `global` object (see below). If the schema sets `"additionalProperties": false` at the top, declare `global` as an object, or Helm refuses the values.

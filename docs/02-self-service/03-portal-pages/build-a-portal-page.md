@@ -184,7 +184,11 @@ data:
 EOF
 ```
 
-It appears in the table by itself. The portal watches the resources behind a page, and refreshes the widgets that show them.
+It appears in the table by itself:
+
+![The page Notices with two rows: Lunch talk on Friday at noon, from Dana, and The new portal page is live, from Platform team](./img/page-update.png)
+
+The portal watches the resources behind a page, and refreshes the widgets that show them.
 
 ## Clean up
 

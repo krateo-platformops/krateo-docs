@@ -89,11 +89,11 @@ spec:
 '
 ```
 
-The type of a property decides its field: a text field for `string`, a number field for `integer`, a switch for `boolean`, and a choice for `enum`. [Choose the fields of a form](../../choose-the-fields-of-a-form.md#describe-a-field) has the full list. The form also arranges the fields:
+The type of a property decides its field: a text field for `string`, a number field for `integer`, a switch for `boolean`, and a choice for `enum`. [Form configuration](../../form-configuration.md#describe-a-field) has the full list. The form also arranges the fields:
 
 - The properties `name` and `namespace` come first, in a section of their own.
 - Fields that aren't in `required` are folded away below the others.
-- The other fields are in alphabetical order of their property names, because Kubernetes doesn't keep the order of `properties`. To choose the order, use [`stringSchema`](../../choose-the-fields-of-a-form.md#choose-the-order-of-the-fields).
+- The other fields are in alphabetical order of their property names, because Kubernetes doesn't keep the order of `properties`. To choose the order, use [`stringSchema`](../../form-configuration.md#choose-the-order-of-the-fields).
 
 Type `Orders` as the name: the field asks to check the format, because the value doesn't match `pattern`. Type `orders` instead and click **Submit**. The portal shows the object it's about to create. Click **Confirm create**, then look at the object:
 
@@ -115,7 +115,7 @@ kubectl get configmap db-orders -n widget-demo -o yaml
 
 ## Choices from the cluster and conditions
 
-A field can get its choices from a RESTAction, also depending on the value of another field: see [Offer choices from the cluster](../../offer-choices-from-the-cluster.md). A field can also appear only when it's needed: see [Choose the fields of a form](../../choose-the-fields-of-a-form.md#show-a-field-only-when-its-needed).
+A field can get its choices from a RESTAction, also depending on the value of another field: see [Form autocomplete and dependencies](../../form-autocomplete-and-dependencies.md). A field can also appear only when it's needed: see [Form configuration](../../form-configuration.md#show-a-field-only-when-its-needed).
 
 ## Use input widgets as fields
 

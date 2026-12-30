@@ -107,5 +107,5 @@ kubectl delete form quick-order -n demo-system
 
 ## Next steps
 
-- [Offer choices from the cluster](../offer-choices-from-the-cluster.md)
+- [Form autocomplete and dependencies](../form-autocomplete-and-dependencies.md)
 - [Form](../widgets/04-forms/form.md): every field of the widget

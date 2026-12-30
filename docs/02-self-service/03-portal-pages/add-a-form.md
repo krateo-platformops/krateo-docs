@@ -54,7 +54,7 @@ spec:
 EOF
 ```
 
-- **`schema`** describes the fields. Each property becomes a field, with its `title` as the label. They are in alphabetical order of their property names, so **From** comes first. [You can choose the order](./choose-the-fields-of-a-form.md#choose-the-order-of-the-fields).
+- **`schema`** describes the fields. Each property becomes a field, with its `title` as the label. They are in alphabetical order of their property names, so **From** comes first. [You can choose the order](./form-configuration.md#choose-the-order-of-the-fields).
 - **`submitActionId`** names the **action** that runs when the user submits the form. An action is what a click does, and a widget lists its actions in `actions`.
 
 A `rest` action names an entry of the widget's `resourcesRefs` in `resourceRefId`. The entry says which resource it is, and its `verb` says what happens to it: `POST` creates, `PATCH` changes and `DELETE` deletes.
@@ -142,5 +142,5 @@ The form works with the permissions of the user. If the user may not create Conf
 
 ## Next steps
 
-- [Choose the fields of a form](./choose-the-fields-of-a-form.md)
+- [Form configuration](./form-configuration.md)
 - [Form](./widgets/04-forms/form.md): every field of the widget

@@ -1,5 +1,5 @@
 ---
-title: Offer choices from the cluster
+title: Form autocomplete and dependencies
 description: Fill the choices of a form field with a RESTAction, and make the choices of one field depend on another.
 sidebar_position: 5
 type: how-to

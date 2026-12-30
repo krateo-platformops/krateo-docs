@@ -1,5 +1,5 @@
 ---
-title: Choose the fields of a form
+title: Form configuration
 description: Give a form numbers, switches, choices and checks, show a field only when it's needed, and choose the order of the fields.
 sidebar_position: 4
 type: how-to
@@ -197,4 +197,4 @@ EOF
 
 ## Next steps
 
-- [Offer choices from the cluster](./offer-choices-from-the-cluster.md)
+- [Form autocomplete and dependencies](./form-autocomplete-and-dependencies.md)

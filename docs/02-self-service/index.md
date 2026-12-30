@@ -22,7 +22,7 @@ A blueprint is a Helm chart that Krateo offers as a service.
 - [Publish a blueprint](./01-blueprints/publish-a-blueprint.md)
 - [Use a private registry](./01-blueprints/use-a-private-registry.md)
 - [Blueprint versions and upgrades](./01-blueprints/blueprint-versions-and-upgrades.md)
-- Advanced: [Custom status and health](./01-blueprints/advanced/custom-status-and-health.md), [Check a chart before publishing](./01-blueprints/advanced/check-a-chart-before-publishing.md), [Pin a chart by digest](./01-blueprints/advanced/pin-a-chart-by-digest.md), [Tune the controller](./01-blueprints/advanced/tune-the-controller.md)
+- Advanced: [Shape the order form of a blueprint](./01-blueprints/advanced/shape-the-order-form-of-a-blueprint.md), [Custom status and health](./01-blueprints/advanced/custom-status-and-health.md), [Check a chart before publishing](./01-blueprints/advanced/check-a-chart-before-publishing.md), [Pin a chart by digest](./01-blueprints/advanced/pin-a-chart-by-digest.md), [Tune the controller](./01-blueprints/advanced/tune-the-controller.md)
 
 ## Compositions
 
@@ -40,13 +40,13 @@ Every page of the portal is built from Kubernetes resources called widgets. [Por
 - [Build a portal page](./03-portal-pages/build-a-portal-page.md)
 - [Give each row its own page](./03-portal-pages/give-each-row-its-own-page.md)
 - [Add a form](./03-portal-pages/add-a-form.md)
-- [Choose the fields of a form](./03-portal-pages/choose-the-fields-of-a-form.md)
-- [Offer choices from the cluster](./03-portal-pages/offer-choices-from-the-cluster.md)
+- [Form configuration](./03-portal-pages/form-configuration.md)
+- [Form autocomplete and dependencies](./03-portal-pages/form-autocomplete-and-dependencies.md)
 - [Add a button](./03-portal-pages/add-a-button.md)
 - [Add a menu to each row](./03-portal-pages/add-a-menu-to-each-row.md)
 - [All widgets](./03-portal-pages/widgets/index.md): an example for each widget
 - [All actions](./03-portal-pages/actions/index.md): an example for everything that a click can do
-- Advanced: [Shape the order form of a blueprint](./03-portal-pages/advanced/shape-the-order-form-of-a-blueprint.md), [Write your own order form](./03-portal-pages/advanced/write-your-own-order-form.md), [Keep widgets up to date](./03-portal-pages/advanced/keep-widgets-up-to-date.md)
+- Advanced: [Write your own order form](./03-portal-pages/advanced/write-your-own-order-form.md), [Keep widgets up to date](./03-portal-pages/advanced/keep-widgets-up-to-date.md)
 
 ## RESTActions
 

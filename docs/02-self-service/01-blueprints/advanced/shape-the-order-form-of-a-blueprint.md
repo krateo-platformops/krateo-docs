@@ -1,11 +1,11 @@
 ---
 title: Shape the order form of a blueprint
 description: Change the order form that the portal builds from a chart's values schema, and fill its fields with choices from the cluster.
-sidebar_position: 1
+sidebar_position: 0
 type: how-to
 ---
 
-You don't have to write an order form: the portal builds one for each blueprint, from the `values.schema.json` of its chart. To change the form, change the schema and [publish a new version](../../01-blueprints/blueprint-versions-and-upgrades.md) of the chart.
+You don't have to write an order form: the portal builds one for each blueprint, from the `values.schema.json` of its chart. To change the form, change the schema and [publish a new version](../blueprint-versions-and-upgrades.md) of the chart.
 
 The examples use the chart `golden-path` from the [Quickstart](../../../01-get-started/quickstart.md). Its form opens with the **Create** button of the blueprint, at `/blueprints/demo-system/golden-path/new`.
 
@@ -24,14 +24,14 @@ Every value in the schema becomes a field. This is the value `team` of `golden-p
 }
 ```
 
-In the form, it's a text field with the label **Team**, the description as a help text, and the text `Team Aurora` in it. [Choose the fields of a form](../choose-the-fields-of-a-form.md#describe-a-field) lists what else a schema can do. An order form also has these rules:
+In the form, it's a text field with the label **Team**, the description as a help text, and the text `Team Aurora` in it. [Form configuration](../../03-portal-pages/form-configuration.md#describe-a-field) lists what else a schema can do. An order form also has these rules:
 
 - The fields have the order of the schema.
 - An object, such as `company`, becomes a section of its own.
 - The portal adds two fields at the top: the name of the composition, and its namespace. The list has only the namespaces in which the user may create the composition.
 - `if` and `then` don't change the form: it always shows all the fields. An order that breaks such a condition is refused later, by Krateo or by Helm.
 
-[Write a chart for Krateo](../../01-blueprints/write-a-chart-for-krateo.md#add-a-values-schema) explains how to write the schema.
+[Write a chart for Krateo](../write-a-chart-for-krateo.md#add-a-values-schema) explains how to write the schema.
 
 ## Offer choices from the cluster
 
@@ -72,7 +72,7 @@ In the schema, `x-krateo-options` connects the value `company.name` to it:
 
 The field now suggests the companies `Acme` and `Sunny Feet`:
 
-![The section Company of the order form, with the suggestions Acme and Sunny Feet](../img/order-form-choices.png)
+![The section Company of the order form, with the suggestions Acme and Sunny Feet](./img/order-form-choices.png)
 
 - `ref` is the name of a RESTAction in the namespace of the blueprint. For one in another namespace, write `<namespace>/<name>`. Krateo has one that lists the namespaces that the user may see: `krateo-system/form-options-namespaces`.
 - The user can still type another company. To allow only the choices in the list, add `"closed": true`.
@@ -158,4 +158,4 @@ Without this ConfigMap, the portal builds the form from the new kind instead. Th
 
 ## Next steps
 
-- [Write your own order form](./write-your-own-order-form.md)
+- [Write your own order form](../../03-portal-pages/advanced/write-your-own-order-form.md)

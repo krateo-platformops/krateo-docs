@@ -7,7 +7,7 @@ type: how-to
 
 By default, Krateo may do everything to the Helm release of a composition: install it, upgrade it, set back what drifts and uninstall it. Two annotations on the composition narrow that down.
 
-The examples use `my-game` from the [Quickstart](../../../01-get-started/quickstart.md). While a blueprint serves two versions, name the composition's own version in the commands: see [Blueprint versions and upgrades](../../01-blueprints/blueprint-versions-and-upgrades.md).
+The examples use `my-game` from the [Quickstart](../../../01-get-started/quickstart.md). While a blueprint serves two versions, name the composition's own version in the commands: see [Upgrade policies](../../01-blueprints/upgrade-policies.md#change-a-composition-that-stays-on-the-old-version).
 
 ## Keep the release: the deletion policy
 

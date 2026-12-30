@@ -80,7 +80,7 @@ kubectl -n demo-system patch goldenpath my-game --type merge \
 
 `kubectl edit` and a new `kubectl apply` of the whole resource work too.
 
-While the blueprint serves two versions, name the composition's own version in your commands: see [Blueprint versions and upgrades](../01-blueprints/blueprint-versions-and-upgrades.md).
+While the blueprint serves two versions, name the composition's own version in your commands: see [Upgrade policies](../01-blueprints/upgrade-policies.md#change-a-composition-that-stays-on-the-old-version).
 
 </TabItem>
 </Tabs>

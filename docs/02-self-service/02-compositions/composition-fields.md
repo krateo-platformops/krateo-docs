@@ -40,7 +40,7 @@ Set them on the composition:
 | `krateo.io/management-policy` | Which of install, upgrade and uninstall [Krateo may do](./advanced/management-and-deletion-policies.md#limit-what-krateo-may-do-the-management-policy) |
 | `krateo.io/interrupted-install-recovery` | Turns [automatic retries](./advanced/recover-a-stuck-install.md#turn-off-automatic-retries) of the first install off |
 
-Two more annotations go on the [objects of a chart](./advanced/annotations-for-chart-objects.md).
+Two more annotations go on the [objects of a chart](../01-blueprints/advanced/annotations-for-chart-objects.md).
 
 Krateo sets these itself:
 

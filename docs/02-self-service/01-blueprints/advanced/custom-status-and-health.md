@@ -178,7 +178,7 @@ The blueprint's condition `ApiRefRBACComplete` says whether Krateo could grant t
 
 ## Decide when a composition is ready
 
-Krateo calls a composition ready when [everything its chart created is healthy](../../02-compositions/create-modify-and-delete-a-composition.md#read-its-status). Some apps need more than that. With a field named `health`, the blueprint gives its own verdict. Here, a game without an office pet isn't ready:
+Krateo calls a composition ready when [everything its chart created is healthy](../../02-compositions/check-the-status-of-a-composition.md#how-krateo-decides-that-its-ready). Some apps need more than that. With a field named `health`, the blueprint gives its own verdict. Here, a game without an office pet isn't ready:
 
 ```sh {24-34}
 kubectl apply -f - <<'EOF'

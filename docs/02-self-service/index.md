@@ -24,7 +24,7 @@ A blueprint is a Helm chart that Krateo offers as a service.
 - [Use a private registry](./01-blueprints/use-a-private-registry.md)
 - [Blueprint versions and upgrades](./01-blueprints/blueprint-versions-and-upgrades.md)
 - [Upgrade policies](./01-blueprints/upgrade-policies.md)
-- Advanced: [Shape the order form of a blueprint](./01-blueprints/advanced/shape-the-order-form-of-a-blueprint.md), [Custom status and health](./01-blueprints/advanced/custom-status-and-health.md), [Check a chart before publishing](./01-blueprints/advanced/check-a-chart-before-publishing.md), [Pin a chart by digest](./01-blueprints/advanced/pin-a-chart-by-digest.md), [Tune the controller](./01-blueprints/advanced/tune-the-controller.md), [Controller pools](./01-blueprints/advanced/controller-pools.md)
+- Advanced: [Shape the order form of a blueprint](./01-blueprints/advanced/shape-the-order-form-of-a-blueprint.md), [Custom status and health](./01-blueprints/advanced/custom-status-and-health.md), [Check a chart before publishing](./01-blueprints/advanced/check-a-chart-before-publishing.md), [Pin a chart by digest](./01-blueprints/advanced/pin-a-chart-by-digest.md), [Tune the controller](./01-blueprints/advanced/tune-the-controller.md), [Controller pools](./01-blueprints/advanced/controller-pools.md), [Annotations for chart objects](./01-blueprints/advanced/annotations-for-chart-objects.md)
 
 ## Compositions
 
@@ -35,7 +35,7 @@ A composition is one order of a blueprint. Krateo installs it as a Helm release 
 - [Check the status of a composition](./02-compositions/check-the-status-of-a-composition.md)
 - [Pause and resume](./02-compositions/pause-and-resume.md)
 - [Fields of a composition](./02-compositions/composition-fields.md)
-- Advanced: [Management and deletion policies](./02-compositions/advanced/management-and-deletion-policies.md), [Recover a stuck install](./02-compositions/advanced/recover-a-stuck-install.md), [Annotations for chart objects](./02-compositions/advanced/annotations-for-chart-objects.md)
+- Advanced: [Management and deletion policies](./02-compositions/advanced/management-and-deletion-policies.md), [Recover a stuck install](./02-compositions/advanced/recover-a-stuck-install.md)
 
 ## Portal pages
 

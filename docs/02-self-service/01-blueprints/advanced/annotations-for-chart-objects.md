@@ -1,7 +1,7 @@
 ---
 title: Annotations for chart objects
 description: Two annotations that a chart sets on its own objects. One gives a slow rollout more time, the other keeps an object until the pre-delete hooks have run.
-sidebar_position: 3
+sidebar_position: 6
 type: how-to
 ---
 

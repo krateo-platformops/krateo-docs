@@ -32,7 +32,7 @@ The order set only the marked lines. Kubernetes filled in the others, because th
 
 ## The release
 
-Krateo installs the blueprint's chart as a Helm release, in the composition's namespace, with the `spec` as the values. It also passes the chart a few values of its own, such as the composition's name: [Write a chart for Krateo](../01-blueprints/write-a-chart-for-krateo.md) lists them.
+Krateo installs the blueprint's chart as a Helm release, in the composition's namespace, with the `spec` as the values. It also passes the chart a few values of its own, such as the composition's name: [Name the objects of a chart](../01-blueprints/name-the-objects-of-a-chart.md#all-the-values-that-krateo-adds) lists them.
 
 From then on, the composition and the release move together:
 

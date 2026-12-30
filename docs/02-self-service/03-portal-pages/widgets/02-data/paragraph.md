@@ -20,7 +20,9 @@ metadata:
   namespace: widget-demo
 spec:
   widgetData:
-    text: The payments team runs the orders database. How to get access is at https://wiki.example.com/orders.
+    text: >-
+      The payments team runs the orders database.
+      How to get access is at https://wiki.example.com/orders.
 EOF
 ```
 
@@ -50,7 +52,7 @@ The address in the text is a link, which opens in a new tab. An address without 
 
 This time, the text comes from a ConfigMap, together with a time:
 
-```sh
+```sh {28-30,32-38}
 kubectl apply -f - <<'EOF'
 apiVersion: v1
 kind: ConfigMap
@@ -87,11 +89,12 @@ spec:
   widgetDataTemplate:
     - forPath: text
       expression: >
-        ${ "The " + .database.team + " team runs the orders database. Settings last changed {ago:" + .database.changed + "}." }
+        ${ "The " + .database.team + " team runs the orders database. "
+           + "Settings last changed {ago:" + .database.changed + "}." }
 EOF
 ```
 
-`.database` is the data of the ConfigMap, which the RESTAction returned. The browser replaces `{ago:2026-12-01T10:00:00Z}` with how long ago that was, and the full date shows when the mouse is over it. The other forms are `{age:…}` ("4 weeks"), `{moment:…}` ("1 Dec, 11:00") and `{date:…}` ("1 Dec"), all in the user's own time zone.
+`.database` is the data of the ConfigMap, which the RESTAction returned. The browser replaces `{ago:2026-12-01T10:00:00Z}` with how long ago that was, and the full date shows when the pointer is over it. The other forms are `{age:…}` ("4 weeks"), `{moment:…}` ("1 Dec, 11:00") and `{date:…}` ("1 Dec"), all in the user's own time zone.
 
 ## Fields
 

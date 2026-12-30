@@ -55,7 +55,7 @@ The demo page is a vertical `Flex`, which stretches its widgets to the full widt
 
 In this example, a ConfigMap holds the state of the service. A RESTAction reads it, and the tag takes both its text and its color from there:
 
-```sh
+```sh {21-23,25-26,29-34}
 kubectl create configmap tag-payments -n widget-demo --from-literal=state=Ready
 
 kubectl apply -f - <<'EOF'

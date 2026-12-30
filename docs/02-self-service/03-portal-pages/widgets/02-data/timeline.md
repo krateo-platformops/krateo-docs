@@ -88,7 +88,7 @@ EOF
 
 This RESTAction lists the Events in the namespace and keeps those of `orders-db`, oldest first. The widget shows them:
 
-```sh
+```sh {21-23,26-34}
 kubectl apply -f - <<'EOF'
 apiVersion: templates.krateo.io/v1
 kind: RESTAction

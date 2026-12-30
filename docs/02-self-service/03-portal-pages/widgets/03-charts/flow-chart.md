@@ -89,7 +89,7 @@ kubectl create service clusterip shop -n widget-demo --tcp=80:8080
 kubectl create service clusterip payments -n widget-demo --tcp=80:8080
 ```
 
-The RESTAction lists both kinds of object. The filter directly under `spec` then joins the two lists and turns every object into a record:
+The RESTAction lists both kinds of object. The final filter, the one next to `api`, then joins the two lists and turns every object into a record:
 
 ```sh
 kubectl apply -f - <<'EOF'

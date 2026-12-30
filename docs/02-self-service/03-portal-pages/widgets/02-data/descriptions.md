@@ -61,7 +61,7 @@ The page shows a box with two pairs in each row. An item shows a plain text with
 
 In this example, a ConfigMap describes the service. The RESTAction reads it and keeps what the widget needs:
 
-```sh
+```sh {26-28,33-43}
 kubectl create configmap descriptions-payments -n widget-demo \
   --from-literal=owner="Checkout team" \
   --from-literal=environments=staging,production \

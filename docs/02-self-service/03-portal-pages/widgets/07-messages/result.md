@@ -46,11 +46,13 @@ spec:
 '
 ```
 
+The page shows a gray exclamation mark, with the title and the text below it.
+
 ## Fill it from the cluster
 
 The backup tool writes how it went into a ConfigMap. The widget shows it:
 
-```sh
+```sh {28-30,34-41}
 kubectl apply -f - <<'EOF'
 apiVersion: v1
 kind: ConfigMap
@@ -88,7 +90,8 @@ spec:
     - forPath: status
       expression: ${ if .backup.outcome == "ok" then "success" else "error" end }
     - forPath: title
-      expression: ${ if .backup.outcome == "ok" then "The backup is complete" else "The backup failed" end }
+      expression: >
+        ${ if .backup.outcome == "ok" then "The backup is complete" else "The backup failed" end }
     - forPath: subTitle
       expression: ${ .backup.message }
 EOF

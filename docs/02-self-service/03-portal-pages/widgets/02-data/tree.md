@@ -92,7 +92,7 @@ EOF
 
 The RESTAction lists them, and the widget makes one item for each team and one for each service:
 
-```sh
+```sh {19-21,24-29}
 kubectl apply -f - <<'EOF'
 apiVersion: templates.krateo.io/v1
 kind: RESTAction

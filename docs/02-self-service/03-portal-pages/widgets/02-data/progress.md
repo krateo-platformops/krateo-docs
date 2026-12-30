@@ -51,7 +51,7 @@ The page shows a bar that is a quarter full, with **25%** at its end and the lab
 
 In this example, a ConfigMap holds the tasks of a release. The RESTAction returns them, and the widget computes the percentage and the label:
 
-```sh
+```sh {23-25,27-36}
 kubectl create configmap progress-tasks -n widget-demo \
   --from-literal=tests=done --from-literal=docs=done \
   --from-literal=security-review=open --from-literal=announcement=open
@@ -82,9 +82,12 @@ spec:
     label: ""
   widgetDataTemplate:
     - forPath: percent
-      expression: ${ (.tasks | map(select(. == "done")) | length) * 100 / (.tasks | length) | floor }
+      expression: >
+        ${ (.tasks | map(select(. == "done")) | length) * 100 / (.tasks | length)
+           | floor }
     - forPath: label
-      expression: ${ "\(.tasks | map(select(. == "done")) | length) of \(.tasks | length) tasks done" }
+      expression: >
+        ${ "\(.tasks | map(select(. == "done")) | length) of \(.tasks | length) tasks done" }
 EOF
 ```
 
@@ -93,7 +96,8 @@ EOF
 Finish a task, and the bar grows to 75% without a reload:
 
 ```sh
-kubectl patch configmap progress-tasks -n widget-demo --type merge -p '{"data": {"security-review": "done"}}'
+kubectl patch configmap progress-tasks -n widget-demo --type merge \
+  -p '{"data": {"security-review": "done"}}'
 ```
 
 ## Show several states in one bar

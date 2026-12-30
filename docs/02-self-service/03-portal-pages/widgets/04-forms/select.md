@@ -98,7 +98,7 @@ spec:
 '
 ```
 
-Select **Production**, click **Create** and confirm. The user reads the `label`, and the form collects the `value`:
+Choose **Production**, click **Create** and confirm. The user reads the `label`, and the form collects the `value`:
 
 ```sh
 kubectl get configmap freeze-prod -n widget-demo -o jsonpath='{.data.target}'

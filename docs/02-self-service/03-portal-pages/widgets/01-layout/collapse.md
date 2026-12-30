@@ -101,7 +101,7 @@ kubectl label configmap orders-db-test -n widget-demo environment=staging
 
 The RESTAction lists them and groups them by that label. The `Collapse` makes a panel out of each group:
 
-```sh
+```sh {23-25,27-39}
 kubectl apply -f - <<'EOF'
 apiVersion: templates.krateo.io/v1
 kind: RESTAction

@@ -77,7 +77,7 @@ EOF
 
 `src` also takes the picture itself, as a `data:` address. The widget builds one from the ConfigMap:
 
-```sh
+```sh {19-21,23-28}
 kubectl apply -f - <<'EOF'
 apiVersion: templates.krateo.io/v1
 kind: RESTAction
@@ -120,4 +120,4 @@ EOF
 | `width`, `height` | The size, in pixels (`300`) or as a text such as `50%`. With only one of them, the picture keeps its proportions. |
 | `preview` | `false` turns off the full-size view on a click, for example for a logo |
 | `fallback` | The address of another picture, to show if the first doesn't load |
-| `title` | A text to show when the mouse is over the picture |
+| `title` | A text to show when the pointer is over the picture |

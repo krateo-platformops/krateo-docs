@@ -44,7 +44,7 @@ The descriptions in the cluster are shortened. The [frontend component page](/co
 | `Splitter` | `splitters` | Areas side by side whose size people can change. |
 | `Card` | `cards` | A box with a title and other widgets in it. |
 | `Collapse` | `collapses` | Sections that open and close. |
-| `Tabs` | `tabs` | Tabs, each with its own widgets. |
+| `Tabs` | `tabs` | Tabs that show one widget at a time. |
 | `Divider` | `dividers` | A line between two parts, with or without a label. |
 | `Layout` | `layouts` | The frame of the portal: header, sidebar, content and footer. |
 
@@ -53,7 +53,7 @@ The descriptions in the cluster are shortened. The [frontend component page](/co
 | Kind | `resource` | What it is for |
 |---|---|---|
 | `PageHeader` | `pageheaders` | The heading of a page, with a subtitle and buttons. |
-| `Menu` | `menus` | The entries of the sidebar or of the header. |
+| `Menu` | `menus` | The sidebar of the portal. There is only one. |
 | `Breadcrumb` | `breadcrumbs` | The way from the start page to the current one. |
 | `Dropdown` | `dropdowns` | A button that opens a list of entries. |
 | `Steps` | `steps` | The steps of a process, and which one is reached. |
@@ -81,7 +81,7 @@ The descriptions in the cluster are shortened. The [frontend component page](/co
 |---|---|---|
 | `Paragraph` | `paragraphs` | A short text. |
 | `Markdown` | `markdowns` | A longer text in Markdown. |
-| `Tag` | `tags` | A small coloured label. |
+| `Tag` | `tags` | A small colored label. |
 | `Badge` | `badges` | A dot or a number that draws attention. |
 | `Alert` | `alerts` | A message that people should notice. |
 | `Result` | `results` | The outcome of an action, for a whole page. |
@@ -105,16 +105,16 @@ The descriptions in the cluster are shortened. The [frontend component page](/co
 | `Slider` | `sliders` | A number on a scale. |
 | `DatePicker` | `datepickers` | A date. |
 | `RangePicker` | `rangepickers` | A period. |
-| `ColorPicker` | `colorpickers` | A colour. |
+| `ColorPicker` | `colorpickers` | A color. |
 | `FileInput` | `fileinputs` | A file whose content goes into the form. |
 | `Upload` | `uploads` | An upload of files to an address. |
-| `Filters` | `filters` | Fields that filter the other widgets of the page. |
+| `Filters` | `filters` | Fields that filter the tables and lists of the page with the same `prefix`. |
 
 ## For the portal itself
 
 | Kind | `resource` | What it is for |
 |---|---|---|
-| `Theme` | `themes` | Logo and colours of the portal. |
+| `Theme` | `themes` | The colors and the font of the portal. |
 | `ThemePreview` | `themepreviews` | Shows a theme before it is used. |
 
 The portal's builders, such as the one for blueprints, are described by a kind of their own: `Builder` in the group `builders.templates.krateo.io`. It doesn't share the fields above.

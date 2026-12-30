@@ -1,6 +1,6 @@
 ---
 title: Fields of an action
-description: Every field of an action, type by type, and where this section shows it.
+description: The fields of an action, type by type, and where this section shows them.
 sidebar_position: 12
 type: reference
 ---

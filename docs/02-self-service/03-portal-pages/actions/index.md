@@ -77,7 +77,7 @@ Sign in to the portal as `admin`, reload it and open **Action demo** in the side
 | [Copy a text](./copy-a-text.md) | `copy` | Puts a text on the clipboard |
 | [Call another service](./call-another-service.md) | `service` | Changes something in a service outside the Kubernetes API |
 
-[Fields of an action](./action-fields.md) lists every field of each type.
+[Fields of an action](./action-fields.md) lists the fields of each type.
 
 ## Where an action can run
 

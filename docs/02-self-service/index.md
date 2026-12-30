@@ -10,7 +10,7 @@ This section is for the platform team. It shows how to turn your own Helm charts
 
 If you haven't yet, start with the [Quickstart](../01-get-started/quickstart.md), which publishes and orders a service from start to finish, and [How Krateo works](../01-get-started/how-krateo-works.md), which explains what happens behind it. This section builds on both.
 
-[Self-service and blueprints](./self-service-and-blueprints.md) gives you the overview: who does what, and what happens to an order.
+Read [Self-service and blueprints](./self-service-and-blueprints.md) first. It's a short overview: what the platform team does, what its users do, and what happens to an order.
 
 Each chapter starts with what everyone needs. Its **Advanced** pages cover features that you need only in some situations.
 
@@ -48,9 +48,13 @@ Every page of the portal is built from Kubernetes resources called widgets. [Por
 A RESTAction collects data from the Kubernetes API or any other HTTP API, so that portal pages can show it.
 
 - [Write a RESTAction](./04-restactions/write-a-restaction.md)
+- [Chain calls](./04-restactions/chain-calls.md)
 - [Call an external API](./04-restactions/call-an-external-api.md)
-- [RESTAction recipes](./04-restactions/write-restactions.md)
-- Advanced: [userAccessFilter, access, identityContext and exportJwt](./04-restactions/advanced/useraccessfilter-access-and-identitycontext.md), [Extras, pagination, errors and caching](./04-restactions/advanced/extras-pagination-errors-and-caching.md), [Test a RESTAction](./04-restactions/advanced/test-a-restaction.md)
+- [Pass values to a RESTAction](./04-restactions/pass-values-to-a-restaction.md)
+- [Handle failed calls](./04-restactions/handle-failed-calls.md)
+- [Who sees what](./04-restactions/who-sees-what.md)
+- [Fields of a RESTAction](./04-restactions/restaction-fields.md)
+- Advanced: [Use the user's identity](./04-restactions/advanced/use-the-users-identity.md), [Test a RESTAction](./04-restactions/advanced/test-a-restaction.md), [jq functions](./04-restactions/advanced/jq-functions.md), [Caching](./04-restactions/advanced/caching.md)
 
 ## More
 

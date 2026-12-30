@@ -141,7 +141,7 @@ kubectl get configmap nightly-report -n widget-demo -o yaml
 
 The report is paused now, so the menu should offer **Resume** instead of **Pause**. For that, a RESTAction reads the ConfigMap, and the menu chooses its entries from the answer:
 
-```sh
+```sh {49-51,56-63,72-77}
 kubectl apply -f - <<'EOF'
 apiVersion: widgets.templates.krateo.io/v1beta1
 kind: Button

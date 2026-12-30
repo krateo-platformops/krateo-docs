@@ -109,7 +109,7 @@ This prints `keep`.
 
 Give the choices a `description`, and a `warning` where a choice is risky. Each choice then becomes a card:
 
-```sh
+```sh {15,18,21-22}
 kubectl apply -f - <<'EOF'
 apiVersion: widgets.templates.krateo.io/v1beta1
 kind: Radio

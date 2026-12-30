@@ -62,10 +62,13 @@ The page shows two services with their replicas. `dataSource` is a list of rows,
 
 In this example, each service is a ConfigMap with the label `demo=table`, which holds its team and its status:
 
-```sh
-kubectl create configmap checkout-api -n widget-demo --from-literal=team=Checkout --from-literal=status=Ready
-kubectl create configmap invoice-api -n widget-demo --from-literal=team=Finance --from-literal=status=Failed
-kubectl create configmap search-api -n widget-demo --from-literal=team=Catalog --from-literal=status=Ready
+```sh {29-31,36-50}
+kubectl create configmap checkout-api -n widget-demo \
+  --from-literal=team=Checkout --from-literal=status=Ready
+kubectl create configmap invoice-api -n widget-demo \
+  --from-literal=team=Finance --from-literal=status=Failed
+kubectl create configmap search-api -n widget-demo \
+  --from-literal=team=Catalog --from-literal=status=Ready
 kubectl label configmap checkout-api invoice-api search-api -n widget-demo demo=table
 
 kubectl apply -f - <<'EOF'
@@ -107,7 +110,8 @@ spec:
           {valueKey: "team", kind: "jsonSchemaType", type: "string", stringValue: .team},
           {valueKey: "status", kind: "tag", stringValue: .status,
            color: (if .status == "Ready" then "green" else "red" end)},
-          {valueKey: "created", kind: "jsonSchemaType", type: "string", stringValue: .created, format: "ago"}
+          {valueKey: "created", kind: "jsonSchemaType", type: "string",
+           stringValue: .created, format: "ago"}
         ] ] }
 EOF
 ```
@@ -151,7 +155,7 @@ metadata:
 spec:
   api:
     - name: service
-      path: ${ "/api/v1/namespaces/widget-demo/configmaps/" + .name }
+      path: ${ "/api/v1/namespaces/widget-demo/configmaps/" + (.name // "checkout-api") }
       filter: "{team: .service.data.team}"
 ---
 apiVersion: widgets.templates.krateo.io/v1beta1
@@ -173,13 +177,13 @@ spec:
 EOF
 ```
 
-`.name` is the parameter from the path. A widget receives only the parameters that it lists in `keyExtras`, and without them it shows an error. The table opens the page with `rowNavigateTo`. The manifest in the next section sets it.
+`.name` is the parameter from the path. `// "checkout-api"` gives it a default, [as every parameter in a RESTAction needs](../../../04-restactions/pass-values-to-a-restaction.md#use-a-value). A widget receives only the parameters that it lists in `keyExtras`, and without them it shows an error. The table opens the page with `rowNavigateTo`. The manifest in the next section sets it.
 
 ## Add a menu to each row
 
 `rowActions` lists the items of a menu at the end of each row. Each item runs one of the `actions` of the widget, here one that deletes the ConfigMap:
 
-```sh
+```sh {19-33}
 kubectl apply -f - <<'EOF'
 apiVersion: widgets.templates.krateo.io/v1beta1
 kind: Table
@@ -221,14 +225,15 @@ spec:
           {valueKey: "team", kind: "jsonSchemaType", type: "string", stringValue: .team},
           {valueKey: "status", kind: "tag", stringValue: .status,
            color: (if .status == "Ready" then "green" else "red" end)},
-          {valueKey: "created", kind: "jsonSchemaType", type: "string", stringValue: .created, format: "ago"}
+          {valueKey: "created", kind: "jsonSchemaType", type: "string",
+           stringValue: .created, format: "ago"}
         ] ] }
 EOF
 ```
 
-Reload the portal, so that it finds the new page. A click on a row opens it: `{name}` in `rowNavigateTo` takes the value of the row's `name` cell.
+A click on a row now opens the new page: `{name}` in `rowNavigateTo` takes the value of the row's `name` cell.
 
-**Delete** in the menu asks for a confirmation, deletes the ConfigMap, and the row disappears. `target` is the object to delete, and `${name}` is again the row's `name` cell. The action runs with the permissions of the user, so it fails for a user who may not delete ConfigMaps. [All actions](../../actions/index.md) shows the other types of action.
+**Delete** in the menu asks for a confirmation, deletes the ConfigMap, and the row disappears. `target` is the object to delete, and `${name}` is again the row's `name` cell. The action runs with the permissions of the user, so it fails for a user who may not delete ConfigMaps. [Add a menu to each row](../../add-a-menu-to-each-row.md) shows how to ask in your own words before something is deleted, and [All actions](../../actions/index.md) the other types of action.
 
 ## Sort, page and export
 
@@ -242,9 +247,11 @@ A click on a column header sorts the rows by that column, and a second click rev
 | `columns[].sortable` | `false` turns off sorting for the column |
 | `dataSource` | The rows. Each is a list of cells, and each cell needs a `valueKey` and a `kind`. |
 | `dataSource[][].href` | Makes the cell a link, to a page of the portal or to another site |
+| `allowedResources` | The kinds of widget in the cells, as plural names such as `buttons`. Required. It's empty when no cell shows a widget, as in these examples. |
 | `emptyText` | The text when there are no rows, instead of **No rows** |
 | `pagination` | `pageSize` sets how many rows a page of the table shows |
 | `rowNavigateTo` | The page that a click on a row opens. `{key}` takes the value of the row's cell with that `valueKey`. |
 | `rowActions` | The actions of a row. Each needs an `actionId` and a `label`, and can have an `icon` and `danger: true`. |
+| `actions` | The definitions of these actions, grouped by type |
 | `rowActionsDisplay` | `buttons` shows the actions as buttons instead of a menu |
 | `exportable` | `false` removes the download icon |

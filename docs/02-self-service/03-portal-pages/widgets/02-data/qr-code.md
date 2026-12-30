@@ -50,7 +50,7 @@ Point a phone's camera at the code: it offers to open `https://shop.example.com`
 
 An Ingress gives an app its address. Create one, and let the widget read the address from it:
 
-```sh
+```sh {21-23,25-28}
 kubectl create ingress shop -n widget-demo --rule="shop-test.example.com/*=shop:80"
 
 kubectl apply -f - <<'EOF'

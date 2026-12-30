@@ -107,7 +107,7 @@ kubectl label configmap header-orders header-catalog -n widget-demo type=databas
 
 The RESTAction lists them, and `counter` shows how many there are. This header leaves out the label and the button, to keep the example short:
 
-```sh
+```sh {19-21,25-27,29}
 kubectl apply -f - <<'EOF'
 apiVersion: templates.krateo.io/v1
 kind: RESTAction

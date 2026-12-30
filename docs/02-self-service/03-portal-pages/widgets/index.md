@@ -7,11 +7,11 @@ sidebar_position: 0
 type: reference
 ---
 
-Every widget has a page here with an example you can run. The examples are independent: read only the ones you need, in any order.
+Every widget has a page here with an example you can run. The examples are independent: read only the ones you need, in any order. When a page shows a manifest again with a change, the new lines are marked.
 
 ## Set up the demo page
 
-The examples put their widget on one page of the portal. Create it once, on a cluster with Krateo, such as the one from the [quickstart](../../../01-get-started/quickstart.md):
+The examples put their widget on one page of the portal. Create it once, on a cluster with Krateo, such as the one from the [Quickstart](../../../01-get-started/quickstart.md):
 
 ```sh
 kubectl create namespace widget-demo
@@ -53,7 +53,7 @@ Arrange other widgets on a page.
 | [Card](./01-layout/card.md) | A frame with a title around other widgets |
 | [Tabs](./01-layout/tabs.md) | Several views in the same place, one visible at a time |
 | [Collapse](./01-layout/collapse.md) | Sections that open and close |
-| [Splitter](./01-layout/splitter.md) | Panes with a border that the user can drag |
+| [Splitter](./01-layout/splitter.md) | Panels with a bar between them that the user can drag |
 | [Divider](./01-layout/divider.md) | A line between two parts of a page |
 | [PageHeader](./01-layout/page-header.md) | The title at the top of a page, with a description and buttons |
 | [Breadcrumb](./01-layout/breadcrumb.md) | The way back to the pages above this one |
@@ -115,7 +115,7 @@ Let the user do something.
 
 | Widget | What it is |
 |---|---|
-| [Button](./05-actions/button.md) | Runs an action when the user selects it |
+| [Button](./05-actions/button.md) | Runs an action when the user clicks it |
 | [ButtonGroup](./05-actions/button-group.md) | Several buttons side by side |
 | [Dropdown](./05-actions/dropdown.md) | A button that opens a menu of actions |
 

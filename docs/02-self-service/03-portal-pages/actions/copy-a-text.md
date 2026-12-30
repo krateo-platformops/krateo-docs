@@ -1,11 +1,13 @@
 ---
 title: Copy a text
 description: A button that puts a command, an address or any other text on the clipboard.
-sidebar_position: 9
+sidebar_position: 10
 type: how-to
 ---
 
-A `copy` action puts `text` on the clipboard, such as a command or the address of a service:
+A `copy` action puts a text on the clipboard, such as a command or the address of a service.
+
+The example uses the button on the [demo page](./index.md#set-up-the-demo-page). It copies a command:
 
 ```sh
 kubectl apply -f - <<'EOF'
@@ -29,6 +31,6 @@ spec:
 EOF
 ```
 
-Click **Copy the command** on the [demo page](./index.md#set-up-the-demo-page). The portal shows the `successMessage`, or "Copied to the clipboard." if you leave it out:
+Click **Copy the command**. The `text` is on the clipboard, and the portal shows the `successMessage`, or "Copied to the clipboard." if you leave it out:
 
 ![The button Copy the command, and the message Paste it into a terminal](./img/copy.png)

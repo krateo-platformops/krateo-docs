@@ -142,7 +142,7 @@ A `Row` is 24 cells wide. The table takes 16 of them and the `Col` takes 8. Thes
 
 In a narrow window, two columns next to each other are hard to read. Replace `size` with one width for small windows and one for large windows:
 
-```sh
+```sh {12-13,15-16}
 kubectl apply -f - <<'EOF'
 apiVersion: widgets.templates.krateo.io/v1beta1
 kind: Row

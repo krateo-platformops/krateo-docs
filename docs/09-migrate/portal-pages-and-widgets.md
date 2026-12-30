@@ -139,7 +139,7 @@ kubectl --context $NEW patch button.widgets.templates.krateo.io simple-guide-but
   --type merge -p '{"spec":{"resourcesRefs":{"items":[]}}}'
 ```
 
-[Build a portal page](../02-self-service/03-portal-pages/build-a-portal-page.md) shows a complete page with a table and a form in the new version.
+[Build a portal page](../02-self-service/03-portal-pages/build-a-portal-page.md) shows a complete page with a table in the new version, and [Add a form](../02-self-service/03-portal-pages/add-a-form.md) adds a form to it.
 
 ## 3. Look for what the check doesn't find
 

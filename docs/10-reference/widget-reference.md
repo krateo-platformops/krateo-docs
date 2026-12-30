@@ -16,7 +16,9 @@ kubectl explain table.spec.widgetData --api-version=widgets.templates.krateo.io/
 kubectl explain table.spec.widgetData.columns --api-version=widgets.templates.krateo.io/v1beta1
 ```
 
-These descriptions are shortened. The [frontend component page](/components/self-service/frontend) has the full reference with examples.
+If you misspell a field, `kubectl apply` refuses the widget with `unknown field` and the field's name.
+
+The descriptions in the cluster are shortened. The [frontend component page](/components/self-service/frontend) has the full reference with examples.
 
 ## Fields that all widgets share
 
@@ -26,7 +28,9 @@ These descriptions are shortened. The [frontend component page](/components/self
 | `apiRef` | The RESTAction that supplies the data |
 | `widgetDataTemplate` | Which part of the data goes into which field of `widgetData` |
 | `resourcesRefs` | The resources the widget uses: other widgets it shows, and objects its actions write |
-| `keyExtras` | The parameters from the page's address that change the content |
+| `resourcesRefsTemplate` | Entries of `resourcesRefs` that are built from data. [Add a button](../02-self-service/03-portal-pages/add-a-button.md) uses it to change the object that the page shows. With an `iterator`, such as `${ .notices }`, there is one entry for each item of a list. |
+| `keyExtras` | The parameters from the page's address that change the content. [Give each row its own page](../02-self-service/03-portal-pages/give-each-row-its-own-page.md) shows it. |
+| `identityContext` | Which facts about the user the RESTAction gets, such as `username`. [Use the user's identity](../02-self-service/04-restactions/advanced/use-the-users-identity.md) shows it. |
 
 [The portal model](../02-self-service/portal-model-widgets-and-restactions.md) explains how they work together.
 
@@ -40,7 +44,7 @@ These descriptions are shortened. The [frontend component page](/components/self
 | `Splitter` | `splitters` | Areas side by side whose size people can change. |
 | `Card` | `cards` | A box with a title and other widgets in it. |
 | `Collapse` | `collapses` | Sections that open and close. |
-| `Tabs` | `tabs` | Tabs, each with its own widgets. |
+| `Tabs` | `tabs` | Tabs that show one widget at a time. |
 | `Divider` | `dividers` | A line between two parts, with or without a label. |
 | `Layout` | `layouts` | The frame of the portal: header, sidebar, content and footer. |
 
@@ -49,7 +53,7 @@ These descriptions are shortened. The [frontend component page](/components/self
 | Kind | `resource` | What it is for |
 |---|---|---|
 | `PageHeader` | `pageheaders` | The heading of a page, with a subtitle and buttons. |
-| `Menu` | `menus` | The entries of the sidebar or of the header. |
+| `Menu` | `menus` | The sidebar of the portal. There is only one. |
 | `Breadcrumb` | `breadcrumbs` | The way from the start page to the current one. |
 | `Dropdown` | `dropdowns` | A button that opens a list of entries. |
 | `Steps` | `steps` | The steps of a process, and which one is reached. |
@@ -77,7 +81,7 @@ These descriptions are shortened. The [frontend component page](/components/self
 |---|---|---|
 | `Paragraph` | `paragraphs` | A short text. |
 | `Markdown` | `markdowns` | A longer text in Markdown. |
-| `Tag` | `tags` | A small coloured label. |
+| `Tag` | `tags` | A small colored label. |
 | `Badge` | `badges` | A dot or a number that draws attention. |
 | `Alert` | `alerts` | A message that people should notice. |
 | `Result` | `results` | The outcome of an action, for a whole page. |
@@ -101,16 +105,16 @@ These descriptions are shortened. The [frontend component page](/components/self
 | `Slider` | `sliders` | A number on a scale. |
 | `DatePicker` | `datepickers` | A date. |
 | `RangePicker` | `rangepickers` | A period. |
-| `ColorPicker` | `colorpickers` | A colour. |
+| `ColorPicker` | `colorpickers` | A color. |
 | `FileInput` | `fileinputs` | A file whose content goes into the form. |
 | `Upload` | `uploads` | An upload of files to an address. |
-| `Filters` | `filters` | Fields that filter the other widgets of the page. |
+| `Filters` | `filters` | Fields that filter the tables and lists of the page with the same `prefix`. |
 
 ## For the portal itself
 
 | Kind | `resource` | What it is for |
 |---|---|---|
-| `Theme` | `themes` | Logo and colours of the portal. |
+| `Theme` | `themes` | The colors and the font of the portal. |
 | `ThemePreview` | `themepreviews` | Shows a theme before it is used. |
 
 The portal's builders, such as the one for blueprints, are described by a kind of their own: `Builder` in the group `builders.templates.krateo.io`. It doesn't share the fields above.

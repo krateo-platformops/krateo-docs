@@ -98,7 +98,7 @@ spec:
 '
 ```
 
-Select **Production**, click **Create** and confirm. The user reads the `label`, and the form collects the `value`:
+Choose **Production**, click **Create** and confirm. The user reads the `label`, and the form collects the `value`:
 
 ```sh
 kubectl get configmap freeze-prod -n widget-demo -o jsonpath='{.data.target}'
@@ -110,7 +110,7 @@ This prints `prod`.
 
 This RESTAction lists the namespaces, and the `Select` offers them:
 
-```sh
+```sh {19-21,24-25,27-30}
 kubectl apply -f - <<'EOF'
 apiVersion: templates.krateo.io/v1
 kind: RESTAction

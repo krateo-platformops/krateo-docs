@@ -14,12 +14,17 @@ A `Filters` widget is a small form whose values narrow the rows of the [Table](.
 The example lists services. Each one is a ConfigMap with the name of the service and of its team:
 
 ```sh
-kubectl create configmap service-checkout -n widget-demo --from-literal=service=checkout --from-literal=team=payments
-kubectl create configmap service-invoices -n widget-demo --from-literal=service=invoices --from-literal=team=payments
-kubectl create configmap service-login -n widget-demo --from-literal=service=login --from-literal=team=identity
-kubectl create configmap service-search -n widget-demo --from-literal=service=search --from-literal=team=catalog
+kubectl create configmap service-checkout -n widget-demo \
+  --from-literal=service=checkout --from-literal=team=payments
+kubectl create configmap service-invoices -n widget-demo \
+  --from-literal=service=invoices --from-literal=team=payments
+kubectl create configmap service-login -n widget-demo \
+  --from-literal=service=login --from-literal=team=identity
+kubectl create configmap service-search -n widget-demo \
+  --from-literal=service=search --from-literal=team=catalog
 
-kubectl label configmap service-checkout service-invoices service-login service-search -n widget-demo list=filters-services
+kubectl label configmap service-checkout service-invoices service-login service-search \
+  -n widget-demo list=filters-services
 ```
 
 A RESTAction returns them, and a table shows one row for each:
@@ -166,7 +171,7 @@ A `Checkbox` group and a `Select` with `mode: multiple` hold several values at o
 A table that shows only a part of a long list needs a search over the whole list. The RESTAction does it, and the search text gets there in three steps:
 
 1. An [Input](../04-forms/input.md) with a `queryParam` is a search box outside any form. It writes the text into the address in the browser, here as `?q=`.
-2. The portal passes each parameter of the address to the RESTActions of the page as an **extra**: a value that a page sends along when it asks for data. The `filter` of an API call reads it as `.extras.q`.
+2. The portal passes each parameter of the address to the RESTActions of the page as an [**extra**](../../../04-restactions/pass-values-to-a-restaction.md): a value that a page sends along when it asks for data. The `filter` of an API call reads it as `.extras.q`.
 3. The table lists `q` in `keyExtras`. A widget receives only the extras that it lists there.
 
 ```sh

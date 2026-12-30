@@ -1,26 +1,18 @@
 ---
 title: Pause and resume
-description: Stop Krateo from changing a composition for a while, either at once with krateo.io/paused or after one more upgrade with krateo.io/gracefully-paused.
-sidebar_position: 3
+description: Stop Krateo from changing a composition for a while with krateo.io/paused, or pass the pause on to the operators behind its resources with krateo.io/gracefully-paused.
+sidebar_position: 4
 type: how-to
 ---
 
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-Krateo keeps every composition in the state it declares: it applies changes to the `spec` and sets back what drifts. Sometimes you need it to stop for a while, for example during maintenance, while you change an object by hand, or while you move data.
+Krateo keeps every composition in the state it declares: it applies changes to the `spec` and sets back what drifts. Sometimes you need it to stop for a while, for example during maintenance, or while you change an object by hand.
 
-There are two ways to pause a composition:
+The examples use `my-game` from the [Quickstart](../../01-get-started/quickstart.md). If you deleted it, [create it again](./create-modify-and-delete-a-composition.md#create-a-composition).
 
-| | `krateo.io/paused` | `krateo.io/gracefully-paused` |
-|---|---|---|
-| When it stops | At once | After one more upgrade |
-| What the chart sees | Nothing | `global.gracefullyPaused` is `"true"` in the last upgrade |
-| Use it to | Freeze the composition as it is, for example for maintenance | Let the chart wind down first, for example scale to zero |
-
-Both annotations take `"true"`. Any other value means not paused. While a composition is paused, its `Ready` stays `True`: a pause is a choice, not a failure. Its `Synced` turns `False`, because nothing is keeping it in step.
-
-## Pause at once
+## Pause a composition
 
 <Tabs groupId="quickstart-way">
 <TabItem value="portal" label="Portal" default>
@@ -37,7 +29,7 @@ kubectl -n demo-system annotate goldenpath my-game krateo.io/paused=true
 </TabItem>
 </Tabs>
 
-From then on, Krateo doesn't touch the composition:
+Krateo stops at once. From then on, it doesn't touch the composition:
 
 - Changes to its `spec` aren't applied.
 - What drifts isn't set back.
@@ -50,7 +42,9 @@ Ready=True ReconcilePaused
 Synced=False ReconcilePaused
 ```
 
-### Resume
+`Ready` stays `True`, because a pause is a choice, not a failure. `Synced` is `False`, because nothing keeps the composition in step.
+
+## Resume a composition
 
 <Tabs groupId="quickstart-way">
 <TabItem value="portal" label="Portal" default>
@@ -71,45 +65,93 @@ The `-` after the key removes the annotation. Setting it to `"false"` works too.
 
 Krateo checks the composition again at once. It applies the changes made while it was paused, and sets back what drifted.
 
-## Pause gracefully
+## Pause the operators behind it too
 
-A graceful pause lets the chart prepare before Krateo stops. A chart can read the value `global.gracefullyPaused` to wind down, for example by scaling its workloads to zero:
+Some blueprints leave work to another operator. For example, a chart can create its database as a `Cluster` of [CloudNativePG](https://cloudnative-pg.io/), and the operator of CloudNativePG then runs that database. A pause stops only Krateo. The operator doesn't know about it, and goes on working on the database.
 
-```yaml title="templates/deployment.yaml"
-{{- $paused := eq (dig "gracefullyPaused" "false" (.Values.global | default dict)) "true" }}
+A **graceful pause** passes the pause on. Before Krateo stops, it runs one more upgrade, with the value `global.gracefullyPaused` set to `"true"`. The chart turns this value into what its operator understands as a pause.
+
+### Prepare the chart
+
+CloudNativePG stops working on a `Cluster` that has the annotation [`cnpg.io/reconciliationLoop: disabled`](https://cloudnative-pg.io/docs/current/failure_modes/#disabling-reconciliation). This template sets it while the composition is paused:
+
+```yaml title="templates/database.yaml" {5-8}
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: {{ .Release.Name }}-db
+  {{- if eq (dig "gracefullyPaused" "false" (.Values.global | default dict)) "true" }}
+  annotations:
+    cnpg.io/reconciliationLoop: disabled
+  {{- end }}
 spec:
-  replicas: {{ if $paused }}0{{ else }}{{ .Values.replicas }}{{ end }}
+  instances: 3
+  storage:
+    size: 1Gi
 ```
 
-The value is the string `"true"` or `"false"`, not a boolean, so compare it as a string. `dig` reads it safely when the chart is installed without Krateo, where `global` may not exist.
+To see what the chart creates during a graceful pause, render it with the value:
 
-To request a graceful pause:
+```sh
+helm template my-app ./my-app --set-string global.gracefullyPaused=true
+```
+
+```yaml {7-8}
+---
+# Source: my-app/templates/database.yaml
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: my-app-db
+  annotations:
+    cnpg.io/reconciliationLoop: disabled
+spec:
+  instances: 3
+  storage:
+    size: 1Gi
+```
+
+- Without a pause, the value is `"false"`, and the annotation isn't there.
+- The value is a string, not a boolean, so the template compares it with `"true"`, and the command uses `--set-string`.
+- `dig` returns `"false"` if there is no `global`, so the chart also installs without Krateo.
+
+With this annotation, the database keeps running, but CloudNativePG doesn't repair it or fail over to another instance until you resume the composition. That's why CloudNativePG recommends it only for emergencies. To stop the database instead, and keep its volumes, set the annotation [`cnpg.io/hibernation: "on"`](https://cloudnative-pg.io/docs/current/declarative_hibernation/) in the same place.
+
+### Pause gracefully
+
+Set `krateo.io/gracefully-paused` instead of `krateo.io/paused`:
 
 ```sh
 kubectl -n demo-system annotate goldenpath my-game krateo.io/gracefully-paused=true
 ```
 
-Setting the annotation is itself a change: Krateo runs one more upgrade with `global.gracefullyPaused` set to `"true"`, and the pause is in effect after it. A chart that doesn't read the value stays as it is. Until the upgrade is done, `Synced` says that the pause is pending:
+Until the upgrade is done, `Synced` says that the pause is pending:
 
 ```
 Synced=False GracefulPausePending
 ```
 
-The upgrade also applies any other change waiting in the `spec`. When it's done, the pause is in effect. Krateo records the time in the annotation `krateo.io/gracefully-paused-time`, and the conditions read:
+The upgrade also applies any other change waiting in the `spec`. When it's done, the pause is in effect, and the conditions read:
 
 ```
 Ready=True ReconcileGracefullyPaused
 Synced=False ReconcileGracefullyPaused
 ```
 
-If you change the `spec` while the composition is gracefully paused, the change waits. `Ready` turns `Unknown`, with the reason `ReconcileGracefullyPaused` and a message that a change is pending.
+If the chart doesn't read the value, as in `my-game`, the upgrade changes none of its objects, and only Krateo pauses.
+
+If you change the `spec` now, the change waits. `Ready` turns `Unknown`, with the reason `ReconcileGracefullyPaused` and a message that a change is pending.
 
 Don't delete a gracefully paused composition. Resume it first, so that Krateo can uninstall the release.
 
-### Resume
+### Resume after a graceful pause
 
 ```sh
 kubectl -n demo-system annotate goldenpath my-game krateo.io/gracefully-paused-
 ```
 
-Krateo runs `helm upgrade` again, with `global.gracefullyPaused` set to `"false"` and any change that waited. Until that check has judged the composition, `Ready` and `Synced` read `Unknown`, with the reason `NotObserved`.
+Krateo runs `helm upgrade` again, with `global.gracefullyPaused` set to `"false"` and any change that waited. The chart no longer sets the operator's annotation, so the operator goes back to work too. Until that check has judged the composition, `Ready` and `Synced` read `Unknown`, with the reason `NotObserved`.
+
+## Next steps
+
+- [Fields of a composition](./composition-fields.md)

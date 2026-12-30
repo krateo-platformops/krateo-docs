@@ -47,7 +47,7 @@ spec:
 '
 ```
 
-`type` sets the color and the icon.
+The page shows a yellow box with an exclamation mark. `type` sets the color and the icon.
 
 ## Fill it from the cluster
 
@@ -77,7 +77,7 @@ EOF
 
 The alert shows a line for each. When there are none, it turns green:
 
-```sh
+```sh {19-21,23,25-33}
 kubectl apply -f - <<'EOF'
 apiVersion: templates.krateo.io/v1
 kind: RESTAction
@@ -107,7 +107,8 @@ spec:
     - forPath: type
       expression: ${ if .windows == [] then "success" else "warning" end }
     - forPath: title
-      expression: ${ if .windows == [] then "No maintenance this week" else "Maintenance this week" end }
+      expression: >
+        ${ if .windows == [] then "No maintenance this week" else "Maintenance this week" end }
     - forPath: rows
       expression: ${ .windows }
 EOF

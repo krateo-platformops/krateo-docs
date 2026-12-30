@@ -76,7 +76,7 @@ kubectl label configmap service-cart -n widget-demo inventory=services team=chec
 
 The RESTAction lists these ConfigMaps, groups them by team and environment, and counts each group. The chart draws the groups:
 
-```sh
+```sh {22-24,26,29-30,32-34}
 kubectl apply -f - <<'EOF'
 apiVersion: templates.krateo.io/v1
 kind: RESTAction

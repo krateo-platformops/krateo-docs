@@ -14,14 +14,18 @@ A `RangePicker` limits a page to a period: the user picks a first and a last day
 The example lists planned maintenance windows. Each one is a ConfigMap with the name of a system and the time when the work starts:
 
 ```sh
-kubectl create configmap window-database -n widget-demo --from-literal=system=Database --from-literal=start=2027-01-05T21:00:00Z
-kubectl create configmap window-network -n widget-demo --from-literal=system=Network --from-literal=start=2027-01-14T22:00:00Z
-kubectl create configmap window-storage -n widget-demo --from-literal=system=Storage --from-literal=start=2027-01-26T21:00:00Z
+kubectl create configmap window-database -n widget-demo \
+  --from-literal=system=Database --from-literal=start=2027-01-05T21:00:00Z
+kubectl create configmap window-network -n widget-demo \
+  --from-literal=system=Network --from-literal=start=2027-01-14T22:00:00Z
+kubectl create configmap window-storage -n widget-demo \
+  --from-literal=system=Storage --from-literal=start=2027-01-26T21:00:00Z
 
-kubectl label configmap window-database window-network window-storage -n widget-demo list=range-picker-windows
+kubectl label configmap window-database window-network window-storage \
+  -n widget-demo list=range-picker-windows
 ```
 
-The `RangePicker` writes the period into the address in the browser, as `from` and `to`. The portal passes each parameter of the address to the RESTActions of the page as an **extra**: a value that a page sends along when it asks for data. The RESTAction keeps the windows between the two, and a table shows them:
+The `RangePicker` writes the period into the address in the browser, as `from` and `to`. The portal passes each parameter of the address to the RESTActions of the page as an [**extra**](../../../04-restactions/pass-values-to-a-restaction.md): a value that a page sends along when it asks for data. The RESTAction keeps the windows between the two, and a table shows them:
 
 ```sh
 kubectl apply -f - <<'EOF'
@@ -56,7 +60,7 @@ metadata:
   name: maintenance-windows
   namespace: widget-demo
 spec:
-  keyExtras: [from, to, range]
+  keyExtras: [from, to]
   apiRef:
     name: range-picker-windows
     namespace: widget-demo
@@ -74,7 +78,8 @@ spec:
       expression: >
         ${ [ .windows[] | [
           {valueKey: "system", kind: "jsonSchemaType", type: "string", stringValue: .system},
-          {valueKey: "start", kind: "jsonSchemaType", type: "string", stringValue: .start, format: "moment"}
+          {valueKey: "start", kind: "jsonSchemaType", type: "string",
+           stringValue: .start, format: "moment"}
         ] ] }
 EOF
 ```
@@ -110,7 +115,7 @@ Choose the days from 10 to 20 January 2027: the address ends with `?range=custom
 
 `from` is the start of the first day and `to` the end of the last day, in the user's time zone. Both are Unix times, the number of seconds since 1 January 1970. They arrive as text, so the filter turns them into numbers with `tonumber`, and `fromdate` turns the `start` of each window into the same kind of number. Without a period in the address, the filter uses `0` and a time far in the future, so it keeps every window. In the table, `.windows` is the list that the RESTAction returned.
 
-The table receives only the extras that it lists in `keyExtras`. `range` is `custom` whenever the user picks the days themselves.
+The table receives only the extras that it lists in `keyExtras`. The picker also writes `range=custom`, which says that the user picked the days themselves. This example doesn't need it.
 
 ## Fields
 

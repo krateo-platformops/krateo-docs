@@ -90,7 +90,7 @@ EOF
 
 The RESTAction turns every entry into a record with a time, a database and a number:
 
-```sh
+```sh {27-29,31-33,35-36,38-40}
 kubectl apply -f - <<'EOF'
 apiVersion: templates.krateo.io/v1
 kind: RESTAction

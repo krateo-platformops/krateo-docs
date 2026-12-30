@@ -71,7 +71,7 @@ kubectl label configmap database-reports -n widget-demo inventory=databases stat
 
 The RESTAction lists these ConfigMaps, groups them by state, and counts each group. The chart draws the groups, now as a ring:
 
-```sh
+```sh {22-24,26,29-33}
 kubectl apply -f - <<'EOF'
 apiVersion: templates.krateo.io/v1
 kind: RESTAction

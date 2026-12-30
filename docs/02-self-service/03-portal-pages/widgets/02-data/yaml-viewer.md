@@ -46,6 +46,8 @@ spec:
 '
 ```
 
+The page shows the object as five lines of YAML, starting with `database: invoices`.
+
 ## Show an object of the cluster
 
 Create a Service, so that there's something to look at:
@@ -56,7 +58,7 @@ kubectl create service clusterip invoices -n widget-demo --tcp=80:8080
 
 This RESTAction reads it, and the widget shows it:
 
-```sh
+```sh {19-21,23-26}
 kubectl apply -f - <<'EOF'
 apiVersion: templates.krateo.io/v1
 kind: RESTAction

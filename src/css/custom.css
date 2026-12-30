@@ -138,3 +138,7 @@ h3, h4 { font-family: var(--ifm-font-family-base); font-weight: 600; }
   .search { position: static; }
   .search__results { left: 0.5rem; right: 0.5rem; }
 }
+
+/* Highlighted lines in code blocks ({n} in a fence's metastring) */
+:root { --docusaurus-highlighted-code-line-bg: rgba(212, 167, 44, 0.22); }
+[data-theme='dark'] { --docusaurus-highlighted-code-line-bg: rgba(255, 255, 255, 0.12); }

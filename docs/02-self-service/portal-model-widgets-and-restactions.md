@@ -1,122 +1,132 @@
 ---
 title: 'Portal model: widgets and RESTActions'
-description: How the portal draws its pages from Kubernetes resources, how data reaches them, and why two users can see different pages.
+description: What a portal page is made of, how data gets onto it, and why two users can see different things on the same page.
 sidebar_position: 3
 type: explanation
 ---
 
-The portal has no pages built in. Its sidebar, tables, forms and buttons are Kubernetes resources, and the web application only draws what they describe. That's why you can change a page with `kubectl`, ship pages in a Helm chart, and keep them in Git like everything else.
+The pages of the portal are Kubernetes resources. You can add a page with `kubectl`, ship it in a Helm chart, or keep it in Git. A page is made of two kinds of resource:
 
-## Two kinds of resource
+- **Widgets** are what you see: a page, a number, a table, a form, a button.
+- **RESTActions** get the data that the widgets show.
 
-**Widgets** describe what is on the screen. There are more than 50 kinds: `Table`, `Form`, `Button`, `LineChart`, `Markdown` and so on, all in the API group `widgets.templates.krateo.io`. Each has the same structure:
+This page shows how they work together, with one small example. To build a page step by step, continue with [Build a portal page](./03-portal-pages/build-a-portal-page.md).
 
-| Field in `spec` | What it's for |
+## A page with one number
+
+This page counts the games in `demo-system`, the namespace from the [Quickstart](../01-get-started/quickstart.md):
+
+![The portal with the entry My games in the sidebar, and a page that shows the number of games, 1](./img/portal-model-page.png)
+
+It takes three resources:
+
+| Resource | What it does |
 |---|---|
-| `widgetData` | How the widget looks and behaves: labels, columns, and actions such as opening a page or creating a resource |
-| `resourcesRefs` | The resources it uses, such as the widgets inside it or the object a button creates |
-| `apiRef` | The RESTAction that supplies its data |
-| `widgetDataTemplate` | Which parts of `widgetData` to replace with the RESTAction's data |
-| `resourcesRefsTemplate` | The same for `resourcesRefs`, for example one card for each item in a list |
+| `Flex` | The page. It has an address and an entry in the sidebar, and it holds the other widgets. |
+| `Statistic` | The number with its title |
+| `RESTAction` | Gets the games from the Kubernetes API |
 
-The Kubernetes API server checks these fields when you apply a widget, so `kubectl` reports a misspelled field at once.
+## How the number gets onto the page
 
-**RESTActions** get the data. A RESTAction describes one or more API calls, to the Kubernetes API or to any other service, and reshapes the answers with [jq](https://jqlang.org/).
+These are the RESTAction and the `Statistic`:
 
-A page is a tree of these. The root is a `Flex`, which holds other widgets, and some of them get their data from a RESTAction:
-
-```mermaid
-flowchart TD
-  page["Flex<br/>page-notices"] --> header[PageHeader]
-  page --> table[Table]
-  page --> button[Button]
-  button --> form[Form]
-  table --> ra["RESTAction<br/>notices"]
-  ra --> api["Kubernetes API"]
-```
-
-## How data reaches a widget
-
-This `Statistic`, a widget that shows one number, counts the notices that a RESTAction finds:
-
-```yaml
+```sh
+kubectl apply -f - <<'EOF'
 apiVersion: templates.krateo.io/v1
 kind: RESTAction
 metadata:
-  name: notices
-  namespace: notice-board
+  name: games
+  namespace: demo-system
 spec:
   api:
-    - name: notices
-      path: /api/v1/namespaces/notice-board/configmaps?labelSelector=notice%3Dtrue
+    - name: games
+      path: /apis/composition.krateo.io/v1-2-0/namespaces/demo-system/goldenpaths
+      filter: "[.games.items[].metadata.name]"
 ---
 apiVersion: widgets.templates.krateo.io/v1beta1
 kind: Statistic
 metadata:
-  name: notice-count
-  namespace: notice-board
+  name: game-count
+  namespace: demo-system
 spec:
   apiRef:
-    name: notices
-    namespace: notice-board
+    name: games
+    namespace: demo-system
   widgetData:
-    title: Notices
+    title: Games
     value: 0
   widgetDataTemplate:
     - forPath: value
-      expression: ${ .notices.items | length }
+      expression: ${ .games | length }
+EOF
 ```
 
-- `apiRef` names the RESTAction.
-- The RESTAction makes one call, named `notices`. A widget reads the answer of a call under the call's name, so `.notices` is the list of ConfigMaps that the Kubernetes API returned.
-- `expression` counts the items of that list, and `forPath` puts the result into `value`, in place of the `0`.
+Applying them doesn't run anything. The work happens when a user opens the page:
 
-## What happens when you open a page
+1. `apiRef` names the RESTAction `games`, so the portal runs it.
+2. The RESTAction asks the Kubernetes API for the games, and keeps their names. The result is the list `games`, with one name in it: `my-game`.
+3. `expression` counts the names in the list, and `forPath` puts the result into `value`, in place of the `0`. In the cluster, the `Statistic` keeps its `0`.
 
-Nothing runs when you apply a widget or a RESTAction. They are only descriptions, and no controller acts on them. The work happens when a user opens the page:
+When somebody orders another game, the number on the open page changes to 2 by itself.
 
-1. The browser asks snowplow, the portal's back end, for the page's root widget.
-2. snowplow reads the widget. If it has an `apiRef`, snowplow runs that RESTAction and puts the results into the widget's data.
-3. The browser draws the widget, and asks for the widgets inside it in the same way.
+Every widget that shows data from the cluster works like this. Only `widgetData` differs: a `Statistic` has a title and a number, a `Table` has columns and rows.
 
-Each widget is fetched on its own. If one fails, it shows an error in its place, and the rest of the page still works.
+<details>
+<summary>Try it: put the number on a page</summary>
 
-This is why `kubectl get table my-table -o yaml` shows the template and not the rows.
+Apply the manifest above, and then the page:
+
+```sh
+kubectl apply -f - <<'EOF'
+apiVersion: widgets.templates.krateo.io/v1beta1
+kind: Flex
+metadata:
+  name: page-games
+  namespace: demo-system
+  annotations:
+    krateo.io/nav-path: /my-games
+    krateo.io/nav-label: My games
+    krateo.io/nav-icon: fa-gamepad
+spec:
+  widgetData:
+    allowedResources: [statistics]
+    items:
+      - resourceRefId: count
+  resourcesRefs:
+    items:
+      - id: count
+        apiVersion: widgets.templates.krateo.io/v1beta1
+        resource: statistics
+        name: game-count
+        namespace: demo-system
+        verb: GET
+EOF
+```
+
+Reload the portal, and open **My games** in the sidebar. To remove the page again:
+
+```sh
+kubectl -n demo-system delete flex/page-games statistic/game-count restaction/games
+```
+
+</details>
 
 ## Who sees what
 
-snowplow works with the permissions of the user who is signed in. The Kubernetes API answers the portal exactly as it would answer that user's `kubectl`:
+The portal has no permission system of its own. It reads and writes as the user who is signed in, and Kubernetes RBAC decides, as it does for that user's `kubectl`. So the same page can look different to two users:
 
-- **Data:** a RESTAction gets only what the user may read. If the Kubernetes API refuses the call, the widget has no data to show.
-- **Widgets:** a widget that the user may not read is left out of the page.
-- **Buttons and forms:** a click writes with the user's own permissions. If RBAC doesn't allow it, the portal refuses it too.
-- **Pages:** the sidebar shows the pages in the namespaces where the user may list `Flex` resources. To offer a page only to some groups, put it into its own namespace and give those groups read access there.
-
-So the portal has no permissions of its own to keep in step. RBAC decides.
-
-## How a page gets into the sidebar
-
-A `Flex` becomes a page through annotations. No central menu has to be edited, and removing the resource removes the entry:
-
-| Annotation | Meaning |
+| A user who may not… | sees |
 |---|---|
-| `krateo.io/nav-path` | The page's path in the portal. With `/notices`, the page opens at `http://localhost:31000/notices`. Required. |
-| `krateo.io/nav-label` | The name in the sidebar. Without it, the page exists but has no entry, which suits detail pages. |
-| `krateo.io/nav-icon` | A [Font Awesome](https://fontawesome.com/search?o=r&m=free) icon, such as `fa-bullhorn` |
-| `krateo.io/nav-group` | The sidebar heading that the entry is listed under, such as `Operations` |
-| `krateo.io/nav-order` | The entry's place under its heading, as a number in quotes: the lower the number, the higher the entry |
+| list the `Flex` resources in `demo-system` | no entry **My games** in the sidebar |
+| read the `Statistic` | the page without the number |
+| read the RESTAction | **Not available to you** in place of the number. The rest of the page still works. |
+| list the games | the number **0**, because the RESTAction gets no games. [Handle failed calls](./04-restactions/handle-failed-calls.md) explains how to display the error instead. |
 
-A path can contain parameters, in braces. With the path `/notices/{name}`, the same page opens at `/notices/welcome`, `/notices/lunch` and so on. The page's RESTActions receive the value as `name`, so that one page can show the details of any notice.
+Buttons and forms follow the same rule. If a user may not create a resource, the click shows **Action not permitted** and sends nothing.
 
-## How a page stays up to date
-
-snowplow follows changes in the cluster. When something behind a widget changes, it tells the open pages which widget is out of date, and the browser asks for that widget again. The user doesn't have to reload the page.
-
-It also keeps results in a cache, so that pages open quickly. The cache respects permissions: users with different rights don't share results.
+To offer a page only to some groups, put it into a namespace of its own, and let only those groups read the resources there.
 
 ## Next steps
 
-- [Build a portal page](./03-portal-pages/build-a-portal-page.md): a page with a table and a form, step by step
-- [Forms and actions](./03-portal-pages/forms-and-actions.md)
+- [Build a portal page](./03-portal-pages/build-a-portal-page.md)
 - [Write a RESTAction](./04-restactions/write-a-restaction.md)
-- Every widget and its fields: [frontend](/components/self-service/frontend)

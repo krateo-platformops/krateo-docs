@@ -115,7 +115,7 @@ Each card has a third of the width, because the row divides itself equally when 
 
 A `Row` is 24 cells wide, and `size` says how many of them a column takes. Here **Production** takes 16, two thirds of the page. The other two cards share a column of 8. A column holds one widget, so to put both cards into it you need a [Col](./col.md), which stacks widgets on top of each other:
 
-```sh
+```sh {35,38-40,49,51-52}
 kubectl apply -f - <<'EOF'
 apiVersion: widgets.templates.krateo.io/v1beta1
 kind: Col

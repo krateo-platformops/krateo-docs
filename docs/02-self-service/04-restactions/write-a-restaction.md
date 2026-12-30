@@ -117,7 +117,7 @@ Use the final filter to combine the results of several calls, or to return exact
 
 ## Show the result on a page
 
-A widget names its RESTAction in `apiRef`, and picks values from the result with jq. [Build a portal page](../03-portal-pages/build-a-portal-page.md#2-fill-a-table-from-the-cluster) has an example.
+A widget names its RESTAction in `apiRef`, and picks values from the result with jq. [Build a portal page](../03-portal-pages/build-a-portal-page.md#fill-a-table-from-the-cluster) has an example.
 
 A blueprint can use a RESTAction too, to give its compositions a [custom status](../01-blueprints/advanced/custom-status-and-health.md).
 

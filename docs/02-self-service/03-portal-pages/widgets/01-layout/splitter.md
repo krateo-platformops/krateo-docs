@@ -100,7 +100,7 @@ The table starts with 40% of the width, and the notes get the rest. Drag the bar
 
 `orientation: vertical` puts the panels on top of each other. They share the `height`, which you have to set. With `collapsible`, a panel gets a button on the bar that folds it away:
 
-```sh
+```sh {10-11,14,16}
 kubectl apply -f - <<'EOF'
 apiVersion: widgets.templates.krateo.io/v1beta1
 kind: Splitter

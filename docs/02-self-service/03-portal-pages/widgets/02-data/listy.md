@@ -65,7 +65,7 @@ The page shows a row for each database: the name, the engine under it, and the s
 
 `grid` puts the items next to each other, and `rowVariant: card` draws each one as a card. A card has room for an icon and a description:
 
-```sh
+```sh {10-13,15-17,20}
 kubectl apply -f - <<'EOF'
 apiVersion: widgets.templates.krateo.io/v1beta1
 kind: Listy
@@ -99,7 +99,7 @@ The page shows three cards in a row. On a phone, `xs: 1` puts them below each ot
 
 In this example, each database is a ConfigMap with the label `demo=listy`:
 
-```sh
+```sh {30-32,34,47-49}
 kubectl create configmap customers-db -n widget-demo \
   --from-literal=engine="PostgreSQL 16" --from-literal=state=Ready \
   --from-literal=use="Accounts and addresses"

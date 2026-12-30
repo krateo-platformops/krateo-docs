@@ -53,4 +53,4 @@ Click **Checklist** on the [demo page](./index.md#set-up-the-demo-page):
 
 ![A panel at the right side of the page, with the title Before the maintenance and a list with two steps](./img/drawer.png)
 
-`size: large` makes the drawer wider. [Build a portal page](../build-a-portal-page.md#3-add-a-form) opens a form in a drawer.
+`size: large` makes the drawer wider. [Add a form](../add-a-form.md#open-it-with-a-button) opens a form in a drawer.

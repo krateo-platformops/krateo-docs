@@ -7,7 +7,7 @@ sidebar_position: 0
 type: reference
 ---
 
-Every widget has a page here with an example you can run. The examples are independent: read only the ones you need, in any order.
+Every widget has a page here with an example you can run. The examples are independent: read only the ones you need, in any order. When a page shows a manifest again with a change, the new lines are marked.
 
 ## Set up the demo page
 

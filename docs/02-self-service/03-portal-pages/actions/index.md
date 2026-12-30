@@ -9,7 +9,7 @@ type: reference
 
 An **action** is what happens when the user clicks a button or a row, or submits a form. It's a part of the widget's YAML: the widget lists its actions in `actions`, grouped by type, and names the one to run.
 
-Every action has a page here with an example you can run. The examples are independent: read only the ones you need, in any order.
+Every action has a page here with an example you can run. The examples are independent: read only the ones you need, in any order. When a page shows a manifest again with a change, the new lines are marked.
 
 ## Set up the demo page
 
@@ -87,7 +87,7 @@ The examples use a [Button](../widgets/05-actions/button.md), but the same actio
 | [Form](../widgets/04-forms/form.md) | submits it | `submitActionId` |
 | [Table](../widgets/02-data/table.md) | clicks a row, or an entry of the row's menu | `rowClickActionId`, `rowActions[].actionId` |
 
-In a table, an action can use the values of the row: `${name}` is the value of the row's `name` cell. [Forms and actions](../forms-and-actions.md#add-a-menu-to-each-row) has an example.
+In a table, an action can use the values of the row: `${name}` is the value of the row's `name` cell. [Add a menu to each row](../add-a-menu-to-each-row.md) has an example.
 
 ## Clean up
 

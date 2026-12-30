@@ -70,7 +70,7 @@ The new page isn't in the sidebar, because it has no `krateo.io/nav-label`.
 
 A `path` that starts with `https://` opens in a new browser tab:
 
-```sh
+```sh {9-10,16}
 kubectl apply -f - <<'EOF'
 apiVersion: widgets.templates.krateo.io/v1beta1
 kind: Button
@@ -90,4 +90,4 @@ spec:
 EOF
 ```
 
-To open the page of a row in a table, use `rowNavigateTo`: see [Build a portal page](../build-a-portal-page.md#4-give-each-notice-its-own-page).
+To open the page of a row in a table, use `rowNavigateTo`: see [Give each row its own page](../give-each-row-its-own-page.md).

@@ -1,35 +1,90 @@
 ---
 title: Keep widgets up to date
-description: How widgets follow changes in the cluster by themselves, on a Kubernetes event, or from a stream.
-sidebar_position: 2
+description: What makes a widget update without a reload, when it doesn't, and how a list shows a stream of events.
+sidebar_position: 3
 type: how-to
 ---
 
-Widgets follow changes in the cluster in three ways.
+Widgets follow changes in the cluster by themselves. This page covers the one case where they don't, and a list that shows events as they happen.
 
-## Automatically
+## When a widget doesn't update
 
-Snowplow keeps the data of each widget in its cache, and watches the cluster for changes to the objects behind it. When one changes, snowplow refreshes that data and sends the browser a signal, and the page fetches the widget again. On the notice board from [Build a portal page](../build-a-portal-page.md), a new notice therefore appears without a reload. This works for every widget whose RESTAction reads the Kubernetes API, with nothing to configure.
+The portal's back end, snowplow, watches the objects behind each widget. When one changes, the page fetches the widget again. There's nothing to configure.
 
-One kind of request is an exception: a `path` with a `fieldSelector` on a field other than the name or the namespace. Its widget changes only after a reload, so select the items in the `filter` of the RESTAction instead.
-
-## When a Kubernetes event arrives
-
-`Table`, `Listy`, `Paragraph`, `Statistic`, `Card`, `Tag`, `Timeline`, `Tree`, `Segmented` and the charts take a `watch` list. When an event arrives about a matching object, the widget fetches its data again:
+One kind of call is an exception: a `path` with a `fieldSelector` on a field other than the name or the namespace. This one gets the Pods that run, and its widget changes only after a reload:
 
 ```yaml
-widgetData:
-  watch:
-    - apiVersion: composition.krateo.io/v1-2-0
-      kind: GoldenPath
-      namespace: demo-system
+api:
+  - name: pods
+    path: /api/v1/namespaces/demo-system/pods?fieldSelector=status.phase%3DRunning
 ```
 
-`apiVersion` and `kind` are required. `namespace` and `name` narrow the match to one namespace or one object. Events reach the portal through Krateo's event stream, which comes with Krateo's observability components.
+Get all the Pods instead, and pick the right ones in the filter:
 
-## As a stream
+```yaml
+api:
+  - name: pods
+    path: /api/v1/namespaces/demo-system/pods
+    filter: '[.pods.items[] | select(.status.phase == "Running")]'
+```
 
-A `Listy` with `sseEndpoint` and `sseTopic` adds items as a server-sent event stream delivers them, and keeps at most `maxItems` of them (200 by default). Use it for a live feed, such as recent events.
+## Show events as they happen
+
+A `Listy` can take its items from a stream instead of a RESTAction. This page shows the Kubernetes events of the cluster, the newest first:
+
+```sh
+kubectl create namespace event-feed
+
+kubectl apply -f - <<'EOF'
+apiVersion: widgets.templates.krateo.io/v1beta1
+kind: Flex
+metadata:
+  name: page-event-feed
+  namespace: event-feed
+  annotations:
+    krateo.io/nav-path: /event-feed
+    krateo.io/nav-label: Event feed
+    krateo.io/nav-icon: fa-bolt
+spec:
+  widgetData:
+    allowedResources: [listies]
+    items:
+      - resourceRefId: feed
+  resourcesRefs:
+    items:
+      - id: feed
+        apiVersion: widgets.templates.krateo.io/v1beta1
+        resource: listies
+        name: event-feed
+        namespace: event-feed
+        verb: GET
+---
+apiVersion: widgets.templates.krateo.io/v1beta1
+kind: Listy
+metadata:
+  name: event-feed
+  namespace: event-feed
+spec:
+  widgetData:
+    dataSource: []
+    sseEndpoint: /notifications
+    sseTopic: krateo
+    maxItems: 50
+    itemTemplate:
+      primaryText: "{reason}"
+      subPrimaryText: "{message}"
+EOF
+```
+
+- `sseEndpoint` and `sseTopic` name Krateo's event stream, which comes with its observability components.
+- Each event becomes an item, and `itemTemplate` reads the fields of the [Event](https://kubernetes.io/docs/reference/kubernetes-api/cluster-resources/event-v1/).
+- The list starts empty, and keeps at most `maxItems` items, 200 by default.
+
+Reload the portal and open **Event feed**. To remove the page, delete its namespace:
+
+```sh
+kubectl delete namespace event-feed
+```
 
 ## Next steps
 

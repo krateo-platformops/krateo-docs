@@ -100,7 +100,7 @@ kubectl patch configmap progress-tasks -n widget-demo --type merge -p '{"data": 
 
 `segments` draws a bar in colored parts, with a legend under it. The widget then ignores `percent`:
 
-```sh
+```sh {9-12}
 kubectl apply -f - <<'EOF'
 apiVersion: widgets.templates.krateo.io/v1beta1
 kind: Progress

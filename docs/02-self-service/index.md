@@ -38,10 +38,15 @@ A composition is one order of a blueprint. Krateo installs it as a Helm release 
 Every page of the portal is built from Kubernetes resources called widgets. [Portal model: widgets and RESTActions](./portal-model-widgets-and-restactions.md) explains how they work together.
 
 - [Build a portal page](./03-portal-pages/build-a-portal-page.md)
-- [Forms and actions](./03-portal-pages/forms-and-actions.md)
+- [Give each row its own page](./03-portal-pages/give-each-row-its-own-page.md)
+- [Add a form](./03-portal-pages/add-a-form.md)
+- [Choose the fields of a form](./03-portal-pages/choose-the-fields-of-a-form.md)
+- [Offer choices from the cluster](./03-portal-pages/offer-choices-from-the-cluster.md)
+- [Add a button](./03-portal-pages/add-a-button.md)
+- [Add a menu to each row](./03-portal-pages/add-a-menu-to-each-row.md)
 - [All widgets](./03-portal-pages/widgets/index.md): an example for each widget
 - [All actions](./03-portal-pages/actions/index.md): an example for everything that a click can do
-- Advanced: [Order forms for a blueprint](./03-portal-pages/advanced/order-forms-for-a-blueprint.md), [Keep widgets up to date](./03-portal-pages/advanced/keep-widgets-up-to-date.md)
+- Advanced: [Shape the order form of a blueprint](./03-portal-pages/advanced/shape-the-order-form-of-a-blueprint.md), [Write your own order form](./03-portal-pages/advanced/write-your-own-order-form.md), [Keep widgets up to date](./03-portal-pages/advanced/keep-widgets-up-to-date.md)
 
 ## RESTActions
 

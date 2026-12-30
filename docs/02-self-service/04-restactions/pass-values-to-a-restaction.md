@@ -61,7 +61,7 @@ An extra can't have the same name as a call. Snowplow refuses it, because it cou
 
 ## Send values from a page
 
-In the portal, you don't write the `extras` yourself. A page with the path `/games/{name}` sends `name` with the value from its address, and each widget lists the extras that it uses in `keyExtras`. [Build a portal page](../03-portal-pages/build-a-portal-page.md#4-give-each-notice-its-own-page) has an example.
+In the portal, you don't write the `extras` yourself. A page with the path `/games/{name}` sends `name` with the value from its address, and each widget lists the extras that it uses in `keyExtras`. [Give each row its own page](../03-portal-pages/give-each-row-its-own-page.md) has an example.
 
 ## Which values fit into a path
 

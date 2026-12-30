@@ -58,7 +58,7 @@ Move the mouse over the command: a button appears that copies it. Every block of
 
 This ConfigMap holds the runbook, so that the team can change it without knowing about widgets:
 
-```sh
+```sh {33-35,37-40}
 kubectl apply -f - <<'EOF'
 apiVersion: v1
 kind: ConfigMap

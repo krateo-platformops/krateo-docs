@@ -57,7 +57,7 @@ spec:
 
 Keep the stage in a ConfigMap, where a pipeline can change it:
 
-```sh
+```sh {27-29,31,39-41}
 kubectl apply -f - <<'EOF'
 apiVersion: v1
 kind: ConfigMap

@@ -108,7 +108,7 @@ The figures stand next to each other, 48 pixels apart. The order comes from `ite
 
 `justify` says what to do with the space that's left over. Apply the `Flex` again with `space-between`, which moves the first widget to the left edge and the last one to the right edge:
 
-```sh
+```sh {12}
 kubectl apply -f - <<'EOF'
 apiVersion: widgets.templates.krateo.io/v1beta1
 kind: Flex

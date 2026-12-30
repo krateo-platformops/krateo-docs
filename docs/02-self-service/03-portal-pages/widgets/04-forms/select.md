@@ -110,7 +110,7 @@ This prints `prod`.
 
 This RESTAction lists the namespaces, and the `Select` offers them:
 
-```sh
+```sh {19-21,24-25,27-30}
 kubectl apply -f - <<'EOF'
 apiVersion: templates.krateo.io/v1
 kind: RESTAction

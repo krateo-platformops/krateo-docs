@@ -16,7 +16,9 @@ kubectl explain table.spec.widgetData --api-version=widgets.templates.krateo.io/
 kubectl explain table.spec.widgetData.columns --api-version=widgets.templates.krateo.io/v1beta1
 ```
 
-These descriptions are shortened. The [frontend component page](/components/self-service/frontend) has the full reference with examples.
+If you misspell a field, `kubectl apply` refuses the widget with `unknown field` and the field's name.
+
+The descriptions in the cluster are shortened. The [frontend component page](/components/self-service/frontend) has the full reference with examples.
 
 ## Fields that all widgets share
 
@@ -26,7 +28,9 @@ These descriptions are shortened. The [frontend component page](/components/self
 | `apiRef` | The RESTAction that supplies the data |
 | `widgetDataTemplate` | Which part of the data goes into which field of `widgetData` |
 | `resourcesRefs` | The resources the widget uses: other widgets it shows, and objects its actions write |
-| `keyExtras` | The parameters from the page's address that change the content |
+| `resourcesRefsTemplate` | Entries of `resourcesRefs` that are built from data. [Add a button](../02-self-service/03-portal-pages/add-a-button.md) uses it to change the object that the page shows. With an `iterator`, such as `${ .notices }`, there is one entry for each item of a list. |
+| `keyExtras` | The parameters from the page's address that change the content. [Give each row its own page](../02-self-service/03-portal-pages/give-each-row-its-own-page.md) shows it. |
+| `identityContext` | Which facts about the user the RESTAction gets, such as `username`. [Use the user's identity](../02-self-service/04-restactions/advanced/use-the-users-identity.md) shows it. |
 
 [The portal model](../02-self-service/portal-model-widgets-and-restactions.md) explains how they work together.
 

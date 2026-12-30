@@ -179,7 +179,7 @@ EOF
 
 `rowActions` lists the items of a menu at the end of each row. Each item runs one of the `actions` of the widget, here one that deletes the ConfigMap:
 
-```sh
+```sh {19-33}
 kubectl apply -f - <<'EOF'
 apiVersion: widgets.templates.krateo.io/v1beta1
 kind: Table

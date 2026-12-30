@@ -108,7 +108,7 @@ Set `defaultChecked` even when it's `false`. Without it, a switch that the user 
 
 Reload the page: the switch is off again, because `defaultChecked` is fixed in the manifest. This RESTAction reads the ConfigMap, and the `Switch` starts from the value it finds there:
 
-```sh
+```sh {19-21,26-28}
 kubectl apply -f - <<'EOF'
 apiVersion: templates.krateo.io/v1
 kind: RESTAction

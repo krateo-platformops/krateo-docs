@@ -89,11 +89,11 @@ spec:
 '
 ```
 
-The type of a property decides its field: a text field for `string`, a number field for `integer`, a switch for `boolean`, and a choice for `enum`. [Forms and actions](../../forms-and-actions.md#describe-the-fields-of-a-form) has the full list. The form also arranges the fields:
+The type of a property decides its field: a text field for `string`, a number field for `integer`, a switch for `boolean`, and a choice for `enum`. [Choose the fields of a form](../../choose-the-fields-of-a-form.md#describe-a-field) has the full list. The form also arranges the fields:
 
 - The properties `name` and `namespace` come first, in a section of their own.
 - Fields that aren't in `required` are folded away below the others.
-- The other fields are in alphabetical order of their property names, because Kubernetes doesn't keep the order of `properties`. To choose the order, write the same schema as JSON text in `stringSchema`.
+- The other fields are in alphabetical order of their property names, because Kubernetes doesn't keep the order of `properties`. To choose the order, use [`stringSchema`](../../choose-the-fields-of-a-form.md#choose-the-order-of-the-fields).
 
 Type `Orders` as the name: the field asks to check the format, because the value doesn't match `pattern`. Type `orders` instead and click **Submit**. The portal shows the object it's about to create. Click **Confirm create**, then look at the object:
 
@@ -113,111 +113,9 @@ kubectl get configmap db-orders -n widget-demo -o yaml
 
 `.json` in an expression holds the values of the form, each under its property name. `.json.storage` is the number from **Storage in GB**, and `tostring` turns it into text, because a ConfigMap holds only text.
 
-## Offer choices from the cluster
+## Choices from the cluster and conditions
 
-`autocomplete` fills the choices of a field from a RESTAction. This version of the form adds a field with the namespaces of the cluster. It also adds **Replica set members**, which appears only for MongoDB:
-
-```sh
-kubectl apply -f - <<'EOF'
-apiVersion: templates.krateo.io/v1
-kind: RESTAction
-metadata:
-  name: form-namespaces
-  namespace: widget-demo
-spec:
-  api:
-    - name: namespaces
-      path: /api/v1/namespaces
-  filter: "[.namespaces.items[].metadata.name]"
----
-apiVersion: widgets.templates.krateo.io/v1beta1
-kind: Form
-metadata:
-  name: database-form
-  namespace: widget-demo
-spec:
-  widgetData:
-    title: Request a database
-    schema:
-      type: object
-      required: [name, engine, replicas, storage, usedBy]
-      properties:
-        name:
-          type: string
-          title: Name
-          pattern: "^[a-z][a-z0-9-]*$"
-        engine:
-          type: string
-          title: Engine
-          enum: [postgresql, mysql, mongodb]
-          default: postgresql
-        replicas:
-          type: integer
-          title: Replica set members
-          minimum: 3
-        storage:
-          type: integer
-          title: Storage in GB
-          minimum: 1
-          default: 10
-        usedBy:
-          type: string
-          title: Used by namespace
-    autocomplete:
-      - name: usedBy
-        resourceRefId: namespaces
-        closed: true
-    displayingDependencies:
-      - name: replicas
-        dependsOn:
-          name: engine
-          conditionType: value
-          value: {type: string, stringValue: mongodb}
-    submitActionId: create
-    actions:
-      rest:
-        - id: create
-          type: rest
-          headers: []
-          resourceRefId: request
-          successMessage: Database requested
-          payload:
-            metadata:
-              labels: {request: database}
-          payloadToOverride:
-            - name: metadata.name
-              value: ${ "db-" + .json.name }
-            - name: data
-              value: ${ .json | del(.name) | map_values(tostring) }
-  resourcesRefs:
-    items:
-      - id: request
-        apiVersion: v1
-        resource: configmaps
-        namespace: widget-demo
-        verb: POST
-      - id: namespaces
-        apiVersion: templates.krateo.io/v1
-        resource: restactions
-        name: form-namespaces
-        namespace: widget-demo
-        verb: GET
-EOF
-```
-
-The RESTAction returns a plain list, and `resourceRefId` connects it to the field `usedBy`. With `closed: true` the user can only pick from the list. Without it, the list only suggests, and the user can type another value.
-
-This version also fills `data` with one expression: it takes all the values of the form, removes `name` and turns the rest into text. A property that you add to the schema later then reaches the ConfigMap by itself.
-
-## Show a field only when it's needed
-
-The entry of `displayingDependencies` above shows `replicas` only while `engine` is `mongodb`. Click **mongodb**, and the field appears beside it:
-
-![The form with mongodb selected, and the field Replica set members beside it](./img/form-condition.png)
-
-`replicas` is in `required`, but the form asks for it only while it's in view. A hidden field sends no value. To show a field as soon as another one has any value, use `conditionType: notEmpty` and leave out `value`.
-
-When the choices of a field depend on another field, such as the zones of a region, use `dependencies`: see [Order forms for a blueprint](../../advanced/order-forms-for-a-blueprint.md#load-options-and-show-fields-on-condition).
+A field can get its choices from a RESTAction, also depending on the value of another field: see [Offer choices from the cluster](../../offer-choices-from-the-cluster.md). A field can also appear only when it's needed: see [Choose the fields of a form](../../choose-the-fields-of-a-form.md#show-a-field-only-when-its-needed).
 
 ## Use input widgets as fields
 
@@ -244,6 +142,10 @@ A form uses one way or the other: with a `schema`, it ignores `items`. Choose by
 | `initialValues` | The values the fields start with. They win over the defaults in the schema. |
 | `autocomplete`, `dependencies` | Choices from a RESTAction, the second with the value of another field |
 | `displayingDependencies` | When to show a field |
+| `suggestions` | A fixed list of suggestions for a field. The user can type another value. |
+| `objectFields` | For a list of objects, the field whose value is the title of each entry |
+| `propertiesToHide` | Properties at the top level of the schema that the form doesn't show |
+| `textareas`, `checkboxes` | Text fields with several lines, and check boxes instead of switches |
 | `fieldHelp`, `validationMessages` | A help text under a field, and the text to show when a check fails |
 | `requiredMark` | `optional` marks the optional fields instead of the required ones, and shows them without folding |
 | `buttonConfig` | The labels and icons of the buttons: `primary` is **Submit**, `secondary` is **Reset** |

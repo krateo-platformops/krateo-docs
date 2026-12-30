@@ -5,7 +5,7 @@ sidebar_position: 4
 type: how-to
 ---
 
-A `Statistic` shows one number with a title, such as how many databases are running. Use it at the top of a page, for the figures people look for first.
+A `Statistic` shows one number with a title, such as how many databases are running. Use it at the top of a page, for the figures that users look for first.
 
 ![A statistic with the title ConfigMaps and the value 2 of 20](./img/statistic.png)
 
@@ -52,7 +52,7 @@ The page shows **0 of 20**: so far, the number is the fixed `value` from the man
 
 This RESTAction lists the ConfigMaps in the namespace, and the widget counts them:
 
-```sh
+```sh {19-21,26-28}
 kubectl apply -f - <<'EOF'
 apiVersion: templates.krateo.io/v1
 kind: RESTAction

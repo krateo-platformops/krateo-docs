@@ -59,13 +59,13 @@ Click **Confirm create**. The portal shows the `successMessage`, and the ConfigM
 kubectl get configmap maintenance -n action-demo -o yaml
 ```
 
-Click the button a second time to see the `errorMessage`, because a ConfigMap with this name exists already.
+Click the button a second time to see the `errorMessage`, because a ConfigMap with this name exists already. Without an `errorMessage`, the portal shows a general text, with the error of the Kubernetes API under **Details**.
 
 The request runs with the permissions of the user. If the user may not create ConfigMaps in the namespace, the click shows **Action not permitted** and sends nothing.
 
 ## Use the values of a form
 
-In a [Form](../widgets/04-forms/form.md), `payloadToOverride` puts the values that the user typed into the payload. [Forms and actions](../forms-and-actions.md#describe-the-fields-of-a-form) has an example.
+In a [Form](../widgets/04-forms/form.md), `payloadToOverride` puts the values that the user typed into the payload. [Add a form](../add-a-form.md) has an example.
 
 ## Open a page afterwards
 
@@ -90,4 +90,4 @@ onEventNavigateTo:
 - `timeout` is in seconds, 50 by default. If no event arrives in time, the portal says so.
 - The events reach the portal through Krateo's observability components, so these must be installed.
 
-[Order forms for a blueprint](../advanced/order-forms-for-a-blueprint.md#write-your-own-form) has a complete form that uses it.
+[Write your own order form](../advanced/write-your-own-order-form.md) has a complete form that uses it.

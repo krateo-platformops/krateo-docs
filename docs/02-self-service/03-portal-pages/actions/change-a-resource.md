@@ -66,7 +66,7 @@ Click **Turn on maintenance** on the [demo page](./index.md#set-up-the-demo-page
 
 The example knows the old value, because the setting is either on or off. Usually it has to come from the resource. Read it with a RESTAction, and fill `restore` with a template:
 
-```sh
+```sh {19-21,23-25,28,34-35,37-40}
 kubectl apply -f - <<'EOF'
 apiVersion: templates.krateo.io/v1
 kind: RESTAction

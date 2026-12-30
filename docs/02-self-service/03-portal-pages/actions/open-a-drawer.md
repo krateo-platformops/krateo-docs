@@ -1,11 +1,13 @@
 ---
 title: Open a drawer
 description: A button that shows a widget in a panel at the side of the page.
-sidebar_position: 6
+sidebar_position: 7
 type: how-to
 ---
 
-An `openDrawer` action shows a widget in a panel at the side of the page. The user keeps the page in view, so a drawer is a good place for a form or for details. This one shows a [Markdown](../widgets/02-data/markdown.md) text:
+An `openDrawer` action shows a widget in a panel at the side of the page. The user keeps the page in view, so a drawer is a good place for a form or for details.
+
+The example uses the button on the [demo page](./index.md#set-up-the-demo-page). Its drawer shows a [Markdown](../widgets/02-data/markdown.md) text:
 
 ```sh
 kubectl apply -f - <<'EOF'
@@ -47,10 +49,10 @@ spec:
 EOF
 ```
 
-`resourceRefId` names the widget to show, by the `id` of its entry in `resourcesRefs`. Any widget works, also a `Flex` with several widgets in it.
-
-Click **Checklist** on the [demo page](./index.md#set-up-the-demo-page):
+Click **Checklist**:
 
 ![A panel at the right side of the page, with the title Before the maintenance and a list with two steps](./img/drawer.png)
+
+`resourceRefId` names the widget to show, by the `id` of its entry in `resourcesRefs`. Any widget works, also a `Flex` with several widgets in it.
 
 `size: large` makes the drawer wider. [Add a form](../add-a-form.md#open-it-with-a-button) opens a form in a drawer.

@@ -1,11 +1,17 @@
 ---
 title: Open a page
 description: A button that opens another page of the portal, or another site.
-sidebar_position: 5
+sidebar_position: 6
 type: how-to
 ---
 
-A `navigate` action opens the page at `path`. This example has a second page and the button that leads to it:
+A `navigate` action opens another page.
+
+The examples use the button on the [demo page](./index.md#set-up-the-demo-page).
+
+## Open a page of the portal
+
+This example has a second page and the button that leads to it:
 
 ```sh
 kubectl apply -f - <<'EOF'
@@ -60,11 +66,13 @@ spec:
 EOF
 ```
 
-Reload the portal, so that it finds the new page, and click **Show the plan** on the [demo page](./index.md#set-up-the-demo-page):
+Reload the portal, so that it finds the new page, and click **Show the plan**:
 
 ![The page Maintenance plan, opened by the button](./img/page.png)
 
-The new page isn't in the sidebar, because it has no `krateo.io/nav-label`.
+`path` is the path of the page, from its annotation `krateo.io/nav-path`. The new page isn't in the sidebar, because it has no `krateo.io/nav-label`.
+
+To open the page of a row in a table, use `rowNavigateTo`: see [Give each row its own page](../give-each-row-its-own-page.md).
 
 ## Open another site
 
@@ -89,5 +97,3 @@ spec:
           path: https://kubernetes.io/docs/
 EOF
 ```
-
-To open the page of a row in a table, use `rowNavigateTo`: see [Give each row its own page](../give-each-row-its-own-page.md).

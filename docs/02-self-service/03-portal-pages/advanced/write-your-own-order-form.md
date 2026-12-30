@@ -95,7 +95,7 @@ kubectl get goldenpath third-game -n demo-system -o yaml
 
 - The entry `game` of `resourcesRefs` says what the form creates: a `GoldenPath`, the kind of the blueprint. Its API version contains the version of the chart, so change it when you publish a new one.
 - The names in `payloadToOverride` lead to the values of the chart. `spec.office.pet` is the chart's value `office.pet`. The values that the form leaves out get their defaults.
-- `onEventNavigateTo` waits until Krateo has installed the game, and then opens **Compositions**. [Create a resource](../actions/create-a-resource.md#open-a-page-afterwards) explains its fields.
+- `onEventNavigateTo` waits until Krateo has installed the game, and then opens **Compositions**. [Open a page after a change](../actions/open-a-page-after-a-change.md#wait-until-a-composition-is-installed-oneventnavigateto) explains its fields.
 
 ## Clean up
 

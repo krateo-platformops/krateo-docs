@@ -32,8 +32,10 @@ A composition is one order of a blueprint. Krateo installs it as a Helm release 
 
 - [How compositions work](./02-compositions/how-compositions-work.md)
 - [Create, modify and delete a composition](./02-compositions/create-modify-and-delete-a-composition.md)
+- [Check the status of a composition](./02-compositions/check-the-status-of-a-composition.md)
 - [Pause and resume](./02-compositions/pause-and-resume.md)
-- Advanced: [Management and deletion policies](./02-compositions/advanced/management-and-deletion-policies.md), [Recover a stuck install](./02-compositions/advanced/recover-a-stuck-install.md)
+- [Fields of a composition](./02-compositions/composition-fields.md)
+- Advanced: [Management and deletion policies](./02-compositions/advanced/management-and-deletion-policies.md), [Recover a stuck install](./02-compositions/advanced/recover-a-stuck-install.md), [Annotations for chart objects](./02-compositions/advanced/annotations-for-chart-objects.md)
 
 ## Portal pages
 

@@ -48,8 +48,6 @@ run blueprint-games
 2. `dependsOn` makes the call `games` wait for `version`.
 3. In the `path` of `games`, the text between `${` and `}` is a jq expression. It sees the results of the calls before it, so `.version` is `v1-2-0`.
 
-The expression has to be the whole value. Put fixed text inside it, in quotes, and join the parts with `+`. `payload` and each entry of `headers` take expressions in the same way, for example `${ "X-Version: " + .version }`.
-
 ## Run a call once for each item
 
 With an `iterator`, a call runs once for each item of a list. This RESTAction finds the Deployment of each game, and reports how many of its replicas are ready:

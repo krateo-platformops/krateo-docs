@@ -76,14 +76,12 @@ run games
 ```
 
 - `name` names the call. Its result gets the same name.
-- `path` is a path of the Kubernetes API. This one returns the same list as `kubectl get goldenpaths -n demo-system`. To find the path of any other resource, add `-v=6` to a `kubectl get` command: it then prints the address it calls.
+- `path` is a path of the Kubernetes API. This one returns the same list as `kubectl get goldenpaths -n demo-system`.
 - `filter` is a jq expression that turns the answer into the result. It finds the answer under the call's name, so `.games.items` is the list of games, with everything Kubernetes knows about them. The filter keeps the name of each.
-
-Keep only what the page shows: the less a result contains, the faster the page is.
 
 ## Shape the whole result
 
-A second `filter`, next to `api`, runs once, after all the calls. It sees the result of every call, and what it returns **replaces the whole result**:
+A second `filter`, next to `api`, is the **final filter**. It runs once, after all the calls. It sees the result of every call, and what it returns **replaces the whole result**:
 
 ```sh
 kubectl apply -f - <<'EOF'

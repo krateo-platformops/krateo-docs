@@ -12,7 +12,7 @@ This page lists every field. The links lead to the page that explains a field wi
 | Field | What it does |
 |---|---|
 | `api` | The list of calls |
-| `filter` | A jq expression that shapes the [whole result](./write-a-restaction.md#shape-the-whole-result). It runs once, after all the calls. |
+| `filter` | The [final filter](./write-a-restaction.md#shape-the-whole-result): a jq expression that runs once, after all the calls, and shapes the whole result |
 
 ## A call
 
@@ -35,7 +35,10 @@ Each entry of `spec.api` is one call. Snowplow's messages call it a stage.
 | `userAccessFilter` | Keeps only the items that [the user may see](./who-sees-what.md#list-what-the-user-may-see-useraccessfilter) |
 | `access` | Asks [what the user may do](./advanced/use-the-users-identity.md#ask-what-the-user-may-do-access), instead of making a call |
 
-`path`, `payload` and each entry of `headers` can be a [jq expression](./chain-calls.md#use-a-result-in-the-next-call) between `${` and `}`. The expression has to be the whole value.
+`path`, `payload` and each entry of `headers` can be a [jq expression](./chain-calls.md#use-a-result-in-the-next-call) between `${` and `}`. Text outside the braces doesn't work, so put it inside, in quotes. For a header with the name of a game:
+
+- Right: `${ "X-Game: " + .name }`
+- Wrong: `X-Game: ${ .name }`
 
 ## userAccessFilter
 

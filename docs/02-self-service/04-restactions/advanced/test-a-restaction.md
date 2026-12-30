@@ -104,4 +104,6 @@ The users also need `get` on the RESTAction itself, which isn't in the list.
 
 ## See all of snowplow's endpoints
 
-With the Quickstart's port-forwards running, open [http://localhost:31002/swagger/index.html](http://localhost:31002/swagger/index.html).
+On the Quickstart's cluster, with its port-forwards running, open [http://localhost:31002/swagger/index.html](http://localhost:31002/swagger/index.html).
+
+In any other installation, replace `http://localhost:31002` with the address of snowplow, for example `https://snowplow.example.com/swagger/index.html`. [Install for production](../../../01-get-started/install-for-production.md) shows how this address is set.

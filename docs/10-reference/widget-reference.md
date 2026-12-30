@@ -28,7 +28,7 @@ These descriptions are shortened. The [frontend component page](/components/self
 | `resourcesRefs` | The resources the widget uses: other widgets it shows, and objects its actions write |
 | `keyExtras` | The parameters from the page's address that change the content |
 
-[The portal model](../02-self-service/portal-model-widgets-restactions-live-updates.md) explains how they work together.
+[The portal model](../02-self-service/portal-model-widgets-and-restactions.md) explains how they work together.
 
 ## Pages and layout
 

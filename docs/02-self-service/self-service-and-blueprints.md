@@ -1,7 +1,7 @@
 ---
 title: Self-service and blueprints
 description: How a platform team offers services, and how people order, change and remove them without a ticket.
-sidebar_position: 2
+sidebar_position: 8
 type: explanation
 capability: '1.1'
 ---
@@ -50,4 +50,4 @@ A blueprint is a chart, so it has versions. When you publish a new one, you deci
 - **Try it:** the [Quickstart](../01-get-started/quickstart.md) goes the whole way with one blueprint.
 - **Offer a service of your own:** [Write a chart for Krateo](./01-blueprints/write-a-chart-for-krateo.md), then [Publish a blueprint](./01-blueprints/publish-a-blueprint.md).
 - **Understand an order in detail:** [How compositions work](./02-compositions/how-compositions-work.md).
-- **Build pages for your portal:** [Build a portal page](./build-a-portal-page.md).
+- **Build pages for your portal:** [Build a portal page](./03-portal-pages/build-a-portal-page.md).

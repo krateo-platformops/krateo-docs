@@ -1,13 +1,13 @@
 ---
 title: Build a portal page
-description: Add a page of your own to the portal with a live table and a form, using only Kubernetes resources and no front-end code.
-sidebar_position: 7
+description: Add a page of your own to the portal with a live table, a form and a page for each row, using only Kubernetes resources and no front-end code.
+sidebar_position: 1
 type: tutorial
 ---
 
-The portal's pages are Kubernetes resources, so you can add your own with `kubectl apply`. In this tutorial you build a small notice board: a page in the sidebar, a table that fills itself from the cluster, and a form that adds a notice.
+The portal's pages are Kubernetes resources, so you can add your own with `kubectl apply`. In this tutorial you build a small notice board: a page in the sidebar, a table that fills itself from the cluster, a form that adds a notice, and a page for each notice.
 
-You need the cluster from the [quickstart](../01-get-started/quickstart.md) with the portal open and signed in as `admin`. It takes about 15 minutes.
+You need the cluster from the [quickstart](../../01-get-started/quickstart.md) with the portal open and signed in as `admin`. It takes about 20 minutes.
 
 ## 1. Add an empty page
 
@@ -58,10 +58,12 @@ EOF
 
 Reload the portal. **Notices** is in the sidebar, and it opens your page.
 
-Two things made this work:
+The `Flex` is the page, and the `PageHeader` is a widget inside it. The `Flex` refers to it in two places:
 
-- The `krateo.io/nav-…` annotations turn a `Flex` into a page. The portal looks for them in every namespace the signed-in person can read, and builds the sidebar from what it finds.
-- `resourcesRefs` lists the resources a widget uses, each with an `id`. `items` says which of them to show, and in which order.
+- `resourcesRefs` says where to find the `PageHeader`, and gives it an `id`: here, `header`.
+- `widgetData.items` says which widgets to show, by their `id`, and in which order.
+
+The `krateo.io/nav-…` annotations are what makes this `Flex` a page. The portal looks for them in every namespace where the signed-in user may list `Flex` resources, and builds the sidebar from what it finds.
 
 ## 2. Fill a table from the cluster
 
@@ -116,7 +118,7 @@ spec:
 EOF
 ```
 
-`apiRef` connects the table to the RESTAction. `widgetDataTemplate` then replaces a part of `widgetData`, here the rows in `dataSource`, with the result of an expression in [jq](https://jqlang.org/), a small language for reshaping JSON.
+`apiRef` connects the table to the RESTAction. `widgetDataTemplate` then replaces a part of `widgetData`, here the rows in `dataSource`, with the result of an expression in [jq](https://jqlang.org/), a small language for reshaping JSON. In the expression, `.notices` is the result of the RESTAction's call named `notices`, and the rest turns each notice in it into a row of the table.
 
 Put the table on the page:
 
@@ -142,7 +144,7 @@ It appears in the table by itself. The portal watches the resources a page is ma
 
 ## 3. Add a form
 
-A form needs a description of its fields, as a JSON schema, and an **action** that says what to do with the values. This one creates a ConfigMap. A button opens the form in a drawer at the side:
+A form needs a description of its fields, as a JSON schema, and an **action** that says what happens when the user submits it. This one creates a ConfigMap from the values. A button opens the form in a drawer at the side:
 
 ```sh
 kubectl apply -f - <<'EOF'
@@ -227,19 +229,105 @@ On the page, click **New notice**, fill in both fields and submit. The portal as
 kubectl get configmaps -n notice-board -l notice=true
 ```
 
-The ConfigMap was created with your permissions, not with the portal's. Somebody who may not create ConfigMaps in this namespace can't do it through the form either.
+The ConfigMap was created with your permissions, not with the portal's. A user who may not create ConfigMaps in this namespace can't do it through the form either.
 
-## 4. Clean up
+## 4. Give each notice its own page
+
+A path can have a parameter, written in braces. The page at `/notices/{name}` opens at `/notices/welcome`, at `/notices/lunch` and so on, and shows the notice with that name:
+
+```sh
+kubectl apply -f - <<'EOF'
+apiVersion: widgets.templates.krateo.io/v1beta1
+kind: Flex
+metadata:
+  name: page-notice
+  namespace: notice-board
+  annotations:
+    krateo.io/nav-path: /notices/{name}
+spec:
+  keyExtras: [name]
+  widgetData:
+    allowedResources: [pageheaders]
+    items:
+      - resourceRefId: header
+  resourcesRefs:
+    items:
+      - id: header
+        apiVersion: widgets.templates.krateo.io/v1beta1
+        resource: pageheaders
+        name: notice-header
+        namespace: notice-board
+        verb: GET
+---
+apiVersion: templates.krateo.io/v1
+kind: RESTAction
+metadata:
+  name: notice
+  namespace: notice-board
+spec:
+  api:
+    - name: notice
+      path: ${ "/api/v1/namespaces/notice-board/configmaps/" + .name }
+      filter: .notice.data
+---
+apiVersion: widgets.templates.krateo.io/v1beta1
+kind: PageHeader
+metadata:
+  name: notice-header
+  namespace: notice-board
+spec:
+  keyExtras: [name]
+  apiRef:
+    name: notice
+    namespace: notice-board
+  widgetData:
+    title: Notice
+  widgetDataTemplate:
+    - forPath: title
+      expression: ${ .notice.text }
+    - forPath: subtitle
+      expression: ${ "From " + .notice.from }
+  resourcesRefs:
+    items: []
+EOF
+```
+
+- The page has no `krateo.io/nav-label`, so it isn't in the sidebar.
+- The RESTAction reads the parameter as `.name`, and puts it at the end of its `path`. It therefore gets one ConfigMap instead of a list.
+- `keyExtras` lists the parameters that a widget uses. A widget receives only the parameters it lists: without `keyExtras`, `.name` is empty, and the portal can't show the header.
+
+Now make each row of the table open its page:
+
+```sh
+kubectl patch table notices-table -n notice-board --type merge -p '
+spec:
+  widgetData:
+    rowNavigateTo: /notices/{name}
+  widgetDataTemplate:
+    - forPath: dataSource
+      expression: >
+        ${ [ .notices[] | [
+          {valueKey: "name", kind: "jsonSchemaType", type: "string", stringValue: .name},
+          {valueKey: "text", kind: "jsonSchemaType", type: "string", stringValue: .text},
+          {valueKey: "from", kind: "jsonSchemaType", type: "string", stringValue: .from}
+        ] ] }
+'
+```
+
+`rowNavigateTo` takes `{name}` from the row's `name` cell, so the expression now adds that cell. No column shows it, because `columns` doesn't list it.
+
+Reload the portal, so that it finds the new page, and click a row.
+
+## 5. Clean up
+
+The next pages continue with the notice board. If you want to stop here, delete its namespace, and the page leaves the sidebar:
 
 ```sh
 kubectl delete namespace notice-board
 ```
 
-The page leaves the sidebar with its namespace.
-
 ## Next steps
 
-- [Portal model: widgets, RESTActions, live updates](./portal-model-widgets-restactions-live-updates.md) explains how the pieces work together, and who sees which page.
-- [Build forms, tables and actions](./build-forms-tables-and-actions.md) has recipes for what comes next: row menus, links, drop-down lists filled from the cluster.
-- [Write RESTActions](./write-restactions.md) covers several calls in a row, and APIs outside the cluster.
-- To ship a page like any other software, put these resources into a Helm chart.
+- [Forms and actions](./forms-and-actions.md): fields with choices, buttons that change or delete a notice, and a menu on each row
+- [All widgets](./widgets/index.md): an example for every widget
+- [Write a RESTAction](../04-restactions/write-a-restaction.md): several calls in a row, and APIs outside the cluster

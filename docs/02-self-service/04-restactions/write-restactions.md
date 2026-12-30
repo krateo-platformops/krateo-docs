@@ -1,15 +1,15 @@
 ---
-title: Write RESTActions
+title: RESTAction recipes
 description: Call the Kubernetes API or any other REST service for a portal page, chain calls, loop over results, and handle failures.
-sidebar_position: 10
+sidebar_position: 3
 type: how-to
 ---
 
-A RESTAction gets data for the portal. It lists API calls in `spec.api`, and each call's result is available to the next one and to the widgets that use the RESTAction. If this is new to you, start with [Build a portal page](./build-a-portal-page.md).
+A RESTAction gets data for the portal. It lists API calls in `spec.api`, and each call's result is available to the next one and to the widgets that use the RESTAction. If this is new to you, start with [Build a portal page](../03-portal-pages/build-a-portal-page.md).
 
 ## Try one out
 
-You can run a RESTAction without a page. Ask snowplow for it, as the browser does. With the port-forwards from the [quickstart](../01-get-started/quickstart.md#open-the-portal) running, sign in and keep the token:
+You can run a RESTAction without a page. Ask snowplow for it, as the browser does. With the port-forwards from the [quickstart](../../01-get-started/quickstart.md#open-the-portal) running, sign in and keep the token:
 
 ```sh
 PASSWORD=$(kubectl -n krateo-system get secret admin-password -o jsonpath='{.data.password}' | base64 -d)
@@ -142,5 +142,5 @@ A value that you put into a path this way stays one part of it. If somebody type
 
 ## Next steps
 
-- [Build forms, tables and actions](./build-forms-tables-and-actions.md)
+- [Forms and actions](../03-portal-pages/forms-and-actions.md)
 - The full reference: [snowplow](/components/self-service/snowplow)

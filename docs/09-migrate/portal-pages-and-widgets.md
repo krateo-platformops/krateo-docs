@@ -139,7 +139,7 @@ kubectl --context $NEW patch button.widgets.templates.krateo.io simple-guide-but
   --type merge -p '{"spec":{"resourcesRefs":{"items":[]}}}'
 ```
 
-[Build a portal page](../02-self-service/build-a-portal-page.md) shows a complete page with a table and a form in the new version.
+[Build a portal page](../02-self-service/03-portal-pages/build-a-portal-page.md) shows a complete page with a table and a form in the new version.
 
 ## 3. Look for what the check doesn't find
 
@@ -158,5 +158,5 @@ Open each page in the new portal, once as an administrator and once with the acc
 
 ## Next steps
 
-- [Portal model, widgets, RESTActions and live updates](../02-self-service/portal-model-widgets-restactions-live-updates.md)
+- [Portal model: widgets and RESTActions](../02-self-service/portal-model-widgets-and-restactions.md)
 - [Component upgrade notes](./component-upgrade-notes.md)

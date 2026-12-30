@@ -79,7 +79,7 @@ A list replaces the default, so name all groups. A group without any page for th
 
 - **Which pages exist** follows from what you install. [Choose what to install](./choose-what-to-install.md) lists the optional features.
 - **Who sees a page** is a setting of each page. [Add people and groups](../05-security/add-people-and-groups.md) shows it.
-- **Pages of your own** are ordinary Kubernetes resources, like all the others. [Build a portal page](../02-self-service/build-a-portal-page.md) starts with an empty one.
+- **Pages of your own** are ordinary Kubernetes resources, like all the others. [Build a portal page](../02-self-service/03-portal-pages/build-a-portal-page.md) starts with an empty one.
 
 ## See what's set
 
@@ -87,5 +87,5 @@ The last card under **Settings**, **Platform** lists the values of the installat
 
 ## Next steps
 
-- [How the portal works](../02-self-service/portal-model-widgets-restactions-live-updates.md)
+- [How the portal works](../02-self-service/portal-model-widgets-and-restactions.md)
 - [Change a component's values safely](./change-a-component-s-values-safely.md)

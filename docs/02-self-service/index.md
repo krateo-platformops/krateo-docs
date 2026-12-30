@@ -33,15 +33,29 @@ A composition is one order of a blueprint. Krateo installs it as a Helm release 
 - [Pause and resume](./02-compositions/pause-and-resume.md)
 - Advanced: [Management and deletion policies](./02-compositions/advanced/management-and-deletion-policies.md), [Recover a stuck install](./02-compositions/advanced/recover-a-stuck-install.md)
 
-## Portal pages and RESTActions
+## Portal pages
 
-- [Portal model: widgets, RESTActions, live updates](./portal-model-widgets-restactions-live-updates.md)
-- [Build a portal page](./build-a-portal-page.md)
-- [Write RESTActions](./write-restactions.md)
-- [Build forms, tables and actions](./build-forms-tables-and-actions.md)
+Every page of the portal is built from Kubernetes resources called widgets. [Portal model: widgets and RESTActions](./portal-model-widgets-and-restactions.md) explains how they work together.
 
-## Repositories and tags
+- [Build a portal page](./03-portal-pages/build-a-portal-page.md)
+- [Forms and actions](./03-portal-pages/forms-and-actions.md)
+- [All widgets](./03-portal-pages/widgets/index.md): an example for each widget
+- [All actions](./03-portal-pages/actions/index.md): an example for everything that a click can do
+- Advanced: [Order forms for a blueprint](./03-portal-pages/advanced/order-forms-for-a-blueprint.md), [Keep widgets up to date](./03-portal-pages/advanced/keep-widgets-up-to-date.md)
 
+## RESTActions
+
+A RESTAction collects data from the Kubernetes API or any other HTTP API, so that portal pages can show it.
+
+- [Write a RESTAction](./04-restactions/write-a-restaction.md)
+- [Call an external API](./04-restactions/call-an-external-api.md)
+- [RESTAction recipes](./04-restactions/write-restactions.md)
+- Advanced: [userAccessFilter, access, identityContext and exportJwt](./04-restactions/advanced/useraccessfilter-access-and-identitycontext.md), [Extras, pagination, errors and caching](./04-restactions/advanced/extras-pagination-errors-and-caching.md), [Test a RESTAction](./04-restactions/advanced/test-a-restaction.md)
+
+## More
+
+- [Ready-made blueprints and the Marketplace](./ready-made-blueprints-and-the-marketplace.md) (not reviewed yet)
+- Under the hood: [How snowplow serves the portal](./05-under-the-hood/how-snowplow-serves-the-portal.md) (not reviewed yet)
 - [Repositories and tags for compositions](./repositories-tags-and-tokens-for-compositions.md)
 
 ## Components

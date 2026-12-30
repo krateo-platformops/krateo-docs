@@ -54,3 +54,7 @@ What a "no" means for a composition:
 For any other combination, write a comma-separated list of verbs: `observe` (report health), `create` (install), `update` (upgrade, and set back drift) and `delete` (uninstall). For example, `observe,create` only installs the release. `observe` is always included, even when you leave it out.
 
 A value that Krateo can't read counts as `observe`. Krateo reports it as `Synced=False` with the reason `ManagementPolicyInvalid`.
+
+## Next steps
+
+- [Recover a stuck install](./recover-a-stuck-install.md)

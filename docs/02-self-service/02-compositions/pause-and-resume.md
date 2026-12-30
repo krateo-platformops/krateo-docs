@@ -119,7 +119,7 @@ With this annotation, the database keeps running, but CloudNativePG doesn't repa
 
 ### Pause gracefully
 
-The composition gets another annotation than for a normal pause:
+Set `krateo.io/gracefully-paused` instead of `krateo.io/paused`:
 
 ```sh
 kubectl -n demo-system annotate goldenpath my-game krateo.io/gracefully-paused=true

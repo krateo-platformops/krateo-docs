@@ -138,7 +138,3 @@ h3, h4 { font-family: var(--ifm-font-family-base); font-weight: 600; }
   .search { position: static; }
   .search__results { left: 0.5rem; right: 0.5rem; }
 }
-
-/* Code blocks with marked words (<pre className="code-with-marks">, <mark> around the words) */
-pre.code-with-marks mark { background: rgba(212, 167, 44, 0.45); color: inherit; padding: 0 0.15rem; border-radius: 3px; }
-[data-theme='dark'] pre.code-with-marks mark { background: rgba(227, 179, 65, 0.35); }

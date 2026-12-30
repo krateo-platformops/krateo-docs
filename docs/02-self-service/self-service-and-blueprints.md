@@ -1,7 +1,7 @@
 ---
 title: Self-service and blueprints
 description: How a platform team offers services, and how people order, change and remove them without a ticket.
-sidebar_position: 8
+sidebar_position: 0
 type: explanation
 capability: '1.1'
 ---

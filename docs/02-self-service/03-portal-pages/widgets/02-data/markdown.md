@@ -52,7 +52,7 @@ spec:
 '
 ```
 
-Move the mouse over the command: a button appears that copies it. Every block of code has one.
+Move the pointer over the command: a button appears that copies it. Every block of code has one.
 
 ## Fill it from the cluster
 
@@ -102,7 +102,7 @@ spec:
 EOF
 ```
 
-`.docs` is the data of the ConfigMap, which the RESTAction returned, and `runbook` is the key with the text.
+The page shows the text from the ConfigMap, now with a table. `.docs` is the data of the ConfigMap, which the RESTAction returned, and `runbook` is the key with the text.
 
 ## Fields
 

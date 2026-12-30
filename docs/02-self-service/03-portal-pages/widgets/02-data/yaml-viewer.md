@@ -46,6 +46,8 @@ spec:
 '
 ```
 
+The page shows the object as five lines of YAML, starting with `database: invoices`.
+
 ## Show an object of the cluster
 
 Create a Service, so that there's something to look at:

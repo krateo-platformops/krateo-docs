@@ -77,7 +77,7 @@ The page shows the title with a **Ready** label on the right, which comes from t
 
 Like a [Button](../05-actions/button.md), a card can carry an action. This one opens a page about the database. That page is a second `Flex` with a path of its own. It has no `krateo.io/nav-label`, so it isn't in the sidebar:
 
-```sh
+```sh {32-42,44}
 kubectl apply -f - <<'EOF'
 apiVersion: widgets.templates.krateo.io/v1beta1
 kind: Flex

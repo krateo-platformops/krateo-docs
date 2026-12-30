@@ -14,13 +14,15 @@ A `Segmented` is a row of choices with one active at a time, such as **Test** an
 The example shows which version of a service runs in each environment. The versions are in two ConfigMaps:
 
 ```sh
-kubectl create configmap release-test -n widget-demo --from-literal=environment=test --from-literal=version=1.9.0
-kubectl create configmap release-production -n widget-demo --from-literal=environment=production --from-literal=version=1.8.2
+kubectl create configmap release-test -n widget-demo \
+  --from-literal=environment=test --from-literal=version=1.9.0
+kubectl create configmap release-production -n widget-demo \
+  --from-literal=environment=production --from-literal=version=1.8.2
 
 kubectl label configmap release-test release-production -n widget-demo list=segmented-releases
 ```
 
-The `Segmented` writes the choice into the address in the browser, here as `?env=production`. The portal passes each parameter of the address to the RESTActions of the page as an **extra**: a value that a page sends along when it asks for data. The RESTAction uses it to choose the release, and a [Statistic](../02-data/statistic.md) shows the version:
+The `Segmented` writes the choice into the address in the browser, here as `?env=production`. The portal passes each parameter of the address to the RESTActions of the page as an [**extra**](../../../04-restactions/pass-values-to-a-restaction.md): a value that a page sends along when it asks for data. The RESTAction uses it to choose the release, and a [Statistic](../02-data/statistic.md) shows the version:
 
 ```sh
 kubectl apply -f - <<'EOF'

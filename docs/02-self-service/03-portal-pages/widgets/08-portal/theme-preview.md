@@ -128,7 +128,7 @@ Pick another color for **Buttons**: the button and the tag in the sample change 
 
 The preview finds its colors by the names of the form's fields. A field is named after the path of the color in a `Theme`, such as `token.colorPrimary`.
 
-Select **Submit**, then **Confirm create**, and look at the theme it saved:
+Click **Submit**, then **Confirm create**, and look at the theme it saved:
 
 ```sh
 kubectl get theme draft -n widget-demo -o jsonpath='{.spec.widgetData}'

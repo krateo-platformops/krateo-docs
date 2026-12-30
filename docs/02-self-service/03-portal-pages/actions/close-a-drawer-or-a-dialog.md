@@ -1,11 +1,13 @@
 ---
 title: Close a drawer or a dialog
 description: A button inside a drawer or a dialog that closes it.
-sidebar_position: 8
+sidebar_position: 9
 type: how-to
 ---
 
-Every drawer and dialog has a cross in its corner that closes it. A `dismiss` action does the same from a button of your own inside it. In this example, the dialog shows a text with a button below it:
+Every drawer and dialog has a cross in its corner that closes it. A `dismiss` action does the same from a button of your own inside it.
+
+The example uses the button on the [demo page](./index.md#set-up-the-demo-page). It opens a dialog that shows a text with a second button below it:
 
 ```sh
 kubectl apply -f - <<'EOF'
@@ -88,10 +90,10 @@ spec:
 EOF
 ```
 
-The `dismiss` action needs no other fields: it closes the drawer or the dialog that the button is in. The `Flex` has no `krateo.io/nav-…` annotations, so it's only the content of the dialog, not a page.
-
-Click **Rules for production** on the [demo page](./index.md#set-up-the-demo-page), and then **Understood**:
+Click **Rules for production**, and then **Understood**:
 
 ![A window with the rules for production and a button Understood below the text](./img/dismiss.png)
+
+The `dismiss` action needs no other fields: it closes the drawer or the dialog that the button is in. The `Flex` has no `krateo.io/nav-…` annotations, so it's only the content of the dialog, not a page.
 
 A `Form` in a drawer needs no `dismiss` action: it closes the drawer after the user submits it.

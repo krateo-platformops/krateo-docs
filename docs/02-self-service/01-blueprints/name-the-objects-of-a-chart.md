@@ -87,7 +87,7 @@ Whatever their names are, Krateo labels every object in the release, so a label 
 kubectl -n demo-system get deployments,services -l krateo.io/composition-name=my-game
 ```
 
-Helm hooks and the files in `crds/` don't get the labels. [How compositions work](../02-compositions/how-compositions-work.md) lists all the labels.
+Helm hooks and the files in `crds/` don't get the labels. [Fields of a composition](../02-compositions/composition-fields.md#labels-on-what-krateo-creates) lists all the labels.
 
 ## Next steps
 

@@ -110,3 +110,7 @@ kubectl patch compositiondefinition golden-path -n demo-system --type json \
 ```
 
 Krateo first stops the blueprint's controller in the pool, then starts its own one. In between, for some seconds up to about a minute, nobody handles its compositions. Running apps aren't affected. Krateo deletes the pool when its last member leaves.
+
+## Next steps
+
+- [Annotations for chart objects](./annotations-for-chart-objects.md)

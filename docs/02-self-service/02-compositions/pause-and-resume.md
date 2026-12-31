@@ -44,6 +44,8 @@ Synced=False ReconcilePaused
 
 `Ready` stays `True`, because a pause is a choice, not a failure. `Synced` is `False`, because nothing keeps the composition in step.
 
+If you change the `spec` now, `Ready` turns `Unknown`, with a message that Krateo applies the change when you resume the composition.
+
 ## Resume a composition
 
 <Tabs groupId="quickstart-way">
@@ -90,7 +92,7 @@ spec:
     size: 1Gi
 ```
 
-To see what the chart creates during a graceful pause, render it with the value:
+To see what the chart creates during a graceful pause, render it with the value. This is the output for a chart that contains only this template:
 
 ```sh
 helm template my-app ./my-app --set-string global.gracefullyPaused=true
@@ -150,7 +152,7 @@ Don't delete a gracefully paused composition. Resume it first, so that Krateo ca
 kubectl -n demo-system annotate goldenpath my-game krateo.io/gracefully-paused-
 ```
 
-Krateo runs `helm upgrade` again, with `global.gracefullyPaused` set to `"false"` and any change that waited. The chart no longer sets the operator's annotation, so the operator goes back to work too. Until that check has judged the composition, `Ready` and `Synced` read `Unknown`, with the reason `NotObserved`.
+Krateo runs `helm upgrade` again, with `global.gracefullyPaused` set to `"false"` and any change that waited. The chart no longer sets the operator's annotation, so the operator goes back to work too. While the upgrade runs, `Ready` reads `False`, with the reason `HelmOperationInProgress`.
 
 ## Next steps
 

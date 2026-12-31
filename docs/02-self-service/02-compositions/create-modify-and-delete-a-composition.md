@@ -111,7 +111,7 @@ kubectl -n demo-system delete goldenpath my-game
 </TabItem>
 </Tabs>
 
-Krateo uninstalls the release and deletes what the composition created. While it works, `Ready` reads `Deleting`.
+Krateo uninstalls the release and deletes what the composition created. While it works, `Ready` reads `False`, with the reason `HelmOperationInProgress`.
 
 - Objects that the chart marks `helm.sh/resource-policy: keep` stay.
 - Objects that are removed from outside the cluster, such as a repository, get up to five minutes. After that, Krateo uninstalls the release anyway.

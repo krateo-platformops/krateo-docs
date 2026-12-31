@@ -9,7 +9,7 @@ The install or upgrade of a composition's Helm release can fail, or stop halfway
 
 | Reason | What happened | What to do |
 |---|---|---|
-| `HelmOperationInProgress` | The release is being installed or uninstalled. | Wait |
+| `HelmOperationInProgress` | The release is being installed, upgraded or uninstalled. | Wait |
 | `PendingHelmOperation` | An operation [stopped halfway](#an-operation-that-stopped-halfway). | Wait |
 | `InstallFailing` | [The first install failed](#a-first-install-that-fails) three times in a row. | Fix the chart or the values |
 | `HooksMayNotHaveRun` | Some hooks of the chart may not have run. | [Check the hooks](#check-the-hooks) |

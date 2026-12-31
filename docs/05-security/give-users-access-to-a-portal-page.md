@@ -71,4 +71,4 @@ kubectl auth can-i list configmaps -n notice-board --as robin --as-group devs
 
 The answer is `yes`. Then open the portal in a private window and sign in as `robin`. **Notices** is in the sidebar, and the table shows the notices.
 
-The user can also open the form, but **Submit** shows **Action not permitted**, because the group may only read ConfigMaps. To let the group add notices, add `create` to the verbs of the last rule.
+If you also [added a form](../02-self-service/03-portal-pages/add-a-form.md) to the page, the user can open it, but **Submit** shows **Action not permitted**, because the group may only read ConfigMaps. To let the group add notices, add `create` to the verbs of the last rule.

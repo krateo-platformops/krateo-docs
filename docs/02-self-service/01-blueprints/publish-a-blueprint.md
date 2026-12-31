@@ -30,7 +30,7 @@ Where the chart lives decides how you name it in `spec.chart`:
 <Tabs groupId="chart-source">
 <TabItem value="oci" label="OCI registry" default>
 
-Give the full address of the chart in `url`, and its version:
+Give the registry's path in `url`, the chart's name in `repo`, and its version:
 
 ```sh
 kubectl apply -f - <<'EOF'
@@ -41,12 +41,13 @@ metadata:
   namespace: demo-system
 spec:
   chart:
-    url: oci://ghcr.io/krateo-platformops/charts/golden-path
+    url: oci://ghcr.io/krateo-platformops/charts
+    repo: golden-path
     version: "1.2.0"
 EOF
 ```
 
-You can also split the address, as the portal's install form does: `url: oci://ghcr.io/krateo-platformops/charts` with `repo: golden-path` names the same chart.
+The portal's install form writes the address the same way. You can also give the full address in `url`, such as `oci://ghcr.io/krateo-platformops/charts/golden-path`, and leave out `repo`: it names the same chart.
 
 </TabItem>
 <TabItem value="helm-repo" label="Helm repository">
@@ -91,7 +92,7 @@ EOF
 </TabItem>
 </Tabs>
 
-- **Always set a version** for a chart from a registry or a repository. For an OCI registry, a CompositionDefinition without one takes the newest stable version it finds, so what it installs can change although nobody edited it. Once set, `version` can be changed but not removed.
+- **Always set a version** for a chart from a registry or a repository. For an OCI registry, a CompositionDefinition without one takes the newest stable version it finds, so what it installs can change although nobody edited it. Once set, `version` and `repo` can be changed but not removed.
 - **The namespace is where the blueprint lives,** not where the orders go. Users can order the blueprint in any namespace in which they may create resources.
 
 ## Wait until it's ready

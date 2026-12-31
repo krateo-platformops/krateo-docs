@@ -22,7 +22,8 @@ metadata:
   namespace: demo-system
 spec:
   chart:
-    url: oci://ghcr.io/krateo-platformops/charts/golden-path
+    url: oci://ghcr.io/krateo-platformops/charts
+    repo: golden-path
     version: "1.1.0"
 EOF
 ```
@@ -136,7 +137,7 @@ kubectl get events -n demo-system --field-selector reason=CompositionFieldsPrune
 
 If the values are too large to save, the event says so, and you restore them from your own copy of the manifest.
 
-A new version can also make a rule stricter, for example with a smaller `maximum`. Compositions with values that break the new rule still move, and the blueprint's condition `MigratedValuesValid` is `False` and names them. Kubernetes then refuses a change to those fields until they meet the new rule.
+A new version can also make a rule stricter, for example with a smaller `maximum`. Compositions with values that break the new rule still move, and the blueprint's condition `MigratedValuesValid` is `False` and names them. A change to such a composition in the new version is refused until its values meet the new rule. While Krateo still serves the old version, for about five minutes, `kubectl` can use that one, with the old rules.
 
 To avoid both, keep new versions compatible: add fields with defaults, and remove or tighten them only in a version that you announce.
 

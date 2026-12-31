@@ -22,7 +22,8 @@ metadata:
   namespace: demo-system
 spec:
   chart:
-    url: oci://ghcr.io/krateo-platformops/charts/golden-path
+    url: oci://ghcr.io/krateo-platformops/charts
+    repo: golden-path
     version: "1.2.0"
   statusDataTemplate:
     - forPath: pet
@@ -131,7 +132,8 @@ metadata:
   namespace: demo-system
 spec:
   chart:
-    url: oci://ghcr.io/krateo-platformops/charts/golden-path
+    url: oci://ghcr.io/krateo-platformops/charts
+    repo: golden-path
     version: "1.2.0"
   apiRef:
     name: game-status
@@ -189,7 +191,8 @@ metadata:
   namespace: demo-system
 spec:
   chart:
-    url: oci://ghcr.io/krateo-platformops/charts/golden-path
+    url: oci://ghcr.io/krateo-platformops/charts
+    repo: golden-path
     version: "1.2.0"
   apiRef:
     name: game-status

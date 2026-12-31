@@ -4,13 +4,7 @@ description: Find published blueprints in the portal's Marketplace, install one 
 sidebar_position: 6
 type: how-to
 capability: '1.1'
-sidebar_label: Ready-made blueprints and the Marketplace (NOT REVIEWED)
-status: draft
 ---
-
-:::danger[NOT REVIEWED YET]
-This page is a candidate. Nobody has reviewed its text, so don't rely on it yet.
-:::
 
 You don't have to write every blueprint yourself. The portal's **Marketplace** lists ready-made blueprints, such as a virtual machine, a Kubernetes cluster or a database, and installs one for you. Installing a blueprint does what [Publish a blueprint](./01-blueprints/publish-a-blueprint.md) does with `kubectl`: it creates a CompositionDefinition for the chart. After that, the blueprint is yours like any other, and teams order it from **Blueprints**.
 

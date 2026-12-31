@@ -74,7 +74,9 @@ Deleting a line from your values file isn't enough. An upgrade adds and changes 
 - **To remove the setting**, delete it from the file, and remove it from the `Installer` resource too. `null` deletes a field:
 
   ```sh
-  kubectl patch installers installer -n krateo-system --type merge \
+  V=$(kubectl get compositiondefinition installer -n krateo-system \
+    -o jsonpath='{.status.apiVersion}' | cut -d/ -f2)
+  kubectl patch installers.$V.composition.krateo.io installer -n krateo-system --type merge \
     -p '{"spec":{"componentValues":{"frontend":{"replicaCount":null}}}}'
   ```
 
@@ -85,8 +87,12 @@ Deleting a line from your values file isn't enough. An upgrade adds and changes 
 In an emergency you can patch the `Installer` resource without Helm. It takes effect in the same way, and it survives upgrades:
 
 ```sh
-kubectl patch installers installer -n krateo-system --type merge \
+V=$(kubectl get compositiondefinition installer -n krateo-system \
+  -o jsonpath='{.status.apiVersion}' | cut -d/ -f2)
+kubectl patch installers.$V.composition.krateo.io installer -n krateo-system --type merge \
   -p '{"spec":{"componentValues":{"frontend":{"replicaCount":2}}}}'
 ```
+
+The first command finds the version that the installer runs, and the second one names it. Always name it when you write to the `Installer` resource, also in your own scripts. For some minutes after an upgrade, `kubectl` may otherwise use the previous version, and the resource goes back to it.
 
 Add the same setting to your values file afterwards. If the file has another value for it, the next upgrade brings that one back.

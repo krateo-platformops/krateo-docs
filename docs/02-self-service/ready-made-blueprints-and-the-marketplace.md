@@ -41,7 +41,7 @@ Each card says at the bottom where the blueprint stands:
 ## Install a blueprint
 
 1. Open **Marketplace** and select a card to see what the blueprint creates and what it needs.
-2. Select **Install**. The install page shows the CompositionDefinition it will create, with the chart's address and version filled in.
+2. Select **Install blueprint**. The install page shows the CompositionDefinition it will create, with the chart's address and version filled in.
 3. Choose the **Namespace** the blueprint lives in, and select **Install blueprint**. The portal shows the exact resource it's about to create. Select **Confirm create**.
 
 The portal opens the blueprint's page, which says **Ready** when Krateo has created its kind, usually within a minute. Teams then find it under **Blueprints**.

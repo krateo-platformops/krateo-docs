@@ -199,6 +199,8 @@ Krateo removes the kind, its controller and the compositions on the blueprint's 
 
 If another CompositionDefinition publishes the same kind, the kind and its compositions stay too, with that blueprint.
 
+If the definition stays in deletion, read its `Synced` condition. Krateo waits while it can't read the chart of another CompositionDefinition, because that chart might define the same kind. Correct the definition that the message names, for example its chart address or its login. Delete it only if no composition uses it, because deleting a definition also removes its compositions.
+
 To stop changes without deleting anything, [pause the compositions](../02-compositions/pause-and-resume.md) instead.
 
 ## Next steps

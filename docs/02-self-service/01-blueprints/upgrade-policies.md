@@ -91,7 +91,7 @@ kubectl annotate compositiondefinition golden-path -n demo-system \
   krateo.io/upgrade-to-version=v1-2-0
 ```
 
-A few seconds later, both games are on 1.2.0:
+This can take a minute or two. Then both games are on 1.2.0:
 
 ```sh
 kubectl get goldenpaths -n demo-system
@@ -137,7 +137,7 @@ kubectl patch compositiondefinition golden-path -n demo-system --type merge \
   -p '{"spec":{"upgradePolicy":"Automatic"}}'
 ```
 
-A few seconds later, both games are back on 1.1.0:
+This can take a minute or two. Then both games are back on 1.1.0:
 
 ```sh
 kubectl get goldenpaths -n demo-system

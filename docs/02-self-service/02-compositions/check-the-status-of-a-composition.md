@@ -66,11 +66,11 @@ Read the reason of `Ready` first, then its message. These are the reasons you me
 |---|---|---|
 | `Available` | True | Everything the composition created is healthy. |
 | `Creating` | False | Something is still starting. |
-| `HelmOperationInProgress` | False | An install or uninstall is running. |
+| `HelmOperationInProgress` | False | An install, upgrade or uninstall is running. |
 | `Unavailable` | False | Something the composition created is failing. The message names it. |
 | `Degraded` | False | The chart reports a problem in its own status. See [Custom status and health](../01-blueprints/advanced/custom-status-and-health.md). |
 | `InstallFailing` | False | The first install failed three times in a row. Krateo keeps trying. See [Recover a stuck install](./advanced/recover-a-stuck-install.md). |
-| `ReconcilePaused`, `ReconcileGracefullyPaused` | True | Somebody [paused the composition](./pause-and-resume.md). |
+| `ReconcilePaused`, `ReconcileGracefullyPaused` | True | Somebody [paused the composition](./pause-and-resume.md). `Unknown` means that a change waits until it's resumed. |
 
 [Troubleshoot by Ready reason](../../06-operations/troubleshoot-by-ready-reason.md) shows how to get from the reason to the cause, and [Ready reasons](/components/reference/ready-reasons) lists every reason with what clears it.
 

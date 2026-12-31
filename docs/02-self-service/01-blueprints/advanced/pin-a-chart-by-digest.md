@@ -35,7 +35,8 @@ metadata:
   namespace: demo-system
 spec:
   chart:
-    url: oci://ghcr.io/krateo-platformops/charts/golden-path
+    url: oci://ghcr.io/krateo-platformops/charts
+    repo: golden-path
     version: "1.2.0"
     digest: sha256:386aec1db6d4e937f4fd090b8bf93240417108bec236dd8df1872c19d2588ef5
 EOF

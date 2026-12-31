@@ -25,7 +25,7 @@ kubectl explain goldenpath.spec
 | `firstReadyTime` | When the composition was first `Ready` |
 | `lastReconcileRequest`, `lastReconcileRequestTime` | The value of the last [request for a check](./check-the-status-of-a-composition.md#ask-for-a-check-now) that Krateo handled, and when |
 
-A blueprint can add [fields of its own](../01-blueprints/advanced/custom-status-and-health.md).
+`kubectl` shows a few more fields, which Krateo uses for its own work. A blueprint can add [fields of its own](../01-blueprints/advanced/custom-status-and-health.md).
 
 ## Annotations you can set
 

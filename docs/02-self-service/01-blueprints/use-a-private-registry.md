@@ -10,7 +10,7 @@ import TabItem from '@theme/TabItem';
 
 A chart in a private OCI registry or Helm repository needs credentials. You keep them in a Kubernetes Secret and point the blueprint at it with `spec.chart.credentials`. Krateo uses them for every fetch of the chart: when it publishes the blueprint, and when its controller installs or upgrades a composition.
 
-Without credentials, the blueprint reports `Ready=False` with the reason `ChartUnreadable`, and a message that names the registry's answer, usually 401 or 403.
+Without credentials, the blueprint reports `Ready=False` with the reason `ChartUnreadable`, and a message that says why, for example `basic credential not found`, or the registry's answer, such as 401 or 403.
 
 ## Choose a form
 

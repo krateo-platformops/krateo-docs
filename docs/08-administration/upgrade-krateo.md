@@ -64,24 +64,28 @@ What happens next depends on the version you're upgrading to:
 
 ### Wait between two upgrades
 
-After an upgrade, Krateo keeps the previous version for up to ten minutes, also when all components are already ready. Don't start the next upgrade before it's gone. Wait until this command shows only the version you've just installed:
+If you upgrade to **0.3.1098 or later**, you don't have to wait: start the next upgrade as soon as the platform is ready.
+
+If you upgrade to a **version before 0.3.1098**, wait first. After an upgrade, Krateo keeps the previous version for up to ten minutes, also when all components are already ready. Wait until this command shows only the version you've just installed:
 
 ```sh
 kubectl get crd installers.composition.krateo.io \
   -o jsonpath='{.spec.versions[?(@.served==true)].name}{"\n"}'
 ```
 
-If you start too early, the next upgrade fails after about 20 minutes with `post-upgrade hooks failed`. The command above then goes on showing two versions, and running the same upgrade again doesn't help. Your platform keeps working. To get out:
+If you start too early, the upgrade to such a version fails after about 20 minutes with `post-upgrade hooks failed`. The command above then goes on showing two versions, and running the same upgrade again doesn't help. Your platform keeps working. There are two ways out:
 
-1. Run the upgrade with the **newer of the two versions that the command shows**. `v0-3-1081` means 0.3.1081.
-2. Wait until the command shows only that version.
-3. Run the upgrade with the version you want.
+- **Upgrade to 0.3.1098 or later.** This frees the platform by itself. It takes about ten minutes longer than usual.
+- **Stay below 0.3.1098:**
+  1. Run the upgrade with the newer of the two versions that the command shows. `v0-3-1081` means 0.3.1081.
+  2. Wait until the command shows only that version.
+  3. Run the upgrade with the version you want.
 
 ### Stop at 0.3.1053 on the way
 
 If you run a version before 0.3.1053, upgrade to 0.3.1053 first. [Check the result](#check-the-result), wait until everything is ready, and then go on. Later releases expect components that are already updated and running.
 
-On a platform that your teams rely on, go through the releases one by one, [wait after each](#wait-between-two-upgrades), and try each on a test platform before.
+On a platform that your teams rely on, go through the releases one by one, [wait between them where it's needed](#wait-between-two-upgrades), and try each on a test platform before.
 
 ### Upgrade the sign-in in two steps with 0.3.1095
 

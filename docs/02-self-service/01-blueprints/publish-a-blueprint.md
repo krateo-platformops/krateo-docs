@@ -191,7 +191,7 @@ Then delete the blueprint:
 kubectl delete compositiondefinition golden-path -n demo-system
 ```
 
-Krateo removes the kind, its controller and the compositions. Three things stay:
+Krateo removes the kind, its controller and the compositions on the blueprint's current chart version. Three things stay:
 
 - objects that the chart marks `helm.sh/resource-policy: keep`
 - usually, the volume claims that a StatefulSet made from its `volumeClaimTemplates`

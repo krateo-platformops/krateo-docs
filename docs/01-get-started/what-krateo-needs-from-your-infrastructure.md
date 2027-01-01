@@ -119,8 +119,11 @@ Krateo doesn't add these if they're missing underneath. Agree them with your pro
 - **Encryption on disk.** Krateo doesn't encrypt volumes, backups in object storage or the cluster's database. Choose a StorageClass and buckets that are encrypted. Ask who holds the keys and whether you can bring your own. Ask how the cluster's database (etcd) is encrypted too, because Kubernetes keeps Secrets there and doesn't encrypt them unless it's configured to.
 - **A backup of the cluster's state.** What teams ordered, the blueprints and Krateo's configuration are Kubernetes resources, so include the cluster's state in your backup plan. On a managed cluster, ask whether the provider backs it up and how you restore it.
 - **A second copy of its own services.** By default, the portal, sign-in, the data service and the telemetry databases each run once. If the node with one of them fails, Kubernetes starts it on another node. In our test, most clicks in the portal failed for about 3 minutes while the data service moved. Your applications don't depend on it and go on running.
-- **Uptime.** The portal and its services can't be more available than the cluster they run on. Ask for the agreed uptime of the control plane, the nodes, the storage and the load balancers.
-- **Location.** Data is stored where your nodes, volumes and buckets are. If it has to stay in one country, choose the regions accordingly, also for the backups.
+- **Uptime.** The portal and its services can't be more available than the cluster they run on. Hardware, network and storage set the limit, so Krateo doesn't promise a percentage. Ask for the agreed uptime of the control plane, the nodes, the storage and the load balancers.
+- **Location.** Your data lies where your cluster, its volumes, its backups and its keys lie. You choose the place, and Krateo runs there if the cluster meets the needs above. If data has to stay in one country, choose the regions accordingly, also for the backups. Krateo can't guarantee where your provider keeps data.
+- **Encryption between nodes.** Encrypting the traffic between the machines of the cluster is a feature of its network. Ask whether your network plug-in or your provider does it.
+- **A second site.** Running in two sites and switching between them is set up by whoever operates the platform.
+- **Certificates of an organization.** ISO 27001, ISO 22301, ISO 20000-1 and public-sector qualifications are given to the organization that runs the service. Krateo helps with records, access reviews and backups, but doesn't bring a certificate.
 
 ## Next steps
 

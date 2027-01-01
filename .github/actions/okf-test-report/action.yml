@@ -5,10 +5,13 @@ inputs:
     description: Path to the docs folder
     default: docs
   go:
-    description: '"go test -json" results, one <level>=<file> per line. Levels: unit, envtest, kind, live.'
+    description: '"go test -json" results, one <level>=<file> per line. Levels: unit, envtest, browser, kind, live.'
     default: ""
   junit:
-    description: JUnit XML results (Vitest, pytest, helm-unittest), one <level>=<file> per line
+    description: JUnit XML results (Vitest, Playwright, pytest, helm-unittest), one <level>=<file> per line. Add ::<folder> if the test paths in the file start in that folder.
+    default: ""
+  files:
+    description: A YAML file that gives each feature its test files, instead of tags in the tests
     default: ""
   out:
     description: Report file to write
@@ -30,11 +33,13 @@ runs:
         DOCS: ${{ inputs.docs }}
         GO: ${{ inputs.go }}
         JUNIT: ${{ inputs.junit }}
+        FILES: ${{ inputs.files }}
         OUT: ${{ inputs.out }}
         MODE: ${{ inputs.mode }}
       run: |
         npm ci --prefix "$TOOLS" --no-audit --no-fund --silent
         args=(--docs "$DOCS" --out "$OUT" --mode "$MODE")
+        if [ -n "$FILES" ]; then args+=(--files "$FILES"); fi
         while IFS= read -r l; do if [ -n "$l" ]; then args+=(--go "$l"); fi; done <<< "$GO"
         while IFS= read -r l; do if [ -n "$l" ]; then args+=(--junit "$l"); fi; done <<< "$JUNIT"
         node "$TOOLS/report.mjs" "${args[@]}"

@@ -11,7 +11,7 @@ const ajv = new Ajv({ allErrors: true });
 const schema = (n) => ajv.compile(JSON.parse(fs.readFileSync(path.join(here, 'schemas', `${n}.schema.json`), 'utf8')));
 const validators = { features: schema('features'), architecture: schema('architecture') };
 
-export const LEVELS = ['unit', 'envtest', 'kind', 'live'];
+export const LEVELS = ['unit', 'envtest', 'browser', 'kind', 'live'];
 const schemaErrors = (name, data) => (validators[name](data) ? [] : validators[name].errors.map((e) => `${name}.yaml${e.instancePath}: ${e.message}${e.params?.additionalProperty ? ` (${e.params.additionalProperty})` : ''}`));
 const duplicates = (ids) => [...new Set(ids.filter((x, i) => ids.indexOf(x) !== i))];
 
@@ -139,6 +139,7 @@ export function parseJUnit(text) {
       const props = list(c.properties?.property).filter((p) => p['@name'] === 'okf-feature').map((p) => p['@value']);
       out.push({
         name: `${c['@classname'] ?? suite['@name'] ?? ''} ${c['@name']}`.trim(),
+        file: String(c['@classname'] ?? suite['@name'] ?? ''), // Vitest and Playwright write the test file here
         result: c.failure !== undefined || c.error !== undefined ? 'fail' : c.skipped !== undefined ? 'skip' : 'pass',
         features: [...new Set([...here, ...tags(c['@name']), ...tags(c['@classname']), ...props])],
       });
@@ -149,6 +150,24 @@ export function parseJUnit(text) {
   if (doc.testsuites) walk(doc.testsuites, []);
   for (const s of list(doc.testsuite)) walk(s, []);
   return out;
+}
+
+/**
+ * Gives tests their features by file, for a component that doesn't tag its tests. `map` is {level: {feature id: [globs]}},
+ * with paths from the root of the repo. Returns the globs that match no result: the file was moved, or didn't run.
+ */
+export function tagByFile(runs, map) {
+  const unmatched = [];
+  for (const [level, features] of Object.entries(map ?? {})) {
+    if (!LEVELS.includes(level)) throw new Error(`"${level}" is not a level: use ${LEVELS.join(', ')}`);
+    const tests = runs.filter((r) => r.level === level).flatMap((r) => r.tests.map((t) => ({ t, file: path.posix.join(r.folder ?? '', t.file ?? '') })));
+    for (const [id, globs] of Object.entries(features ?? {})) for (const g of [globs].flat()) {
+      const hit = tests.filter((x) => path.matchesGlob(x.file, g));
+      if (!hit.length) unmatched.push(`${level}: ${id}: ${g}`);
+      for (const { t } of hit) if (!t.features.includes(id)) t.features.push(id);
+    }
+  }
+  return unmatched;
 }
 
 export function buildReport(features, runs, meta = {}) {

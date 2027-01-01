@@ -111,3 +111,14 @@ test('a missing features.yaml fails the report only in enforce mode', () => with
   assert.equal(tool('report.mjs', '--docs', d, '--mode', 'warn').status, 0);
   assert.equal(tool('report.mjs', '--docs', d, '--mode', 'enforce').status, 1);
 }));
+
+test('features by file: folders, globs, and patterns that match nothing', () => {
+  const unit = okf.parseJUnit('<testsuites><testsuite name="src/login/a.test.ts"><testcase classname="src/login/a.test.ts" name="x"/><testcase classname="src/login/a.test.ts" name="y"><failure/></testcase></testsuite><testsuite name="src/b.test.ts"><testcase classname="src/b.test.ts" name="z"/></testsuite></testsuites>');
+  const browser = okf.parseJUnit('<testsuites><testsuite name="login.spec.ts"><testcase classname="login.spec.ts" name="x"/></testsuite></testsuites>');
+  const runs = [{ level: 'unit', tests: unit, folder: 'ui' }, { level: 'browser', tests: browser, folder: 'ui/e2e' }];
+  const unmatched = okf.tagByFile(runs, { unit: { 'sign-in': ['ui/src/login/**', 'ui/src/login/a.test.ts'], other: ['ui/src/gone/**', 'src/b.test.ts'] }, browser: { 'sign-in': 'ui/e2e/login*.spec.ts' } });
+  assert.deepEqual(unmatched, ['unit: other: ui/src/gone/**', 'unit: other: src/b.test.ts']);
+  const r = okf.buildReport({ component: 'c', features: [{ id: 'sign-in', name: 'Sign in', description: 'x', levels: ['unit', 'browser'] }] }, runs);
+  assert.deepEqual(r.features['sign-in'].levels, { unit: { passed: 1, failed: 1, skipped: 0 }, browser: { passed: 1, failed: 0, skipped: 0 } });
+  assert.throws(() => okf.tagByFile(runs, { e2e: {} }), /not a level/);
+});

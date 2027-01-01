@@ -64,7 +64,7 @@ Alerts read the data that Krateo collects in your cluster. If the whole cluster 
 
 ## An alert that fires without a cause
 
-On installer versions with krateo-observability 0.1.130, for example 0.3.1103, the alert `sre-audit-queue-not-sent` can fire without a cause, about half an hour after the installation: it matches the log of the alerting program itself. This shows your version:
+On installer versions that bring krateo-observability 0.1.130, for example 0.3.1097 to 0.3.1110, the alert `sre-audit-queue-not-sent` can fire without a cause, about half an hour after the installation: it matches the log of the alerting program itself. This shows your version:
 
 ```sh
 kubectl get compositiondefinition krateo-observability -n krateo-system -o jsonpath='{.spec.chart.version}{"\n"}'
@@ -88,7 +88,7 @@ ask "
 ```
 
 - **The first one returns a row, or the second one a value above 0:** don't close the incident. Follow the steps in it. The second query can also show a case that is older than a day, because the program keeps its count until it restarts.
-- **Both return nothing:** leave this incident open until you have a version with krateo-observability 0.1.135 or later. If you close it, a new one opens. While it's open, a real case may be added to it instead of opening a second incident, so run both queries again from time to time, for example once a day. After the update, run them once more, and if they return nothing, close the incident.
+- **Both return nothing:** leave this incident open until you have [updated](../08-administration/upgrade-krateo.md) to installer 0.3.1111 or later, which repairs the alert. If you close it, a new one opens. While it's open, a real case may be added to it instead of opening a second incident, so run both queries again from time to time, for example once a day. After the update, run them once more, and if they return nothing, close the incident.
 
 ## Next steps
 

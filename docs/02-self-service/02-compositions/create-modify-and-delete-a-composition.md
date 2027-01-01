@@ -94,6 +94,8 @@ kubectl -n demo-system get goldenpath my-game \
 
 The first one, the generation, goes up with every change to the `spec`. The second one is the generation that Krateo has applied. When the two match, `Ready` describes the new values.
 
+While Krateo runs Helm, `status.helmOperation` says so. A change is finished when `Ready` is `True` for the new generation and `status.helmOperation` is gone.
+
 ## Delete a composition
 
 <Tabs groupId="quickstart-way">
@@ -111,7 +113,7 @@ kubectl -n demo-system delete goldenpath my-game
 </TabItem>
 </Tabs>
 
-Krateo uninstalls the release and deletes what the composition created. While it works, `Ready` reads `False`, with the reason `HelmOperationInProgress`.
+Krateo uninstalls the release and deletes what the composition created. The composition itself is gone once that's finished.
 
 - Objects that the chart marks `helm.sh/resource-policy: keep` stay.
 - Objects that are removed from outside the cluster, such as a repository, get up to five minutes. After that, Krateo uninstalls the release anyway.

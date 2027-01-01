@@ -152,7 +152,7 @@ Don't delete a gracefully paused composition. Resume it first, so that Krateo ca
 kubectl -n demo-system annotate goldenpath my-game krateo.io/gracefully-paused-
 ```
 
-Krateo runs `helm upgrade` again, with `global.gracefullyPaused` set to `"false"` and any change that waited. The chart no longer sets the operator's annotation, so the operator goes back to work too. While the upgrade runs, `Ready` reads `False`, with the reason `HelmOperationInProgress`.
+Krateo runs `helm upgrade` again, with `global.gracefullyPaused` set to `"false"` and any change that waited. The chart no longer sets the operator's annotation, so the operator goes back to work too. While the upgrade runs, `status.helmOperation` says so.
 
 ## Next steps
 

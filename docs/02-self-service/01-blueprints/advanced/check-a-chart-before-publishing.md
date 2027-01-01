@@ -43,7 +43,7 @@ docker run --rm -v "$PWD:/w" "$IMAGE" crdcheck --chart /w/broken-app
 ```
 
 ```
-core-provider: 2.13.194
+core-provider: 2.13.206
 definition: applied=false statusFields=0
 GVK: composition.krateo.io/v0-1-0, Kind=MyApp
 CRD: myapps.composition.krateo.io

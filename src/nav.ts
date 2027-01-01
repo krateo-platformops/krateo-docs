@@ -21,6 +21,7 @@ export const REFERENCE = [
   {title: 'Compatibility matrix', id: 'reference/compatibility', href: '/reference/compatibility'},
   {title: 'CRD reference', id: 'reference/kinds', href: '/reference/kinds'},
   {title: 'Ready reasons', id: 'reference/ready-reasons', href: '/reference/ready-reasons'},
+  {title: 'Repository map', id: 'reference/repositories', href: '/reference/repositories'},
 ];
 
 function grouped(a: Area, item: (c: Component) => Item): Item[] {

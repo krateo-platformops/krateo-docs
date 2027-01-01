@@ -3,7 +3,8 @@ import MDXComponents from '@theme-original/MDXComponents';
 import CapabilityGrid from '@site/src/components/CapabilityGrid';
 import FilterTable from '@site/src/components/FilterTable';
 import InstallerCommand from '@site/src/components/InstallerCommand';
+import RepoMap from '@site/src/components/RepoMap';
 
-// Available in every page without an import. Glance and CardList only style the Markdown inside them.
+// Available in every page without an import. Glance, CardList and RepoGroup only style the Markdown inside them.
 const box = (className: string) => ({children}: {children: ReactNode}) => <div className={className}>{children}</div>;
-export default {...MDXComponents, CapabilityGrid, FilterTable, InstallerCommand, Glance: box('glance'), CardList: box('card-list')};
+export default {...MDXComponents, CapabilityGrid, FilterTable, InstallerCommand, RepoMap, Glance: box('glance'), CardList: box('card-list'), RepoGroup: box('repo-group')};

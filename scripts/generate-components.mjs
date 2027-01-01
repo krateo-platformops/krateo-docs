@@ -6,7 +6,7 @@
 //   - copy the reader-facing pages of its docs/ folder at that tag, rewriting links that point
 //     outside docs/ to GitHub at the same tag;
 //   - write an index page from the template: at a glance, charts, architecture, features and tests.
-// Then writes pages that span components: the catalog, Ready reasons, kinds, charts and feature tests.
+// Then writes pages that span components: the catalog, Ready reasons, kinds, charts, feature tests and the repository map.
 // Writes generated/components/ (the instance root), generated/components-sidebar.json,
 // generated/search-extra.json and generated/components-report.json. With COMPONENTS_STRICT=1, any component that cannot be
 // fetched fails the build; otherwise it gets a placeholder page and a warning.
@@ -18,6 +18,7 @@ import { readExamples, readFeatures, readKinds, readReasons, readRequires } from
 import { correct } from './lib/corrections.mjs';
 import { badge, featuresSection, testSummary } from './lib/features.mjs';
 import { cards, counts, table, text, wrap } from './lib/mdx.mjs';
+import { joinRepos, publicRepos, repositoriesPage } from './lib/repositories.mjs';
 
 const OUT = path.join(GEN, 'components');
 const strict = process.env.COMPONENTS_STRICT === '1';
@@ -359,6 +360,21 @@ Each component lists its features and tags its tests with them. Its CI attaches 
 ${table(['Component', 'Version', 'Features', 'Tests'], features)}
 
 Components are adopting this one by one. See [how a component reports its features](${CONTRACT}#features-and-tests).`));
+
+// ---- repository map
+const repoList = readYaml('data/repositories.yaml');
+let repos;
+try {
+  repos = joinRepos(repoList, await publicRepos(Object.keys(repoList.organizations)), privateHit);
+  if (repos.added.length) console.warn(`${process.env.GITHUB_ACTIONS ? '::warning::' : ''}repos without a line in data/repositories.yaml: ${repos.added.join(', ')}`);
+  if (repos.gone) console.warn(`${process.env.GITHUB_ACTIONS ? '::warning::' : ''}${repos.gone} repos in data/repositories.yaml are not public any more, or have a new name: remove them`);
+} catch (e) { if (strict) throw e; console.warn(`repository map: ${e.message}`); }
+const byId = Object.fromEntries(reg.components.map((c) => [c.id, c]));
+const repoDocs = Object.fromEntries(reg.components.map((c) => [c.repo, { to: pathOf(c), uses: (c.dependsOn ?? []).map((d) => byId[d].repo) }]));
+writeFile(path.join(OUT, 'reference/repositories.md'), page({ title: 'Repository map', hide_table_of_contents: true, status: 'generated', type: 'reference', description: "Every public repository of Krateo's GitHub organizations, and what it's for." }, `
+Krateo's code lives in two GitHub organizations: the platform, and what runs on it. Each tile is one public repository. Select a tile to see what it does, or go through the list below.
+
+${repos ? repositoriesPage(repoList, repos, repoDocs) : 'This build had no access to GitHub, so the map is missing.'}`));
 
 // ---- sidebar
 const ids = (cap, id) => {

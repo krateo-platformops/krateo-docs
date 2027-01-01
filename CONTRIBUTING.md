@@ -5,6 +5,7 @@
 - **A guide, tutorial or capability page:** edit `docs/` in this repo.
 - **A component page:** edit `docs/` in the component's repo. The change appears here when the installer pins a version that contains it.
 - **A new component:** add it to `data/components.yaml`. Its `summary` is the sentence on its card.
+- **A new public repository:** give it a line in `data/repositories.yaml`. Until then, the [repository map](https://krateo-platformops.github.io/krateo-docs/components/reference/repositories) shows it under "New". Never list a private one.
 
 Every page in `docs/` has `title`, `description` and `type` (`tutorial`, `how-to`, `reference` or `explanation`) in its frontmatter. Remove `status: draft` and the draft notice when the page is written. Drafts are left out of `llms.txt`.
 

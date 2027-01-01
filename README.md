@@ -32,6 +32,7 @@ Before you push, run `npm run build && npm run check:output`.
 |---|---|
 | `data/site.yaml` | Installer version, default docs version and site address |
 | `data/components.yaml` | Every component that gets a page |
+| `data/repositories.yaml` | What each public repository is for, for the repository map |
 | `data/capabilities.yaml` | The seven capability areas and what each one covers |
 | `data/interim/` | Feature lists collected here until a component publishes its own |
 | `data/tokens.lock.json` | Version and checksum of the design tokens |

@@ -114,17 +114,19 @@ export async function mapLimit(items, limit, fn) {
 }
 
 /**
- * Terms that must never reach the public site. "agentiko" is always withheld; the rest are confidential,
+ * Terms that must never reach the public site. The assistant's organization is always withheld. Its name belongs
+ * only on the pages written for it in docs/, so `generated` text, which comes from other repos, withholds that too.
+ * The rest are confidential,
  * so they come from the PRIVATE_TERMS secret (one per line) or data/private-terms.local.txt (gitignored).
  * With REQUIRE_PRIVATE_TERMS=1 (every deploy) a missing list stops the build instead of passing silently.
  */
-export function privateTerms() {
+export function privateTerms({ generated = true } = {}) {
   const local = path.join(ROOT, 'data/private-terms.local.txt');
   const own = `${process.env.PRIVATE_TERMS ?? ''}\n${fs.existsSync(local) ? fs.readFileSync(local, 'utf8') : ''}`
     .split('\n').map((t) => t.trim().toLowerCase()).filter((t) => t && !t.startsWith('#'));
   if (!own.length) {
     if (process.env.REQUIRE_PRIVATE_TERMS === '1') throw new Error('PRIVATE_TERMS is not set. Add the repo secret before deploying.');
-    console.warn('warning: PRIVATE_TERMS is not set; only the built-in term is checked');
+    console.warn('warning: PRIVATE_TERMS is not set; only the built-in terms are checked');
   }
-  return ['agentiko', ...own];
+  return ['krateo-agentiko', ...(generated ? ['agentiko'] : []), ...own];
 }

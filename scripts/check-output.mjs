@@ -24,13 +24,18 @@ for (const r of results) {
 }
 
 // Nothing private, in any text file, whatever produced it. The term itself is not printed: CI logs are public.
-const terms = privateTerms();
+const strict = privateTerms();
+const written = privateTerms({ generated: false });
+const MENU_LINK = /href="?[^\s">]*\/next\/agentiko\/?"?>(<span[^>]*>)?(meet )?agentiko</g;
 let scanned = 0;
 for (const f of files) {
   if (!/\.(html|md|txt|js|css|json|xml|svg|map)$/.test(f)) continue;
   scanned++;
   const text = fs.readFileSync(f, 'utf8').toLowerCase();
-  if (terms.some((t) => text.includes(t))) problems.push(`private term in ${rel(f)}`);
+  const component = /^components[./]/.test(rel(f));
+  // Every page shows the menu, so on component pages the link to the assistant's section doesn't count.
+  const own = component ? text.replace(MENU_LINK, '') : text;
+  if ((component ? strict : written).some((t) => own.includes(t))) problems.push(`private term in ${rel(f)}`);
   // MDX parsed as plain Markdown shows its imports as text.
   if (f.endsWith('.html') && /<p>import \w+ from /i.test(text)) problems.push(`MDX shown as text in ${rel(f)}`);
   // The portal reserves signal yellow for "an agent is executing".

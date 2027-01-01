@@ -223,6 +223,10 @@ helm upgrade installer oci://ghcr.io/krateo-platformops/charts/installer \
 
 First read the paragraph **Way back** in the [releases of the installer](https://github.com/krateo-platformops/installer/releases), for every version that you go back over. Some need a step before, such as taking a value out of your file.
 
+Then [check the result](#check-the-result) in the same way as after an upgrade, and go on to the next older version only when everything is ready.
+
+In our test, we went back from 0.3.1103 to 0.3.1100, one release after the other, without settings that only the newer versions know. All components returned to their older versions, and an ordered service kept running without a restart. The portal and the sign-in didn't answer for a few seconds.
+
 **Don't use `helm rollback`.** It reports success, but it doesn't change the `Installer` resource, so the platform stays on the new version.
 
 ### Go back past a release that added a component
@@ -249,5 +253,5 @@ Going back has limits:
 - **Not every version can go back to every older one.** If a newer release changed how a component stores its resources, an older version may not be able to read or delete them. The component's upgrade notes say so.
 - **The Keycloak provider doesn't go back.** This concerns you if you use Krateo's Keycloak integration. An older installer release is still accepted, but the provider keeps its version. Until the next upgrade, `keycloak-config-kog` and therefore the `Installer` itself aren't reported as ready. Sign-in goes on working. When a step on this page says to wait until everything is ready, leave these two out. The steps you can't take back are 0.28.1, which arrives with installer 0.3.1030, and 0.32.1 with 0.3.1046.
 - **Go back soon, and one release at a time.** The further apart the versions are, the more has changed.
-- **Data isn't turned back.** What components wrote since the upgrade stays as it is.
+- **Data isn't turned back.** What components wrote since the upgrade stays as it is. Orders that were placed or changed in the meantime keep their new state, and incidents that were opened stay in the list. To get older data back, you need a [backup](../06-operations/backup-and-disaster-recovery.md).
 

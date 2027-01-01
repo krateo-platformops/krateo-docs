@@ -103,6 +103,7 @@ For a composition:
 | `ReconcilePaused` | somebody paused it | [resume it](#resume-a-paused-composition) |
 | `ReconcileError`, on `Synced` | the latest change couldn't be applied. What was running before keeps running | read the message. Krateo tries again |
 | `ValuesSchemaViolation`, on `ChartRenderable` | the values don't fit the blueprint, often after a new version of it | correct the values |
+| `TemplateRefused`, on `ChartRenderable` | a template of the chart stopped: a rule refuses the values, or the template has a fault. The message names the file and the line | read that line. Correct the values, or tell the chart's author |
 | `GrantRefused`, on `RBACComplete` | the blueprint needs permissions that your platform doesn't allow | ask an administrator |
 
 [Ready reasons, all components](/components/reference/ready-reasons) lists every reason, with what to do.

@@ -74,6 +74,18 @@ Read the reason of `Ready` first, then its message. These are the reasons you me
 
 [Troubleshoot by Ready reason](../../06-operations/troubleshoot-by-ready-reason.md) shows how to get from the reason to the cause, and [Ready reasons](/components/reference/ready-reasons) lists every reason with what clears it.
 
+### If the values are refused
+
+`ChartRenderable` is then `False`, and its reason says who refused them:
+
+- **`ValuesSchemaViolation`:** the chart's schema. `status.refusedValues` lists up to 20 fields, each with its path and what's wrong with it, such as `missing` or `notInList`. It never shows the values themselves:
+
+  ```sh
+  kubectl -n demo-system get goldenpath my-game -o jsonpath='{.status.refusedValues}{"\n"}'
+  ```
+
+- **`TemplateRefused`:** a template of the chart, either because of a rule in it or because the template has a fault. The message names the file and the line. The chart's own sentence is shown only if [the platform team allows it](../01-blueprints/write-a-chart-for-krateo.md#explain-why-an-order-is-refused).
+
 ## Read its events
 
 Krateo records an event when it installs, upgrades or uninstalls the release, and a warning when an operation fails:
@@ -88,6 +100,8 @@ kubectl -n demo-system events --for goldenpath/my-game
 | `CompositionUpdated` | The release was upgraded. |
 | `CompositionDeleted` | The release was uninstalled. |
 | `ChildTeardownAbandoned` (warning) | An object of the release didn't go away within five minutes of the delete, and Krateo uninstalled the release anyway. Something may be left behind outside the cluster. |
+| `RepairedAgain` (warning) | The same part had to be repaired five times within an hour. See [What Krateo keeps](./how-compositions-work.md#what-krateo-keeps). |
+| `ObjectsShared` (warning) | An object of this composition also belongs to another Helm release. Krateo reports it and doesn't stop either of them from changing it. |
 | `Cannot...` (warning) | An operation failed. The message is the error. |
 
 Kubernetes keeps events for an hour by default, so an older composition may show none. If your Krateo runs its observability stack, you can search older ones in [ClickStack](/components/operations/observability), which stores every Kubernetes event.

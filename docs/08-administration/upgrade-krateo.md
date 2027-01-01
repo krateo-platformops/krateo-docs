@@ -116,6 +116,61 @@ The resources for sign-in have to be updated before `authn` itself:
 
 4. Take the entry out of the file again, and run the same upgrade once more. `authn` then moves to its new version.
 
+### Check these before 0.3.1100 and later
+
+**0.3.1100** restarts core-provider, snowplow and every composition controller once. Services that your teams ordered keep running.
+
+- `krateo-observability` 0.1.130 and `otel-collector-daemonset` 0.1.60, or later, must already run. The installer brings both, unless you hold them at an older version under `components` in your values file.
+- If you set `SECRET_REFERENCES_NAMESPACE` or `SECRET_REFERENCES_SERVER` yourself under `env`, `cdc.env` or `chartInspector.env` of core-provider, take them out, and use `secretReferences` instead. Otherwise the upgrade of core-provider fails.
+- Within an hour after the upgrade, look for blueprints and `KubernetesTarget` resources that use a Secret of another namespace. Nothing is refused, but [each Secret belongs in the namespace of its blueprint](../02-self-service/01-blueprints/use-a-private-registry.md#where-to-keep-the-secret), and a target's in the namespace of the target:
+
+  ```sh
+  kubectl get events -A --field-selector reason=SecretReferenceWouldBeRefused
+  ```
+
+  Krateo writes the event once after each start of core-provider, and Kubernetes keeps it for an hour. Later, an empty answer doesn't mean that there are none.
+
+- Stopping a pod of core-provider or of a composition controller can take up to 30 seconds longer than before.
+- If you go back to 0.3.1099, never uninstall or switch off `core-provider-crds` there: its resource types don't stay in the cluster, and every `CompositionDefinition` would be deleted with them. Take `core-provider` and `core-provider-crds` back together.
+
+**0.3.1101** has three requirements:
+
+- `authn` checks its values more strictly. It refuses malformed names, hosts, Secret keys and image references under `componentValues.authn`.
+- If you use `access-review`, its telemetry endpoint must be reachable. Otherwise set `otel.auditLogs` to `off` for it.
+- On a running platform, the resource types of `authn`, `frontend` and `access-review` have to be updated before the components themselves and the portal's pages. The next section shows how.
+
+### Upgrade the portal and the sign-in in two steps with 0.3.1101
+
+Do this if you go from a version before 0.3.1101 to 0.3.1101 or later:
+
+1. List the components to hold, with the versions that you run now:
+
+   ```sh
+   kubectl get compositiondefinitions -n krateo-system \
+     -o jsonpath='{range .items[*]}{"  - name: "}{.metadata.name}{"\n    version: "}{.spec.chart.version}{"\n"}{end}' \
+     | grep -A1 -E 'name: (authn|frontend|access-review|portal|portal-agents|public-pages|.*-page)$' | grep -v '^--'
+   ```
+
+2. Add the output to `krateo-values.yaml`, under `components:`. If the file already has this list, keep its entries, and don't list a component twice:
+
+   ```yaml
+   components:
+     - name: authn
+       version: 0.114.0
+     - name: frontend
+       version: 1.8.249
+     # and the others from the output
+   ```
+
+3. [Upgrade](#upgrade) to the new version, and wait until the resource types show their new versions and `True`. `access-review-crd` is there only if you use it:
+
+   ```sh
+   kubectl get compositiondefinitions authn-crd frontend-crd access-review-crd -n krateo-system --ignore-not-found \
+     -o custom-columns='NAME:.metadata.name,VERSION:.spec.chart.version,READY:.status.conditions[?(@.type=="Ready")].status'
+   ```
+
+4. Take the entries out of the file again, and run the same upgrade once more. The components and pages then move to their new versions.
+
 ### Values that have a new name
 
 The upgrade refuses the old names before it changes anything. The message names the key, but not its replacement:

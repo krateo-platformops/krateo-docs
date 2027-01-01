@@ -82,6 +82,8 @@ This lists the game's Service and Deployment. The Pods don't have the label: the
 
 Krateo checks every composition at a regular interval, by default every 60 seconds. If somebody has changed or deleted one of the objects in `status.managed`, Krateo puts it back. That's why the Deployment came back when you deleted it in the Quickstart.
 
+If Krateo has to repair the same part five times within an hour, the composition gets the warning event `RepairedAgain`. Something else keeps changing that part, or the chart renders a different value each time. Find the cause and stop it there.
+
 ## Next steps
 
 - [Create, modify and delete a composition](./create-modify-and-delete-a-composition.md)

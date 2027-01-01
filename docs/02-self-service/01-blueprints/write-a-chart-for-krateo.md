@@ -104,6 +104,29 @@ my-app:
 
 Most JSON Schema features work. [Check a chart before publishing](./advanced/check-a-chart-before-publishing.md) lists the ones that don't, and shows what Krateo makes of your schema.
 
+## Explain why an order is refused
+
+The schema can't express every rule. For the others, stop the chart in a template, with Helm's `fail` or `required`:
+
+```yaml
+{{- if and (eq .Values.size "small") (gt (int .Values.replicas) 2) }}
+{{- fail "choose the size large for more than 2 replicas" }}
+{{- end }}
+```
+
+The composition then has the condition `ChartRenderable=False` with the reason `TemplateRefused`. Its message names the file and the line, but not your sentence, because a sentence can contain a value that somebody ordered.
+
+To show the sentences of a chart, the platform team first reads them all and checks that none prints a value. Then it lists the chart in the values file of the installer, up to the last version that somebody has read:
+
+```yaml
+core-provider:
+  errorTexts:
+    checkedCharts:
+      - oci://ghcr.io/example/charts/my-app >=0.1.0 <=0.1.0
+```
+
+An entry without an upper limit doesn't count. [Change a component's values safely](../../08-administration/change-a-component-s-values-safely.md) shows how to apply the file.
+
 ## What Krateo makes of the chart
 
 When you publish the chart, Krateo turns it into a new kind of Kubernetes resource:

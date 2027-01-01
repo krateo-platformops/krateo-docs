@@ -96,13 +96,15 @@ kubectl wait compositiondefinition/my-app -n demo-system --for=condition=Ready -
 
 ## Where to keep the Secret
 
-Keep a password Secret in the blueprint's own namespace.
+Keep the Secret in the blueprint's own namespace. If a blueprint names a Secret of another namespace, Krateo records the warning event `SecretReferenceWouldBeRefused` on it: the platform team can switch on a rule that refuses such blueprints.
 
-A pull Secret can be shared between blueprints in several namespaces. In another namespace, it's used only if the Secret allows it, with an annotation that lists the namespaces of the blueprints that may use it:
+While that rule is off, a pull Secret can still be shared between blueprints in several namespaces. In another namespace, it's used only if the Secret allows it, with an annotation that lists the namespaces of the blueprints that may use it:
 
 ```sh
 kubectl annotate secret registry-example-com -n registries core.krateo.io/chart-credential-allowed-namespaces=demo-system,team-a
 ```
+
+Once the rule is on, this annotation no longer has any effect.
 
 ## Rotate the credentials
 

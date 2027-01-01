@@ -6,6 +6,10 @@ type: how-to
 capability: '5.3'
 ---
 
+:::warning
+**Restoring accounts and sign-in:** These steps are being revised; test them on a copy before you rely on them.
+:::
+
 If you run Krateo's own Keycloak, all accounts, passwords and groups are in one PostgreSQL database. This page shows how to back it up, and how to get it back in two cases: somebody made a mistake, or the whole cluster is gone.
 
 ```mermaid
@@ -189,6 +193,10 @@ A backup doesn't help if you can't read it. Keep these four things outside the c
 
 ## Case 1: undo a mistake
 
+:::warning
+These steps are being revised; test them on a copy before you rely on them.
+:::
+
 Somebody deleted an account or a group by mistake. You restore the database as it was at a certain moment, next to the running one. Nothing changes for your users until you switch over.
 
 1. Create a file `restore.yaml` with the database's image and the moment to go back to. The moment must be after your first backup and at least 5 minutes ago, and it needs a time zone:
@@ -270,6 +278,10 @@ Somebody deleted an account or a group by mistake. You restore the database as i
 6. Put the contents of `restore.yaml` into your `krateo-values.yaml`, so that the next upgrade keeps them. In both `prefix` lines of the copy job, change `keycloak-db` to `keycloak-db-restored`, and apply the file.
 
 ## Case 2: the cluster is gone
+
+:::warning
+These steps are being revised; test them on a copy before you rely on them.
+:::
 
 You install Krateo on a new cluster and restore the database from the second bucket. In our test with a very small database, everybody could sign in again 5 to 6 minutes after the installation started. A large database takes longer.
 

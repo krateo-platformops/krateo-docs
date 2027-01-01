@@ -187,3 +187,27 @@ h3, h4 { font-family: var(--ifm-font-family-base); font-weight: 600; }
 /* Highlighted lines in code blocks ({n} in a fence's metastring) */
 :root { --docusaurus-highlighted-code-line-bg: rgba(212, 167, 44, 0.22); }
 [data-theme='dark'] { --docusaurus-highlighted-code-line-bg: rgba(255, 255, 255, 0.12); }
+
+/* ---------- Meet Agentiko: the way of a question */
+.agentiko-path { --field: #9e00ff; margin: 1.6rem 0 2rem; padding: clamp(1.1rem, 2.4vw, 2rem); color: #fff; background: var(--field); }
+[data-theme='dark'] .agentiko-path { --field: #7a00c7; }
+.agentiko-path p { margin: 0 0 0.7rem; }
+.agentiko-path__ask { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.agentiko-path button { min-height: 2.75rem; padding: 0.4rem 1rem; font: inherit; font-size: 0.93rem; font-weight: 500; line-height: 1.3; text-align: left; color: #fff; background: none; border: 1.5px solid #fff; border-radius: 1.4rem; cursor: pointer; }
+.agentiko-path button[aria-pressed='true'] { color: #141414; background: #fff; }
+.agentiko-path button:focus-visible { outline-color: #fff; }
+.agentiko-path svg { display: block; width: 100%; height: auto; margin-block: 1.1rem 0.6rem; }
+.agentiko-path path { fill: none; stroke: #fff; }
+.agentiko-path .thin { stroke-width: 1.5; opacity: 0.45; }
+.agentiko-path .way { stroke-width: 5; }
+.agentiko-path .white { fill: #fff; }
+.agentiko-path .dot { fill: var(--field); }
+.agentiko-path .agentiko { fill: #e2c4ff; }
+.agentiko-path text { font: 500 14px var(--ifm-font-family-base); fill: #fff; }
+.agentiko-path .chosen text { font-size: 16px; font-weight: 600; }
+.agentiko-path .from { font-size: 16px; font-weight: 600; fill: #141414; }
+.agentiko-path .agentiko-name { font: 700 19px var(--ifm-heading-font-family); fill: #141414; }
+.agentiko-path ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 0.9rem 1.4rem; margin: 0; padding: 1rem 0 0; list-style: none; border-top: 1.5px solid #fff; font-size: 0.93rem; }
+.agentiko-path li { margin: 0; }
+.agentiko-path li b { display: block; }
+.agentiko-path li:last-child { padding: 0.5rem 0.8rem; color: #141414; background: #fff; }

@@ -134,7 +134,7 @@ h3, h4 { font-family: var(--ifm-font-family-base); font-weight: 600; }
 .repo-map__detail .muted { font-size: 0.93rem; }
 .repo-map__detail .repo-map__title { font-family: var(--ifm-heading-font-family); font-size: 1.5rem; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
 .repo-map__links a { margin-right: 1rem; }
-.repo-map__key { display: flex; gap: 1.4rem; margin: 0.9rem 0 0; font-size: 0.88rem; }
+.repo-map__key { display: flex; gap: 1.4rem; margin: 0.9rem 0 2rem; font-size: 0.88rem; }
 .repo-map__key i { display: inline-block; width: 14px; height: 14px; margin-right: 0.45rem; vertical-align: -2px; border: 2px solid var(--ifm-font-color-base); border-radius: 2px; }
 .repo-map__key .full { background: var(--ifm-font-color-base); }
 .repo-map [hidden] { display: none; }

@@ -41,7 +41,7 @@ features:
     capability: "1.1"           # optional; see data/capabilities.yaml
     since: "2.0.0"              # optional
     doc: usage.md               # optional; a page in docs/
-    levels: [unit, envtest]     # unit, envtest, kind or live; [] if it has no test yet
+    levels: [unit, envtest]     # unit, envtest, browser, kind or live; [] if it has no test yet
     notCovered: charts fetched over a proxy  # optional; the part no test covers
 ```
 
@@ -54,6 +54,17 @@ Tag each test with the feature it covers:
 | Vitest, helm-unittest | `[feature:chart-to-crd]` in the test or suite name |
 | pytest | `record_property("okf-feature", "chart-to-crd")` |
 | Shell or Python script | Write a JUnit file, with `[feature:chart-to-crd]` in the test name (see below) |
+
+If tagging isn't practical, list the test files of each feature in one file instead, for example `docs/feature-tests.yaml`, and pass it to the action as `files`. This works with the JUnit output of Vitest and Playwright:
+
+```yaml
+unit:
+  sign-in: [ui/src/pages/Login/**]
+browser:
+  sign-in: [ui/e2e/login*.spec.ts]
+```
+
+The paths start at the root of the repo. If the paths in a result file start in a folder, name it after the file: `browser=e2e.xml::ui/e2e`. A pattern that matches no result is reported.
 
 Then report the results. This writes `okf-test-report.json` and adds a table to the job summary:
 

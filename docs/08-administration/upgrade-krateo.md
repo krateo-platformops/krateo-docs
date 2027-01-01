@@ -131,6 +131,7 @@ The resources for sign-in have to be updated before `authn` itself:
   Krateo writes the event once after each start of core-provider, and Kubernetes keeps it for an hour. Later, an empty answer doesn't mean that there are none.
 
 - Stopping a pod of core-provider or of a composition controller can take up to 30 seconds longer than before.
+- If you go back to 0.3.1099, never uninstall or switch off `core-provider-crds` there: its resource types don't stay in the cluster, and every `CompositionDefinition` would be deleted with them. Take `core-provider` and `core-provider-crds` back together.
 
 **0.3.1101** has three requirements:
 

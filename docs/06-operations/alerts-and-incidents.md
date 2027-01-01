@@ -87,8 +87,8 @@ ask "
   GROUP BY 1, 2"
 ```
 
-- **The first one returns a row, or the second one a value above 0:** don't close the incident. Follow the steps in it.
-- **Both return nothing:** leave this incident open until you have a version with krateo-observability 0.1.135 or later. If you close it, a new one opens. While it's open, a real case doesn't open a second incident for this alert, so run both queries again from time to time, for example once a day. After the update, run them once more, and if they return nothing, close the incident.
+- **The first one returns a row, or the second one a value above 0:** don't close the incident. Follow the steps in it. The second query can also show a case that is older than a day, because the program keeps its count until it restarts.
+- **Both return nothing:** leave this incident open until you have a version with krateo-observability 0.1.135 or later. If you close it, a new one opens. While it's open, a real case may be added to it instead of opening a second incident, so run both queries again from time to time, for example once a day. After the update, run them once more, and if they return nothing, close the incident.
 
 ## Next steps
 

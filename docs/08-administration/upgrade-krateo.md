@@ -229,6 +229,10 @@ In our test, we went back from 0.3.1103 to 0.3.1100, one release after the other
 
 **Don't use `helm rollback`.** It reports success, but it doesn't change the `Installer` resource, so the platform stays on the new version.
 
+### Stop at 0.3.1103 on the way back
+
+To go back from 0.3.1104 or newer to a version older than 0.3.1104, go to 0.3.1103 first, wait until it's ready, and then go on. Without the stop, Helm refuses the step and changes nothing.
+
 ### Go back past a release that added a component
 
 These releases added a component: 0.3.1014, 0.3.1025, 0.3.1034 and 0.3.1054.

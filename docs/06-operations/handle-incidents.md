@@ -125,5 +125,6 @@ kubectl delete namespace shop
 
 ## Next steps
 
+- [Incident runbook](./incident-runbook.md), to fill in for your own team
 - [Troubleshoot by Ready reason](./troubleshoot-by-ready-reason.md)
 - [Observability data model](./observability-data-model.md)

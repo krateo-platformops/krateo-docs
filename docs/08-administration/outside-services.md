@@ -92,7 +92,7 @@ Blueprints, and the programs that your teams run, can contact any address that y
 
 ## How we checked this
 
-- **Settings:** compared with the charts of installer 0.3.1103.
+- **Settings:** compared with the charts of installer 0.3.1103. All settings named here also exist in 0.3.1122.
 - **Seen in traffic:** in a test with installer 0.3.1057, we recorded the connections of a default installation during the installation and for two hours after it, and of an installation with 26 optional features during the installation and for one hour. We saw the registries, the blueprint catalog, and the two addresses that Keycloak's library connects to. No other outside address appeared.
 - **Known only from the charts and the source:** all other services on this page. The assistants, the DNS service and the clouds weren't part of the test, and for other features we hadn't entered an outside address.
 - **Not covered:** a program that reports only once a day, or only after a crash, can be missed in a test of this length.

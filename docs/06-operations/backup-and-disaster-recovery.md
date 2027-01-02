@@ -249,31 +249,19 @@ Somebody deleted an account or a group by mistake. You restore the database as i
 
    To go back, set `serve: main` and apply again. The old database is still there.
 
-5. Switch the daily backup on for the restored database. **Without this step it has no full backup,** because the old schedule still belongs to the old database:
+5. Check that the restored database gets a full backup of its own. From 0.3.1118 on, Krateo takes the first one by itself, and then one every day:
 
    ```sh
-   kubectl apply -f - <<'EOF'
-   apiVersion: postgresql.cnpg.io/v1
-   kind: ScheduledBackup
-   metadata:
-     name: keycloak-db-restored
-     namespace: krateo-system
-   spec:
-     schedule: "0 0 2 * * *"
-     immediate: true
-     backupOwnerReference: self
-     method: plugin
-     cluster:
-       name: keycloak-db-restored
-     pluginConfiguration:
-       name: barman-cloud.cloudnative-pg.io
-   EOF
    kubectl get backups.postgresql.cnpg.io -n krateo-system
    ```
 
-   Run the last command again until the first backup says `completed`. Until then the restored database has no full backup of its own, so don't rely on restoring it.
+   Run the command again until the line that starts with `keycloak-db-restored-objectstore` says `completed`. Until then the restored database has no full backup of its own, so don't rely on restoring it. If it says `failed`, start one by hand, as in step 5 of [Switch the backups on](#switch-the-backups-on), with `keycloak-db-restored` as the name of the cluster and a new name for the backup.
 
-   Don't name the schedule `keycloak-db-restored-objectstore`. Krateo uses this name itself later, and the upgrade would be refused. If that happens, delete the object that you created, and run the upgrade again.
+   **Did you create the schedule `keycloak-db-restored` by hand, with an earlier version of this page?** Delete it once the new backup says `completed`. Otherwise the database is backed up twice a day. The backups that it made disappear from the list above, but their files stay in the bucket:
+
+   ```sh
+   kubectl delete scheduledbackup.postgresql.cnpg.io keycloak-db-restored -n krateo-system
+   ```
 
 6. Put the contents of `restore.yaml` into your `krateo-values.yaml`, so that the next upgrade keeps them. In both `prefix` lines of the copy job, change `keycloak-db` to `keycloak-db-restored`, and apply the file.
 
@@ -333,11 +321,17 @@ You install Krateo on a new cluster and restore the database from the second buc
      -f krateo-values.yaml -f recover.yaml
    until kubectl get keycloak.k8s.keycloak.org keycloak -n krateo-system 2>/dev/null; do sleep 5; done
    kubectl wait keycloak.k8s.keycloak.org/keycloak -n krateo-system --for=condition=Ready --timeout=60m
+   kubectl wait keycloak.k8s.keycloak.org/keycloak -n krateo-system --for=condition=RollingUpdate=False --timeout=10m
+   kubectl wait keycloak.k8s.keycloak.org/keycloak -n krateo-system --for=condition=Ready --timeout=10m
    ```
+
+   Keycloak restarts once shortly after its first start. The last two commands wait for this restart.
 
 6. Sign in. All accounts have the passwords they had at the last copy.
 
-7. Switch the daily backup on for the new database, as in step 5 of case 1, with `keycloak-db-2` as the name in both places. Then put the contents of `recover.yaml` into your `krateo-values.yaml`.
+7. Wait for the rest of the platform, which takes a few minutes longer. Use the commands in [Check the result](../08-administration/upgrade-krateo.md#check-the-result), and use them again five minutes later.
+
+8. Check that the new database gets its first full backup, as in step 5 of case 1. Here the line starts with `keycloak-db-2-objectstore`. Then put the contents of `recover.yaml` into your `krateo-values.yaml`.
 
 Your compositions and blueprints aren't in this backup. Create them again from Git, or restore them with your Kubernetes provider's tool.
 

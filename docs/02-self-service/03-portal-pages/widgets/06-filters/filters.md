@@ -162,9 +162,10 @@ How a value is compared depends on the input widget:
 | `Input`, `Radio`, or a `Select` with one choice | contains the text, in upper or lower case |
 | `InputNumber`, `Slider` | is the same number |
 | `Switch` | is `true` when the switch is on, and `false` when the user turned it off again |
-| `DatePicker` | is a time on that day |
+| `DatePicker` | contains that day, written like `2027-01-15` |
+| `Checkbox` group, or a `Select` with `mode: multiple` | contains at least one of the chosen values. With nothing chosen, every row stays |
 
-A `Checkbox` group and a `Select` with `mode: multiple` hold several values at once and don't work as filter fields. In a `Listy`, `name` is a field of the item instead of a column.
+In a `Listy`, `name` is a field of the item instead of a column.
 
 ## Search in the RESTAction
 

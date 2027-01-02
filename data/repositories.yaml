@@ -107,6 +107,7 @@ groups:
     krateo-blueprints/krateo-aws-blueprint: 'AWS resources, through AWS Controllers for Kubernetes.'
     krateo-blueprints/krateo-azure-blueprint: 'Azure resources, through Azure Service Operator.'
     krateo-blueprints/krateo-gcp-blueprint: 'Google Cloud resources, through Config Connector.'
+    krateo-blueprints/vmware-blueprint: 'Virtual machines in your VMware vCenter, with VMware''s VM Operator.'
     krateo-blueprints/krateo-rancher-blueprint: 'Rancher, from its official chart.'
     krateo-blueprints/rook-ceph-blueprint: 'Ceph storage with the Rook operator.'
     krateo-blueprints/seaweedfs-blueprint: 'SeaweedFS, an S3-compatible object store.'

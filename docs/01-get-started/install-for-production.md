@@ -130,6 +130,12 @@ When none is left, the output includes `withheld=0`. Otherwise, wait a few minut
 
 If you switched on optional features, the last command can time out although everything is installed: a few components contain nothing that Krateo can check. They show `Unknown` with the reason `ZeroEvidence`, and you can ignore them.
 
+In the first 15 minutes, the installer can briefly show that it isn't ready again. This goes away by itself, usually within about a minute. If it lasts longer than 10 minutes, its conditions name the component that it waits for:
+
+```sh
+kubectl describe installers.composition.krateo.io installer -n krateo-system
+```
+
 If `withheld` stays above 0, a component needs something your cluster doesn't have. The full report says which component, and why:
 
 ```sh

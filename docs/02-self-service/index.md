@@ -67,6 +67,7 @@ A RESTAction collects data from the Kubernetes API or any other HTTP API, so tha
 
 ## More
 
+- [Use Krateo from a program](./use-krateo-from-a-program.md): order services from a script or a pipeline
 - [Ready-made blueprints and the Marketplace](./ready-made-blueprints-and-the-marketplace.md) (not reviewed yet)
 - Under the hood: [How snowplow serves the portal](./05-under-the-hood/how-snowplow-serves-the-portal.md) (not reviewed yet)
 - [Repositories and tags for compositions](./repositories-tags-and-tokens-for-compositions.md)

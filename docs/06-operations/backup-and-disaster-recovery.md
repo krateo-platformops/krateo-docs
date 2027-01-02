@@ -1,6 +1,6 @@
 ---
 title: Backup and disaster recovery
-description: Back up the sign-in database, keep a second copy that nobody can delete, and restore it after a mistake or after losing the cluster.
+description: Back up the sign-in database, keep a second copy in storage with a lock time, and restore it after a mistake or after losing the cluster.
 sidebar_position: 4
 type: how-to
 capability: '5.3'
@@ -20,7 +20,7 @@ flowchart LR
   end
   db -- "daily backup and change log" --> b1[(Bucket 1)]
   b1 --> copy
-  copy -- "every 30 minutes" --> b2[(Bucket 2: no deletes)]
+  copy -- "every 30 minutes" --> b2[(Bucket 2: with a lock time)]
   b2 -. restore .-> db
 ```
 
@@ -40,7 +40,7 @@ If your people sign in with your company's identity provider and you don't run K
 You need:
 
 - **A running Krateo with the `keycloak` feature.** See [Choose what to install](../08-administration/choose-what-to-install.md).
-- **Two buckets in an object store that speaks the S3 protocol, outside the cluster.** Put the second one in another location or another account. Switch on *Object Lock* for it, with a default retention such as 35 days. Then nobody can delete a copy during this time, not even somebody who has stolen a key.
+- **Two buckets in an object store that speaks the S3 protocol, outside the cluster.** Put the second one in another location or another account. Switch on *Object Lock* for it, with a default retention such as 35 days. The storage then refuses to delete a copy during this time. How strict the lock is depends on your provider and the mode you choose: ask who can lift it, and choose the mode in which nobody can.
 - **Four keys for the buckets,** each with only the rights it needs:
 
 | Key | Bucket | Rights |

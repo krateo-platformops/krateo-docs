@@ -97,11 +97,11 @@ Click the field, choose a day, click **Create** and confirm. The new ConfigMap h
 kubectl get configmap next-maintenance -n widget-demo -o yaml
 ```
 
-The action reads the value as `.json.day`, because the field's `name` is `day`. The value is a text with a date and a time in UTC. The time is midnight in the user's time zone, or the current time when the user clicks **Today**. In Rome, January 15 arrives as `2027-01-14T23:00:00.000Z`. Store it as it is, because its first ten characters are the day before.
+The action reads the value as `.json.day`, because the field's `name` is `day`. The value is a text with the day that the user picked, such as `2027-01-15`, without a time.
 
 ## Show the date
 
-Widgets write a date in the time zone of the user who looks at the page. A user in the same time zone as the one who picked the day sees that day. This RESTAction reads the ConfigMap, and a [Statistic](../02-data/statistic.md) shows its date:
+A value that is only a day, without a time, looks the same in every time zone. This RESTAction reads the ConfigMap, and a [Statistic](../02-data/statistic.md) shows its date:
 
 ```sh
 kubectl apply -f - <<'EOF'
@@ -151,7 +151,7 @@ spec:
 '
 ```
 
-`.maintenance` is what the RESTAction returned, and `.day` is the date in it. The page shows the day you chose, such as **15 Jan 2027**.
+`.maintenance` is what the RESTAction returned, and `.day` is the date in it. The page shows the day you chose, such as **15 Jan**. In another year than the current one, the year is there too.
 
 ## Fields
 
@@ -161,7 +161,7 @@ spec:
 | `label`, `placeholder` | The text beside the field, and the gray text inside it while it's empty |
 | `required` | `true` refuses to send the form while the field is empty |
 | `defaultValue` | The day the field starts with, such as `2027-01-15` |
-| `picker` | What the user picks: `date` by default, or `week`, `month`, `quarter` or `year`. The form then sends a day inside that week, month, quarter or year, and not always its first day. |
+| `picker` | What the user picks: `date` by default, or `week`, `month`, `quarter` or `year`. With `month`, the form sends a value such as `2027-01`, and with `year` one such as `2027`. With `week` and `quarter`, it sends a day inside that week or quarter, and not always its first day. |
 | `format` | How the field writes the day, such as `DD/MM/YYYY`. It doesn't change the value that the form sends. |
 | `size` | The height of the field: `small`, `middle` or `large` |
 | `disabled` | `true` shows the day but doesn't let the user change it |

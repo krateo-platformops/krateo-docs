@@ -77,7 +77,7 @@ The first one fills with your telemetry. Its size depends on how much your workl
 
 ### Registries
 
-The cluster downloads charts from `ghcr.io`, and images from `ghcr.io`, `docker.io`, `quay.io`, `reg.kyverno.io` and `docker.hyperdx.io`. If your cluster can't reach them directly, set up a mirror in the container runtime of the nodes. Krateo has no single setting that redirects all images.
+The cluster downloads charts from `ghcr.io`, and images from `ghcr.io`, `docker.io`, `quay.io`, `reg.kyverno.io` and `docker.hyperdx.io`. If your cluster can't reach them directly, set up a mirror in the container runtime of the nodes. Krateo has no single setting that redirects all images. [Outside services](../08-administration/outside-services.md) lists everything else that Krateo can contact.
 
 ### Check your cluster
 

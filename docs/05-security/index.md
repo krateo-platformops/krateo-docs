@@ -17,6 +17,8 @@ Sign-in, access requests, reviews, break-glass and audit, with Kubernetes RBAC a
 - [Time-bound and break-glass access](./time-bound-and-break-glass-access.md)
 - [Governance, policy and access reviews](./governance-policy-and-access-reviews.md)
 - [Security, audit and compliance](./security-audit-and-compliance.md)
+- [Krateo and your ISO certificate](./prepare-for-iso-certification.md)
+- [Prepare a cloud service for ACN qualification](./prepare-for-acn-qualification.md)
 - [From sign-in to kubeconfig](./from-sign-in-to-kubeconfig.md)
 - [Grant break-glass access](./grant-break-glass-access.md)
 - [Run an access review](./run-an-access-review.md)

@@ -44,7 +44,7 @@ Blueprints and providers refer to a Kubernetes Secret by its name, so the value 
 
 ## Compliance is a task for people, too
 
-Krateo gives you roles, policies, access reviews and records. It doesn't make an organization compliant with a standard by itself. You decide which rules apply, who checks the records and how often, and what happens after an incident.
+Krateo gives you roles, policies, access reviews and records. It doesn't make an organization compliant with a standard by itself. You decide which rules apply, who checks the records and how often, and what happens after an incident. [Krateo and your ISO certificate](./prepare-for-iso-certification.md) shows who supplies what.
 
 ## Components
 

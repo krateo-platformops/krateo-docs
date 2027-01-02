@@ -17,6 +17,7 @@ Install, configure, upgrade and size Krateo itself.
 - [Choose what to install](./choose-what-to-install.md)
 - [Change a component's values safely](./change-a-component-s-values-safely.md)
 - [Upgrade Krateo](./upgrade-krateo.md)
+- [Outside services](./outside-services.md)
 
 ## Components
 

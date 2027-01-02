@@ -139,5 +139,6 @@ Set `edge.enabled` to `false`, and put the name of your Gateway into `gatewayRef
 
 ## Next steps
 
+- [Encrypt the connections to Krateo](./encrypt-connections-to-krateo.md): TLS versions, and HTTPS only for browsers
 - [Change a component's values safely](./change-a-component-s-values-safely.md)
 - [Install for production](../01-get-started/install-for-production.md) compares the other ways to reach the portal.

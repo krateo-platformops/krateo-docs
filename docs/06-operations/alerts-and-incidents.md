@@ -62,6 +62,34 @@ Closing is final. If the problem returns, you get a new incident with its own hi
 
 Alerts read the data that Krateo collects in your cluster. If the whole cluster is down, nothing can fire. Watch the portal's address from outside as well.
 
+## An alert that fires without a cause
+
+On installer versions that bring krateo-observability 0.1.130, for example 0.3.1097 to 0.3.1110, the alert `sre-audit-queue-not-sent` can fire without a cause, about half an hour after the installation: it matches the log of the alerting program itself. This shows your version:
+
+```sh
+kubectl get compositiondefinition krateo-observability -n krateo-system -o jsonpath='{.spec.chart.version}{"\n"}'
+```
+
+To check whether it's a real case, run two queries. They use the command `ask` from [Query the data](./observability-data-model.md#query-the-data):
+
+```sh
+ask "
+  SELECT Timestamp, ServiceName, ResourceAttributes['k8s.pod.name'] AS pod, Body
+  FROM otel_logs
+  WHERE Timestamp >= now() - INTERVAL 1 DAY
+    AND position(Body, 'audit queue: records could not be sent before shutdown') > 0
+    AND NOT startsWith(Body, '[ALERT-TASK]')
+  ORDER BY Timestamp"
+ask "
+  SELECT ServiceName, Attributes['reason'] AS reason, max(Value)
+  FROM otel_metrics_sum
+  WHERE MetricName = 'krateo.audit.queue.not_sent' AND TimeUnix >= now() - INTERVAL 1 DAY
+  GROUP BY 1, 2"
+```
+
+- **The first one returns a row, or the second one a value above 0:** don't close the incident. Follow the steps in it. The second query can also show a case that is older than a day, because the program keeps its count until it restarts.
+- **Both return nothing:** leave this incident open until you have [updated](../08-administration/upgrade-krateo.md) to installer 0.3.1111 or later, which repairs the alert. If you close it, a new one opens. While it's open, a real case may be added to it instead of opening a second incident, so run both queries again from time to time, for example once a day. After the update, run them once more, and if they return nothing, close the incident.
+
 ## Next steps
 
 - [Handle incidents](./handle-incidents.md)

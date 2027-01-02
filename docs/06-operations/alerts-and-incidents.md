@@ -93,6 +93,7 @@ ask "
 ## Next steps
 
 - [Handle incidents](./handle-incidents.md)
+- [Incident runbook](./incident-runbook.md)
 - [Troubleshoot by Ready reason](./troubleshoot-by-ready-reason.md)
 - [alert-provider, the component](/components/operations/alert-provider)
 - [incident-provider, the component](/components/operations/incident-provider)
